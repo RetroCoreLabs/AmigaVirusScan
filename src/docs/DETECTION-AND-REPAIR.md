@@ -258,6 +258,36 @@ Run over the 3,564 sample boot blocks that Amiga Bootblock Reader ships (its `Bo
 1024 bytes each), this matching names 3,386. By method: 2,538 by CRC-32, 451 by byte sequence,
 397 by seven pairs. 383 of the samples come out as class `v`.
 
+### 7.6 Compared with X-Copy's virus check
+
+The disk copier X-Copy had a virus check of its own, and the source of its September 1992 version
+is public. In `xcop.s`, the routine `VirusCheck` reads track 0 of the source disk and walks through
+a table of 91 signatures. Each is an offset and four bytes; the first signature whose four bytes
+stand at its offset names the virus. The checksum, the `DOS` letters and the code around the four
+bytes are not looked at. X-Copy then showed the boot block as text and offered to kill the virus
+or to continue, because, as its notes say, a harmless boot block can be taken for a virus.
+
+The same 91 signatures, run over the same 3,564 samples:
+
+| | X-Copy, 91 signatures |
+|---|---|
+| Finds, of the 383 samples of class `v` | 202 |
+| Reports a virus in a boot block the database lists as harmless | 38 |
+| Reports a virus in a sample AmigaVirusScan calls Unknown | 1 (a utility disk's own boot code) |
+| Reports a virus in a boot block with a wrong checksum, which the ROM does not run | 3 |
+
+The 38 are mostly virus killers and boot programs. This is why AmigaVirusScan does not use the
+list: four bytes are too few to tell a virus from its killer, and the list adds no virus that can
+start. The comparison favours the database, which was made from these samples.
+
+The first signature, for SCA and its copies, expects `2B 79 00 07` at `$CA`. The SCA, LSD, AEK and
+DAG samples have `2D 79 00 07` there, so it never matches them. X-Copy still finds all four through
+a later signature, the letters `CHW!` at offset 8, and calls them "SCA Strain".
+
+X-Copy could also write a boot block of its own, which shows "NO VIRUS ON BOOTBLOCK!" or, in the
+German version, "KEIN VIRUS AUF BOOTBLOCK!". It is harmless, and the database knows many versions
+of it.
+
 ## 8. Step C: what the code does
 
 `BootCodeAnalyzer` searches the code for the instructions from section 2. It is a pattern search
@@ -481,3 +511,7 @@ that is merely unknown is most likely a game's own loader, and replacing it woul
   (`adfvdata.h`).
 - Virus Help Team Denmark, Amiga Virus Encyclopedia, <https://www.vht-dk.dk/amiga/>: descriptions
   of the individual viruses; the database notes link to its pages.
+- X-Copy Pro, September 1992, source code published in 2011 by Anguilla Software International,
+  <https://www.kryoflux.com/download/xcopypro_source_2011.zip>: `xcop.s` (the virus check and its
+  signature table) and `WHATS_NEW.DOC`. Its licence does not allow it to be part of other
+  products; nothing from it is included here.
