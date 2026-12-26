@@ -24,7 +24,9 @@ internal sealed class UiSettings
 
     private static UiSettings? s_instance;
 
-    /// <summary>Gets the one settings object, read from the file the first time it is asked for.</summary>
+    /// <summary>
+    /// Gets the one settings object, read from the file the first time it is asked for.
+    /// </summary>
     public static UiSettings Instance => s_instance ??= Load();
 
     /// <summary>
@@ -33,19 +35,29 @@ internal sealed class UiSettings
     /// </summary>
     internal static string? FileForTests { get; set; }
 
-    /// <summary>Gets or sets RetroFrame's theme choice (mode, themes, tab style, in one string).</summary>
+    /// <summary>
+    /// Gets or sets RetroFrame's theme choice (mode, themes, tab style, in one string).
+    /// </summary>
     public string? Theme { get; set; }
 
-    /// <summary>Gets or sets where the main window was and how big.</summary>
+    /// <summary>
+    /// Gets or sets where the main window was and how big.
+    /// </summary>
     public WindowPlacement MainWindow { get; set; } = new();
 
-    /// <summary>Gets or sets the side panel's state: open, narrow strip or hidden.</summary>
+    /// <summary>
+    /// Gets or sets the side panel's state: open, narrow strip or hidden.
+    /// </summary>
     public SidePanelState SidePanel { get; set; }
 
-    /// <summary>Gets or sets the side panel's width when open.</summary>
+    /// <summary>
+    /// Gets or sets the side panel's width when open.
+    /// </summary>
     public double SidePanelWidth { get; set; } = AppFrame.OpenWidth;
 
-    /// <summary>Gets or sets a value indicating whether a folder that is added is searched with its sub-folders.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether a folder that is added is searched with its sub-folders.
+    /// </summary>
     public bool IncludeSubFolders { get; set; } = true;
 
     /// <summary>
@@ -54,16 +66,24 @@ internal sealed class UiSettings
     /// </summary>
     public bool KeepBackup { get; set; } = true;
 
-    /// <summary>Gets or sets the folder the "add disk images" picker was last used in.</summary>
+    /// <summary>
+    /// Gets or sets the folder the "add disk images" picker was last used in.
+    /// </summary>
     public string? LastImageFolder { get; set; }
 
-    /// <summary>Gets or sets the folder a boot block file was last read from or saved to.</summary>
+    /// <summary>
+    /// Gets or sets the folder a boot block file was last read from or saved to.
+    /// </summary>
     public string? LastBootBlockFolder { get; set; }
 
-    /// <summary>Forgets the loaded settings, so the next <see cref="Instance"/> reads the file again. For tests.</summary>
+    /// <summary>
+    /// Forgets the loaded settings, so the next <see cref="Instance"/> reads the file again. For tests.
+    /// </summary>
     internal static void Forget() => s_instance = null;
 
-    /// <summary>Saves the settings. A failure is ignored: used where there is nobody to tell (window placement at exit).</summary>
+    /// <summary>
+    /// Saves the settings. A failure is ignored: used where there is nobody to tell (window placement at exit).
+    /// </summary>
     public void Save()
     {
         try
@@ -77,9 +97,15 @@ internal sealed class UiSettings
         }
     }
 
-    /// <summary>Writes the settings file.</summary>
-    /// <exception cref="IOException">The file could not be written.</exception>
-    /// <exception cref="UnauthorizedAccessException">The file may not be written.</exception>
+    /// <summary>
+    /// Writes the settings file.
+    /// </summary>
+    /// <exception cref="IOException">
+    /// The file could not be written.
+    /// </exception>
+    /// <exception cref="UnauthorizedAccessException">
+    /// The file may not be written.
+    /// </exception>
     public void Write()
     {
         string path = FilePath();

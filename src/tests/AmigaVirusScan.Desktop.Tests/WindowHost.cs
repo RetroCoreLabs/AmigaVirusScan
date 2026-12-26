@@ -32,7 +32,9 @@ internal sealed class WindowHost : IDisposable
         0x4E, 0x75,
     ];
 
-    /// <summary>A loader that only reads the disk: <c>jsr -456(a6)</c> (DoIO), <c>rts</c>.</summary>
+    /// <summary>
+    /// A loader that only reads the disk: <c>jsr -456(a6)</c> (DoIO), <c>rts</c>.
+    /// </summary>
     private static readonly byte[] s_loaderCode = [0x4E, 0xAE, 0xFE, 0x38, 0x4E, 0x75];
 
     public WindowHost()
@@ -52,7 +54,9 @@ internal sealed class WindowHost : IDisposable
 
     public static byte[] LoaderBlock() => Bootable(s_loaderCode);
 
-    /// <summary>Writes a double density image with a boot block, and gives its path.</summary>
+    /// <summary>
+    /// Writes a double density image with a boot block, and gives its path.
+    /// </summary>
     public string WriteDisk(string name, byte[] bootBlock)
     {
         byte[] image = new byte[AdfImage.DoubleDensitySize];
@@ -66,28 +70,36 @@ internal sealed class WindowHost : IDisposable
 
     public string WriteClean(string name) => WriteDisk(name, StandardBootBlocks.Build(StandardBootKind.Kickstart1x, 0));
 
-    /// <summary>Adds files or folders to the window and waits until they are scanned.</summary>
+    /// <summary>
+    /// Adds files or folders to the window and waits until they are scanned.
+    /// </summary>
     public void Scan(params string[] targets)
     {
         Window.StartScan(new List<string>(targets));
         Until(() => !Window.IsBusy, "the scan to end");
     }
 
-    /// <summary>Waits for a question on screen.</summary>
+    /// <summary>
+    /// Waits for a question on screen.
+    /// </summary>
     public DialogWindow Question()
     {
         Until(() => Dialogs.Open.Count > 0, "a question on screen");
         return Dialogs.Open[Dialogs.Open.Count - 1];
     }
 
-    /// <summary>Presses a button of the open question and waits until it is gone and the work is done.</summary>
+    /// <summary>
+    /// Presses a button of the open question and waits until it is gone and the work is done.
+    /// </summary>
     public void Answer(string button)
     {
         Assert.That(Question().Press(button), Is.True, "the question has a button " + button);
         Until(() => Dialogs.Open.Count == 0 && !Window.IsBusy, "the question to close and the work to end");
     }
 
-    /// <summary>Lets the window work until a condition holds; fails after 30 seconds.</summary>
+    /// <summary>
+    /// Lets the window work until a condition holds; fails after 30 seconds.
+    /// </summary>
     public static void Until(Func<bool> condition, string what)
     {
         DateTime end = DateTime.UtcNow.AddSeconds(30);

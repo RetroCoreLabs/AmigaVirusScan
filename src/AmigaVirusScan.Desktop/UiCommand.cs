@@ -27,9 +27,15 @@ internal sealed class UiCommand : ICommand
     /// <summary>
     /// Initializes a new instance of the <see cref="UiCommand"/> class for an action without arguments.
     /// </summary>
-    /// <param name="name">The command's name, for example <c>ui.settings.open</c>.</param>
-    /// <param name="description">What it does, for an MCP client.</param>
-    /// <param name="run">What the command does.</param>
+    /// <param name="name">
+    /// The command's name, for example <c>ui.settings.open</c>.
+    /// </param>
+    /// <param name="description">
+    /// What it does, for an MCP client.
+    /// </param>
+    /// <param name="run">
+    /// What the command does.
+    /// </param>
     public UiCommand(string name, string description, Run run)
     {
         Name = name;
@@ -41,10 +47,18 @@ internal sealed class UiCommand : ICommand
     /// <summary>
     /// Initializes a new instance of the <see cref="UiCommand"/> class for an action with arguments.
     /// </summary>
-    /// <param name="name">The command's name, for example <c>ui.scan.add</c>.</param>
-    /// <param name="description">What it does and what its arguments are, for an MCP client.</param>
-    /// <param name="arguments">The arguments' names, in order. A name that ends in a question mark may be left out.</param>
-    /// <param name="run">What the command does.</param>
+    /// <param name="name">
+    /// The command's name, for example <c>ui.scan.add</c>.
+    /// </param>
+    /// <param name="description">
+    /// What it does and what its arguments are, for an MCP client.
+    /// </param>
+    /// <param name="arguments">
+    /// The arguments' names, in order. A name that ends in a question mark may be left out.
+    /// </param>
+    /// <param name="run">
+    /// What the command does.
+    /// </param>
     public UiCommand(string name, string description, string[] arguments, RunWithArguments run)
     {
         Name = name;
@@ -53,17 +67,31 @@ internal sealed class UiCommand : ICommand
         Arguments = arguments;
     }
 
-    /// <summary>What a command without arguments does when it runs.</summary>
+    /// <summary>
+    /// What a command without arguments does when it runs.
+    /// </summary>
     public delegate void Run();
 
-    /// <summary>What a command with arguments does when it runs.</summary>
-    /// <param name="values">One value for each argument; null for one that was left out.</param>
-    /// <returns>The answer, or null when there is nothing to say.</returns>
-    /// <exception cref="ArgumentException">Thrown, with a message fit to show, when a value is wrong.</exception>
+    /// <summary>
+    /// What a command with arguments does when it runs.
+    /// </summary>
+    /// <param name="values">
+    /// One value for each argument; null for one that was left out.
+    /// </param>
+    /// <returns>
+    /// The answer, or null when there is nothing to say.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown, with a message fit to show, when a value is wrong.
+    /// </exception>
     public delegate string? RunWithArguments(string?[] values);
 
-    /// <summary>Says why a command cannot run now.</summary>
-    /// <returns>The reason, or null when it can.</returns>
+    /// <summary>
+    /// Says why a command cannot run now.
+    /// </summary>
+    /// <returns>
+    /// The reason, or null when it can.
+    /// </returns>
     public delegate string? WhyNot();
 
     /// <inheritdoc/>
@@ -73,16 +101,24 @@ internal sealed class UiCommand : ICommand
         remove { }
     }
 
-    /// <summary>Gets or sets what says why the command cannot run now; null when it always can.</summary>
+    /// <summary>
+    /// Gets or sets what says why the command cannot run now; null when it always can.
+    /// </summary>
     public WhyNot? Refused { get; set; }
 
-    /// <summary>Gets the command's name.</summary>
+    /// <summary>
+    /// Gets the command's name.
+    /// </summary>
     public string Name { get; }
 
-    /// <summary>Gets what the command does.</summary>
+    /// <summary>
+    /// Gets what the command does.
+    /// </summary>
     public string Description { get; }
 
-    /// <summary>Gets the arguments' names, in order; a name that ends in a question mark may be left out.</summary>
+    /// <summary>
+    /// Gets the arguments' names, in order; a name that ends in a question mark may be left out.
+    /// </summary>
     public string[] Arguments { get; }
 
     /// <inheritdoc/>
@@ -105,10 +141,18 @@ internal sealed class UiCommand : ICommand
         Invoke(values);
     }
 
-    /// <summary>Runs the command.</summary>
-    /// <param name="values">One value for each of <see cref="Arguments"/>.</param>
-    /// <returns>The answer, or null when there is nothing to say.</returns>
-    /// <exception cref="ArgumentException">Thrown when the command cannot run now or a value is wrong.</exception>
+    /// <summary>
+    /// Runs the command.
+    /// </summary>
+    /// <param name="values">
+    /// One value for each of <see cref="Arguments"/>.
+    /// </param>
+    /// <returns>
+    /// The answer, or null when there is nothing to say.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the command cannot run now or a value is wrong.
+    /// </exception>
     public string? Invoke(string?[] values)
     {
         string? whyNot = Refused?.Invoke();

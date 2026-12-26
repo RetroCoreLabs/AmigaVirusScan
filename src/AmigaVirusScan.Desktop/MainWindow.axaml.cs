@@ -37,10 +37,14 @@ namespace AmigaVirusScan.Desktop;
 /// </remarks>
 public partial class MainWindow : Window
 {
-    /// <summary>The word on the button that installs Commodore's standard boot block.</summary>
+    /// <summary>
+    /// The word on the button that installs Commodore's standard boot block.
+    /// </summary>
     internal const string InstallWord = "Install standard boot block";
 
-    /// <summary>The word on the button that removes the boot code, leaving a disk that does not boot.</summary>
+    /// <summary>
+    /// The word on the button that removes the boot code, leaving a disk that does not boot.
+    /// </summary>
     internal const string ClearWord = "Remove boot code";
 
     private const string AppTitle = "AmigaVirusScan";
@@ -99,20 +103,32 @@ public partial class MainWindow : Window
         Refresh();
     }
 
-    /// <summary>Gets a value indicating whether a scan or repair is running.</summary>
+    /// <summary>
+    /// Gets a value indicating whether a scan or repair is running.
+    /// </summary>
     internal bool IsBusy => _busy;
 
-    /// <summary>Gets every disk in the list, whatever the side panel shows.</summary>
+    /// <summary>
+    /// Gets every disk in the list, whatever the side panel shows.
+    /// </summary>
     internal IReadOnlyList<DiskRow> Rows => _rows;
 
-    /// <summary>Gets the disks the list shows now.</summary>
+    /// <summary>
+    /// Gets the disks the list shows now.
+    /// </summary>
     internal IReadOnlyList<DiskRow> ShownRows => _shown;
 
-    /// <summary>Gets the selected disk, or null.</summary>
+    /// <summary>
+    /// Gets the selected disk, or null.
+    /// </summary>
     internal DiskRow? SelectedRow => DiskGrid.SelectedItem as DiskRow;
 
-    /// <summary>Builds the text of the About section: one fact per line.</summary>
-    /// <returns>The text.</returns>
+    /// <summary>
+    /// Builds the text of the About section: one fact per line.
+    /// </summary>
+    /// <returns>
+    /// The text.
+    /// </returns>
     internal static string AboutText()
     {
         BootBlockDatabase database = BootBlockDatabase.LoadEmbedded();
@@ -128,9 +144,15 @@ public partial class MainWindow : Window
             + "Copyright (c) 1985-2026 Ronny Hansen, RetroCore Labs. MIT licence.";
     }
 
-    /// <summary>Shows the state of the MCP server in the bottom row.</summary>
-    /// <param name="text">The short text, for example <c>MCP 127.0.0.1:5723</c>.</param>
-    /// <param name="problem">Why the server is off, for the error strip; null when it runs.</param>
+    /// <summary>
+    /// Shows the state of the MCP server in the bottom row.
+    /// </summary>
+    /// <param name="text">
+    /// The short text, for example <c>MCP 127.0.0.1:5723</c>.
+    /// </param>
+    /// <param name="problem">
+    /// Why the server is off, for the error strip; null when it runs.
+    /// </param>
     internal void ShowMcp(string text, string? problem)
     {
         McpText.Text = text;
@@ -141,8 +163,12 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Adds the files and folders named on the command line. Names that do not exist are reported.</summary>
-    /// <param name="args">The command-line arguments.</param>
+    /// <summary>
+    /// Adds the files and folders named on the command line. Names that do not exist are reported.
+    /// </summary>
+    /// <param name="args">
+    /// The command-line arguments.
+    /// </param>
     internal void AddFromCommandLine(string[] args)
     {
         List<string> targets = new List<string>();
@@ -170,8 +196,12 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Starts scanning files and folders in the background and adds the results to the list.</summary>
-    /// <param name="targets">Full paths of files and folders that exist.</param>
+    /// <summary>
+    /// Starts scanning files and folders in the background and adds the results to the list.
+    /// </summary>
+    /// <param name="targets">
+    /// Full paths of files and folders that exist.
+    /// </param>
     internal void StartScan(List<string> targets) => Run(() => ScanAsync(targets));
 
     // ---------------------------------------------------------------------------------------

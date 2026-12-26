@@ -15,16 +15,24 @@ using System.Xml;
 
 namespace AmigaVirusScan.Core;
 
-/// <summary>How the database recognised a boot block.</summary>
+/// <summary>
+/// How the database recognised a boot block.
+/// </summary>
 public enum MatchMethod
 {
-    /// <summary>The CRC-32 of the whole block matched a stored CRC: this exact boot block is known.</summary>
+    /// <summary>
+    /// The CRC-32 of the whole block matched a stored CRC: this exact boot block is known.
+    /// </summary>
     Crc32 = 0,
 
-    /// <summary>A stored run of bytes was found somewhere in the block.</summary>
+    /// <summary>
+    /// A stored run of bytes was found somewhere in the block.
+    /// </summary>
     ByteSequence,
 
-    /// <summary>All seven stored (offset, value) pairs matched the block.</summary>
+    /// <summary>
+    /// All seven stored (offset, value) pairs matched the block.
+    /// </summary>
     OffsetValuePairs,
 
     /// <summary>
@@ -34,10 +42,14 @@ public enum MatchMethod
     DecodedByteSequence,
 }
 
-/// <summary>One boot block the database knows by name.</summary>
+/// <summary>
+/// One boot block the database knows by name.
+/// </summary>
 public sealed class KnownBootBlock
 {
-    /// <summary>The class code the database uses for viruses.</summary>
+    /// <summary>
+    /// The class code the database uses for viruses.
+    /// </summary>
     public const string VirusClassCode = "v";
 
     internal KnownBootBlock(string name, string classCode, string className, string notes, string kickstart)
@@ -49,40 +61,66 @@ public sealed class KnownBootBlock
         Kickstart = kickstart;
     }
 
-    /// <summary>The boot block's name, e.g. <c>SCA Virus</c> or <c>X-Copy Bootblock</c>.</summary>
+    /// <summary>
+    /// The boot block's name, e.g. <c>SCA Virus</c> or <c>X-Copy Bootblock</c>.
+    /// </summary>
     public string Name { get; }
 
-    /// <summary>The short class code from the database, e.g. <c>v</c>, <c>u</c>, <c>bl</c>.</summary>
+    /// <summary>
+    /// The short class code from the database, e.g. <c>v</c>, <c>u</c>, <c>bl</c>.
+    /// </summary>
     public string ClassCode { get; }
 
-    /// <summary>The class in words, e.g. <c>Virus</c>, <c>Utility</c>, <c>Boot loader</c>.</summary>
+    /// <summary>
+    /// The class in words, e.g. <c>Virus</c>, <c>Utility</c>, <c>Boot loader</c>.
+    /// </summary>
     public string ClassName { get; }
 
-    /// <summary>The database's notes on this boot block; may be empty.</summary>
+    /// <summary>
+    /// The database's notes on this boot block; may be empty.
+    /// </summary>
     public string Notes { get; }
 
-    /// <summary>The Kickstart version the database says the boot block needs; may be empty.</summary>
+    /// <summary>
+    /// The Kickstart version the database says the boot block needs; may be empty.
+    /// </summary>
     public string Kickstart { get; }
 
-    /// <summary><see langword="true"/> when the database classes this boot block as a virus.</summary>
+    /// <summary>
+    /// <see langword="true"/> when the database classes this boot block as a virus.
+    /// </summary>
     public bool IsVirus => string.Equals(ClassCode, VirusClassCode, StringComparison.Ordinal);
 
-    /// <summary>The CRC-32 values this entry is known by; empty when it has none.</summary>
+    /// <summary>
+    /// The CRC-32 values this entry is known by; empty when it has none.
+    /// </summary>
     internal uint[] Crcs { get; init; } = [];
 
-    /// <summary>The seven offsets of the (offset, value) pairs, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// The seven offsets of the (offset, value) pairs, or <see langword="null"/>.
+    /// </summary>
     internal int[]? PairOffsets { get; init; }
 
-    /// <summary>The seven values of the (offset, value) pairs, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// The seven values of the (offset, value) pairs, or <see langword="null"/>.
+    /// </summary>
     internal byte[]? PairValues { get; init; }
 
-    /// <summary>The run of bytes to look for anywhere in the block, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// The run of bytes to look for anywhere in the block, or <see langword="null"/>.
+    /// </summary>
     internal byte[]? Sequence { get; init; }
 }
 
-/// <summary>A boot block the database recognised, and how.</summary>
-/// <param name="Entry">The known boot block.</param>
-/// <param name="Method">Which of the matching methods found it.</param>
+/// <summary>
+/// A boot block the database recognised, and how.
+/// </summary>
+/// <param name="Entry">
+/// The known boot block.
+/// </param>
+/// <param name="Method">
+/// Which of the matching methods found it.
+/// </param>
 public readonly record struct DatabaseMatch(KnownBootBlock Entry, MatchMethod Method);
 
 /// <summary>
@@ -116,16 +154,24 @@ public readonly record struct DatabaseMatch(KnownBootBlock Entry, MatchMethod Me
 /// </remarks>
 public sealed class BootBlockDatabase
 {
-    /// <summary>The entry name that triggers the XOR second pass with the key at offset 1020.</summary>
+    /// <summary>
+    /// The entry name that triggers the XOR second pass with the key at offset 1020.
+    /// </summary>
     private const string LamerExterminator9Name = "Lamer Exterminator 9 Virus";
 
-    /// <summary>The entry name that triggers the XOR second pass with the key at offset 1021.</summary>
+    /// <summary>
+    /// The entry name that triggers the XOR second pass with the key at offset 1021.
+    /// </summary>
     private const string LamerExterminator5Name = "Lamer Exterminator 5 Virus";
 
-    /// <summary>Number of (offset, value) pairs in a pair entry.</summary>
+    /// <summary>
+    /// Number of (offset, value) pairs in a pair entry.
+    /// </summary>
     private const int PairCount = 7;
 
-    /// <summary>The built-in database, loaded on first use and then kept.</summary>
+    /// <summary>
+    /// The built-in database, loaded on first use and then kept.
+    /// </summary>
     private static readonly Lazy<BootBlockDatabase> s_embedded = new(LoadEmbeddedCore);
 
     private readonly Dictionary<uint, KnownBootBlock> _byCrc = [];
@@ -144,25 +190,47 @@ public sealed class BootBlockDatabase
     {
     }
 
-    /// <summary>Every entry of the database, in file order (main list first, then the byte sequence list).</summary>
+    /// <summary>
+    /// Every entry of the database, in file order (main list first, then the byte sequence list).
+    /// </summary>
     public IReadOnlyList<KnownBootBlock> Entries => _all;
 
-    /// <summary>Number of entries.</summary>
+    /// <summary>
+    /// Number of entries.
+    /// </summary>
     public int EntryCount => _all.Count;
 
-    /// <summary>Number of entries classed as a virus.</summary>
+    /// <summary>
+    /// Number of entries classed as a virus.
+    /// </summary>
     public int VirusCount { get; private set; }
 
-    /// <summary>Returns the database that is built into this library.</summary>
-    /// <returns>The built-in database; the same object on every call.</returns>
+    /// <summary>
+    /// Returns the database that is built into this library.
+    /// </summary>
+    /// <returns>
+    /// The built-in database; the same object on every call.
+    /// </returns>
     public static BootBlockDatabase LoadEmbedded() => s_embedded.Value;
 
-    /// <summary>Loads a database from the three files of Amiga Bootblock Reader.</summary>
-    /// <param name="brainFile">The content of <c>brainfile.xml</c>.</param>
-    /// <param name="searchFile">The content of <c>searchbrain.xml</c>, or <see langword="null"/> for none.</param>
-    /// <param name="categoryFile">The content of <c>catlist.xml</c>, or <see langword="null"/> to show class codes as they are.</param>
-    /// <returns>The loaded database.</returns>
-    /// <exception cref="XmlException">A file is not well-formed XML.</exception>
+    /// <summary>
+    /// Loads a database from the three files of Amiga Bootblock Reader.
+    /// </summary>
+    /// <param name="brainFile">
+    /// The content of <c>brainfile.xml</c>.
+    /// </param>
+    /// <param name="searchFile">
+    /// The content of <c>searchbrain.xml</c>, or <see langword="null"/> for none.
+    /// </param>
+    /// <param name="categoryFile">
+    /// The content of <c>catlist.xml</c>, or <see langword="null"/> to show class codes as they are.
+    /// </param>
+    /// <returns>
+    /// The loaded database.
+    /// </returns>
+    /// <exception cref="XmlException">
+    /// A file is not well-formed XML.
+    /// </exception>
     public static BootBlockDatabase Load(Stream brainFile, Stream? searchFile, Stream? categoryFile)
     {
         ArgumentNullException.ThrowIfNull(brainFile);
@@ -192,8 +260,12 @@ public sealed class BootBlockDatabase
     /// Computes the CRC-32 the database stores for a boot block: byte 3 set to 0, the boot
     /// checksum worked out again, then the common CRC-32 of the 1024 bytes.
     /// </summary>
-    /// <param name="block">The 1024 bytes of the boot block; not changed.</param>
-    /// <returns>The CRC-32 to look up.</returns>
+    /// <param name="block">
+    /// The 1024 bytes of the boot block; not changed.
+    /// </param>
+    /// <returns>
+    /// The CRC-32 to look up.
+    /// </returns>
     public static uint ComputeDatabaseCrc(ReadOnlySpan<byte> block)
     {
         Span<byte> copy = stackalloc byte[BootBlock.Size];
@@ -203,10 +275,18 @@ public sealed class BootBlockDatabase
         return Crc32.Compute(copy);
     }
 
-    /// <summary>Names a boot block, if the database knows it.</summary>
-    /// <param name="block">The 1024 bytes of the boot block.</param>
-    /// <returns>The match, or <see langword="null"/> when the boot block is not in the database.</returns>
-    /// <exception cref="ArgumentException"><paramref name="block"/> is not exactly 1024 bytes.</exception>
+    /// <summary>
+    /// Names a boot block, if the database knows it.
+    /// </summary>
+    /// <param name="block">
+    /// The 1024 bytes of the boot block.
+    /// </param>
+    /// <returns>
+    /// The match, or <see langword="null"/> when the boot block is not in the database.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="block"/> is not exactly 1024 bytes.
+    /// </exception>
     public DatabaseMatch? Identify(ReadOnlySpan<byte> block)
     {
         if (block.Length != BootBlock.Size)
@@ -248,7 +328,9 @@ public sealed class BootBlockDatabase
         return match;
     }
 
-    /// <summary>Runs the three matching methods in order, without the second pass.</summary>
+    /// <summary>
+    /// Runs the three matching methods in order, without the second pass.
+    /// </summary>
     private DatabaseMatch? IdentifyOnce(ReadOnlySpan<byte> block)
     {
         if (_byCrc.TryGetValue(ComputeDatabaseCrc(block), out KnownBootBlock? byCrc))
@@ -286,7 +368,9 @@ public sealed class BootBlockDatabase
         return null;
     }
 
-    /// <summary>Returns the first byte sequence entry whose bytes occur in the block.</summary>
+    /// <summary>
+    /// Returns the first byte sequence entry whose bytes occur in the block.
+    /// </summary>
     private KnownBootBlock? FindSequence(ReadOnlySpan<byte> block)
     {
         for (int i = 0; i < _sequenceEntries.Count; i++)
@@ -300,7 +384,9 @@ public sealed class BootBlockDatabase
         return null;
     }
 
-    /// <summary>Adds one record of brainfile.xml: CRCs, seven pairs, or both.</summary>
+    /// <summary>
+    /// Adds one record of brainfile.xml: CRCs, seven pairs, or both.
+    /// </summary>
     private void AddMainRecord(Dictionary<string, string> record, Dictionary<string, string> classNames)
     {
         string name = Field(record, "Name");
@@ -330,7 +416,9 @@ public sealed class BootBlockDatabase
         }
     }
 
-    /// <summary>Adds one record of searchbrain.xml: a base64 run of bytes.</summary>
+    /// <summary>
+    /// Adds one record of searchbrain.xml: a base64 run of bytes.
+    /// </summary>
     private void AddSearchRecord(Dictionary<string, string> record, Dictionary<string, string> classNames)
     {
         string name = Field(record, "Name");
@@ -361,7 +449,9 @@ public sealed class BootBlockDatabase
         _sequenceEntries.Add(entry);
     }
 
-    /// <summary>Adds an entry to the full list and counts it when it is a virus.</summary>
+    /// <summary>
+    /// Adds an entry to the full list and counts it when it is a virus.
+    /// </summary>
     private void Register(KnownBootBlock entry)
     {
         _all.Add(entry);
@@ -371,7 +461,9 @@ public sealed class BootBlockDatabase
         }
     }
 
-    /// <summary>Builds an entry from a record's text fields and its parsed matching data.</summary>
+    /// <summary>
+    /// Builds an entry from a record's text fields and its parsed matching data.
+    /// </summary>
     private static KnownBootBlock NewEntry(
         Dictionary<string, string> record,
         string name,
@@ -392,7 +484,9 @@ public sealed class BootBlockDatabase
         };
     }
 
-    /// <summary>Returns a field of a record with the white space around it removed, or an empty string.</summary>
+    /// <summary>
+    /// Returns a field of a record with the white space around it removed, or an empty string.
+    /// </summary>
     private static string Field(Dictionary<string, string> record, string name) =>
         record.TryGetValue(name, out string? value) ? value.Trim() : string.Empty;
 
@@ -514,7 +608,9 @@ public sealed class BootBlockDatabase
         return records;
     }
 
-    /// <summary>Reads the text inside the current element and leaves the reader ON its end tag.</summary>
+    /// <summary>
+    /// Reads the text inside the current element and leaves the reader ON its end tag.
+    /// </summary>
     private static string ReadText(XmlReader reader)
     {
         StringBuilder text = new();
@@ -535,7 +631,9 @@ public sealed class BootBlockDatabase
         return text.ToString();
     }
 
-    /// <summary>Reads catlist.xml: the class codes (abbrev) and their names.</summary>
+    /// <summary>
+    /// Reads catlist.xml: the class codes (abbrev) and their names.
+    /// </summary>
     private static Dictionary<string, string> ReadCategories(Stream file)
     {
         Dictionary<string, string> names = new(StringComparer.Ordinal);
@@ -573,7 +671,9 @@ public sealed class BootBlockDatabase
         return names;
     }
 
-    /// <summary>Opens the three embedded files and loads them.</summary>
+    /// <summary>
+    /// Opens the three embedded files and loads them.
+    /// </summary>
     private static BootBlockDatabase LoadEmbeddedCore()
     {
         Assembly assembly = typeof(BootBlockDatabase).Assembly;
@@ -583,7 +683,9 @@ public sealed class BootBlockDatabase
         return Load(brain, search, categories);
     }
 
-    /// <summary>Opens an embedded file, and says which one is missing when the build left it out.</summary>
+    /// <summary>
+    /// Opens an embedded file, and says which one is missing when the build left it out.
+    /// </summary>
     private static Stream OpenResource(Assembly assembly, string name) =>
         assembly.GetManifestResourceStream(name)
         ?? throw new InvalidOperationException("The built-in database file " + name + " is missing from the library.");

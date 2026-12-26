@@ -25,25 +25,47 @@ namespace AmigaVirusScan.Core;
 /// </remarks>
 public static class FileOpener
 {
-    /// <summary>Win32 ERROR_SHARING_VIOLATION: another handle is open without the needed sharing.</summary>
+    /// <summary>
+    /// Win32 ERROR_SHARING_VIOLATION: another handle is open without the needed sharing.
+    /// </summary>
     private const int ErrorSharingViolation = 32;
 
-    /// <summary>Win32 ERROR_LOCK_VIOLATION: another process has locked part of the file.</summary>
+    /// <summary>
+    /// Win32 ERROR_LOCK_VIOLATION: another process has locked part of the file.
+    /// </summary>
     private const int ErrorLockViolation = 33;
 
-    /// <summary>How long to wait between two tries.</summary>
+    /// <summary>
+    /// How long to wait between two tries.
+    /// </summary>
     private static readonly TimeSpan s_retryPause = TimeSpan.FromMilliseconds(20);
 
-    /// <summary>How long to keep trying before giving up.</summary>
+    /// <summary>
+    /// How long to keep trying before giving up.
+    /// </summary>
     private static readonly TimeSpan s_retryLimit = TimeSpan.FromSeconds(2);
 
-    /// <summary>Opens a file, retrying for up to two seconds while another program holds it.</summary>
-    /// <param name="path">The file to open.</param>
-    /// <param name="mode">How to open or create it.</param>
-    /// <param name="access">Read, write or both.</param>
-    /// <param name="share">What other programs may do with the file meanwhile.</param>
-    /// <returns>The open stream.</returns>
-    /// <exception cref="IOException">The file could not be opened; for a held file, the error of the last try.</exception>
+    /// <summary>
+    /// Opens a file, retrying for up to two seconds while another program holds it.
+    /// </summary>
+    /// <param name="path">
+    /// The file to open.
+    /// </param>
+    /// <param name="mode">
+    /// How to open or create it.
+    /// </param>
+    /// <param name="access">
+    /// Read, write or both.
+    /// </param>
+    /// <param name="share">
+    /// What other programs may do with the file meanwhile.
+    /// </param>
+    /// <returns>
+    /// The open stream.
+    /// </returns>
+    /// <exception cref="IOException">
+    /// The file could not be opened; for a held file, the error of the last try.
+    /// </exception>
     public static FileStream Open(string path, FileMode mode, FileAccess access, FileShare share)
     {
         long startedAt = Environment.TickCount64;
@@ -61,9 +83,15 @@ public static class FileOpener
         }
     }
 
-    /// <summary>Reads a whole file into memory, with the same retry as <see cref="Open"/>.</summary>
-    /// <param name="path">The file to read.</param>
-    /// <returns>Every byte of the file.</returns>
+    /// <summary>
+    /// Reads a whole file into memory, with the same retry as <see cref="Open"/>.
+    /// </summary>
+    /// <param name="path">
+    /// The file to read.
+    /// </param>
+    /// <returns>
+    /// Every byte of the file.
+    /// </returns>
     public static byte[] ReadAllBytes(string path)
     {
         using FileStream stream = Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -72,7 +100,9 @@ public static class FileOpener
         return data;
     }
 
-    /// <summary>Tells whether an error is the "used by another process" kind that passes by itself.</summary>
+    /// <summary>
+    /// Tells whether an error is the "used by another process" kind that passes by itself.
+    /// </summary>
     private static bool IsHeldByAnotherProgram(IOException error)
     {
         // The Win32 error number is the low 16 bits of HResult.

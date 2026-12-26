@@ -104,7 +104,9 @@ public sealed class SampleCollectionTests
         Assert.That(verdictVirus, Is.EqualTo(383));
     }
 
-    /// <summary>Returns the sample files, or skips the test when the folder is not set up.</summary>
+    /// <summary>
+    /// Returns the sample files, or skips the test when the folder is not set up.
+    /// </summary>
     private static string[] SampleFiles()
     {
         string? folder = Environment.GetEnvironmentVariable(FolderVariable);

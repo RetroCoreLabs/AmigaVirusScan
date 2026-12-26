@@ -52,14 +52,26 @@ internal sealed class ScanMcpServer : IAsyncDisposable
         Url = "http://127.0.0.1:" + port + "/mcp";
     }
 
-    /// <summary>Gets the address clients connect to.</summary>
+    /// <summary>
+    /// Gets the address clients connect to.
+    /// </summary>
     public string Url { get; }
 
-    /// <summary>Starts the server.</summary>
-    /// <param name="window">The window whose commands are the tools.</param>
-    /// <param name="port">The TCP port on 127.0.0.1.</param>
-    /// <returns>The running server.</returns>
-    /// <exception cref="InvalidOperationException">Thrown, with a message fit to show, when the port is already in use.</exception>
+    /// <summary>
+    /// Starts the server.
+    /// </summary>
+    /// <param name="window">
+    /// The window whose commands are the tools.
+    /// </param>
+    /// <param name="port">
+    /// The TCP port on 127.0.0.1.
+    /// </param>
+    /// <returns>
+    /// The running server.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown, with a message fit to show, when the port is already in use.
+    /// </exception>
     public static async Task<ScanMcpServer> StartAsync(MainWindow window, int port)
     {
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();

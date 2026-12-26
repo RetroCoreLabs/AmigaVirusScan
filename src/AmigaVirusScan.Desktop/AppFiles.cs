@@ -20,12 +20,16 @@ namespace AmigaVirusScan.Desktop;
 /// </remarks>
 internal static class AppFiles
 {
-    /// <summary>The program's name as used for its folders: no space, no group folder.</summary>
+    /// <summary>
+    /// The program's name as used for its folders: no space, no group folder.
+    /// </summary>
     internal const string AppName = "AmigaVirusScan";
 
     private static AppFolders? s_folders;
 
-    /// <summary>Gets or sets the folders. The tests set their own before the program starts.</summary>
+    /// <summary>
+    /// Gets or sets the folders. The tests set their own before the program starts.
+    /// </summary>
     internal static AppFolders Folders
     {
         get
@@ -40,12 +44,20 @@ internal static class AppFiles
         set => s_folders = value;
     }
 
-    /// <summary>Gets a value indicating whether the data folder was moved to a place that is not there now.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the data folder was moved to a place that is not there now.
+    /// </summary>
     internal static bool HomeMissing => Folders.State == HomeState.Missing;
 
-    /// <summary>Makes the folders on disk and takes them into use.</summary>
-    /// <param name="folders">The folders to use.</param>
-    /// <returns>The same folders.</returns>
+    /// <summary>
+    /// Makes the folders on disk and takes them into use.
+    /// </summary>
+    /// <param name="folders">
+    /// The folders to use.
+    /// </param>
+    /// <returns>
+    /// The same folders.
+    /// </returns>
     internal static AppFolders Prepare(AppFolders folders)
     {
         // Create() returns false when the data folder is missing; it then makes nothing there, and

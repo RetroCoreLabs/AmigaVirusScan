@@ -11,34 +11,54 @@ using System.IO.Compression;
 
 namespace AmigaVirusScan.Core;
 
-/// <summary>How a disk image is stored in its file.</summary>
+/// <summary>
+/// How a disk image is stored in its file.
+/// </summary>
 public enum AdfContainer
 {
-    /// <summary>A plain ADF: the disk's sectors one after another, nothing else.</summary>
+    /// <summary>
+    /// A plain ADF: the disk's sectors one after another, nothing else.
+    /// </summary>
     Plain = 0,
 
-    /// <summary>A gzip-compressed ADF (usually named .adz or .adf.gz).</summary>
+    /// <summary>
+    /// A gzip-compressed ADF (usually named .adz or .adf.gz).
+    /// </summary>
     Gzip,
 }
 
-/// <summary>Which kind of floppy an image holds, judged by its size.</summary>
+/// <summary>
+/// Which kind of floppy an image holds, judged by its size.
+/// </summary>
 public enum AdfDiskKind
 {
-    /// <summary>A size that is neither of the two standard floppies.</summary>
+    /// <summary>
+    /// A size that is neither of the two standard floppies.
+    /// </summary>
     NonStandard = 0,
 
-    /// <summary>Double density: 80 cylinders x 2 sides x 11 sectors x 512 bytes = 901,120 bytes.</summary>
+    /// <summary>
+    /// Double density: 80 cylinders x 2 sides x 11 sectors x 512 bytes = 901,120 bytes.
+    /// </summary>
     DoubleDensity,
 
-    /// <summary>High density: 80 cylinders x 2 sides x 22 sectors x 512 bytes = 1,802,240 bytes.</summary>
+    /// <summary>
+    /// High density: 80 cylinders x 2 sides x 22 sectors x 512 bytes = 1,802,240 bytes.
+    /// </summary>
     HighDensity,
 }
 
-/// <summary>Thrown when a file is not a disk image this tool can read.</summary>
+/// <summary>
+/// Thrown when a file is not a disk image this tool can read.
+/// </summary>
 public sealed class AdfFormatException : Exception
 {
-    /// <summary>Creates the exception with a message that says what is wrong with the file.</summary>
-    /// <param name="message">What is wrong, in words for the user.</param>
+    /// <summary>
+    /// Creates the exception with a message that says what is wrong with the file.
+    /// </summary>
+    /// <param name="message">
+    /// What is wrong, in words for the user.
+    /// </param>
     public AdfFormatException(string message)
         : base(message)
     {
@@ -55,10 +75,14 @@ public sealed class AdfFormatException : Exception
 /// </remarks>
 public sealed class AdfImage
 {
-    /// <summary>Size in bytes of a double density floppy image.</summary>
+    /// <summary>
+    /// Size in bytes of a double density floppy image.
+    /// </summary>
     public const int DoubleDensitySize = 901_120;
 
-    /// <summary>Size in bytes of a high density floppy image.</summary>
+    /// <summary>
+    /// Size in bytes of a high density floppy image.
+    /// </summary>
     public const int HighDensitySize = 1_802_240;
 
     /// <summary>
@@ -82,32 +106,56 @@ public sealed class AdfImage
         };
     }
 
-    /// <summary>The file the image was loaded from.</summary>
+    /// <summary>
+    /// The file the image was loaded from.
+    /// </summary>
     public string Path { get; }
 
-    /// <summary>How the image is stored in the file.</summary>
+    /// <summary>
+    /// How the image is stored in the file.
+    /// </summary>
     public AdfContainer Container { get; }
 
-    /// <summary>Which kind of floppy the image holds.</summary>
+    /// <summary>
+    /// Which kind of floppy the image holds.
+    /// </summary>
     public AdfDiskKind Kind { get; }
 
-    /// <summary>Size of the disk image in bytes (after unpacking, for a compressed file).</summary>
+    /// <summary>
+    /// Size of the disk image in bytes (after unpacking, for a compressed file).
+    /// </summary>
     public int Length => _data.Length;
 
-    /// <summary>Number of whole 512-byte blocks in the image.</summary>
+    /// <summary>
+    /// Number of whole 512-byte blocks in the image.
+    /// </summary>
     public int BlockCount => _data.Length / BootBlock.SectorSize;
 
-    /// <summary>The whole disk image.</summary>
+    /// <summary>
+    /// The whole disk image.
+    /// </summary>
     public ReadOnlySpan<byte> Data => _data;
 
-    /// <summary>The boot block: the first 1024 bytes.</summary>
+    /// <summary>
+    /// The boot block: the first 1024 bytes.
+    /// </summary>
     public ReadOnlySpan<byte> BootBlockBytes => _data.AsSpan(0, BootBlock.Size);
 
-    /// <summary>Loads a disk image from a file.</summary>
-    /// <param name="path">The image file: a plain ADF or a gzip-compressed one.</param>
-    /// <returns>The loaded image.</returns>
-    /// <exception cref="AdfFormatException">The file is too small, too large, or an extended ADF.</exception>
-    /// <exception cref="IOException">The file could not be read.</exception>
+    /// <summary>
+    /// Loads a disk image from a file.
+    /// </summary>
+    /// <param name="path">
+    /// The image file: a plain ADF or a gzip-compressed one.
+    /// </param>
+    /// <returns>
+    /// The loaded image.
+    /// </returns>
+    /// <exception cref="AdfFormatException">
+    /// The file is too small, too large, or an extended ADF.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The file could not be read.
+    /// </exception>
     public static AdfImage Load(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -123,11 +171,21 @@ public sealed class AdfImage
         return FromBytes(path, raw);
     }
 
-    /// <summary>Builds an image from bytes already in memory (the content of an image file).</summary>
-    /// <param name="path">The name to report for the image.</param>
-    /// <param name="fileContent">The bytes of the file, compressed or not.</param>
-    /// <returns>The image.</returns>
-    /// <exception cref="AdfFormatException">The content is too small, too large, or an extended ADF.</exception>
+    /// <summary>
+    /// Builds an image from bytes already in memory (the content of an image file).
+    /// </summary>
+    /// <param name="path">
+    /// The name to report for the image.
+    /// </param>
+    /// <param name="fileContent">
+    /// The bytes of the file, compressed or not.
+    /// </param>
+    /// <returns>
+    /// The image.
+    /// </returns>
+    /// <exception cref="AdfFormatException">
+    /// The content is too small, too large, or an extended ADF.
+    /// </exception>
     public static AdfImage FromBytes(string path, byte[] fileContent)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -163,10 +221,18 @@ public sealed class AdfImage
         return new AdfImage(path, data, container);
     }
 
-    /// <summary>Returns one 512-byte block of the image.</summary>
-    /// <param name="blockNumber">The block number, counted from 0.</param>
-    /// <returns>The 512 bytes of that block.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The image has no such block.</exception>
+    /// <summary>
+    /// Returns one 512-byte block of the image.
+    /// </summary>
+    /// <param name="blockNumber">
+    /// The block number, counted from 0.
+    /// </param>
+    /// <returns>
+    /// The 512 bytes of that block.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The image has no such block.
+    /// </exception>
     public ReadOnlySpan<byte> GetBlock(int blockNumber)
     {
         if (blockNumber < 0 || blockNumber >= BlockCount)
@@ -181,10 +247,18 @@ public sealed class AdfImage
     /// Writes a new boot block into the image FILE (only its first 1024 bytes change) and into the
     /// copy in memory.
     /// </summary>
-    /// <param name="newBootBlock">The 1024 bytes to write.</param>
-    /// <exception cref="ArgumentException"><paramref name="newBootBlock"/> is not 1024 bytes.</exception>
-    /// <exception cref="NotSupportedException">The image is compressed; only plain ADF files are changed.</exception>
-    /// <exception cref="IOException">The file could not be written, or reading it back gave different bytes.</exception>
+    /// <param name="newBootBlock">
+    /// The 1024 bytes to write.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="newBootBlock"/> is not 1024 bytes.
+    /// </exception>
+    /// <exception cref="NotSupportedException">
+    /// The image is compressed; only plain ADF files are changed.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The file could not be written, or reading it back gave different bytes.
+    /// </exception>
     public void WriteBootBlock(ReadOnlySpan<byte> newBootBlock)
     {
         if (newBootBlock.Length != BootBlock.Size)
@@ -226,7 +300,9 @@ public sealed class AdfImage
         newBootBlock.CopyTo(_data.AsSpan(0, BootBlock.Size));
     }
 
-    /// <summary>Unpacks gzip content, stopping with an error when it grows past any floppy size.</summary>
+    /// <summary>
+    /// Unpacks gzip content, stopping with an error when it grows past any floppy size.
+    /// </summary>
     private static byte[] Unpack(byte[] compressed)
     {
         using MemoryStream input = new(compressed, writable: false);

@@ -9,12 +9,20 @@ using System;
 
 namespace AmigaVirusScan.Cli;
 
-/// <summary>Entry point of the command-line program.</summary>
+/// <summary>
+/// Entry point of the command-line program.
+/// </summary>
 public static class Program
 {
-    /// <summary>Runs the command named by the arguments.</summary>
-    /// <param name="args">The command line.</param>
-    /// <returns>0 = nothing harmful found, 1 = a virus or suspicious boot code found, 2 = an error.</returns>
+    /// <summary>
+    /// Runs the command named by the arguments.
+    /// </summary>
+    /// <param name="args">
+    /// The command line.
+    /// </param>
+    /// <returns>
+    /// 0 = nothing harmful found, 1 = a virus or suspicious boot code found, 2 = an error.
+    /// </returns>
     public static int Main(string[] args)
     {
         CliApp app = new(Console.Out, Console.Error, useColour: !Console.IsOutputRedirected);

@@ -11,23 +11,35 @@ using System.IO;
 
 namespace AmigaVirusScan.Core;
 
-/// <summary>What to put in place of the present boot block.</summary>
+/// <summary>
+/// What to put in place of the present boot block.
+/// </summary>
 public enum RepairAction
 {
-    /// <summary>Write one of Commodore's standard boot blocks. The disk boots into AmigaDOS (its startup-sequence).</summary>
+    /// <summary>
+    /// Write one of Commodore's standard boot blocks. The disk boots into AmigaDOS (its startup-sequence).
+    /// </summary>
     InstallStandard = 0,
 
-    /// <summary>Write a boot block with no code. The disk no longer boots, but AmigaDOS still reads it.</summary>
+    /// <summary>
+    /// Write a boot block with no code. The disk no longer boots, but AmigaDOS still reads it.
+    /// </summary>
     MakeNotBootable,
 
-    /// <summary>Write a boot block taken from a 1024-byte file (a backup, or a game's original loader).</summary>
+    /// <summary>
+    /// Write a boot block taken from a 1024-byte file (a backup, or a game's original loader).
+    /// </summary>
     WriteFromFile,
 }
 
-/// <summary>How a repair is to be done.</summary>
+/// <summary>
+/// How a repair is to be done.
+/// </summary>
 public sealed class RepairOptions
 {
-    /// <summary>What to write. The default installs a standard boot block.</summary>
+    /// <summary>
+    /// What to write. The default installs a standard boot block.
+    /// </summary>
     public RepairAction Action { get; init; } = RepairAction.InstallStandard;
 
     /// <summary>
@@ -43,7 +55,9 @@ public sealed class RepairOptions
     /// </summary>
     public byte? FileSystemFlags { get; init; }
 
-    /// <summary>For <see cref="RepairAction.WriteFromFile"/>: the 1024-byte file to write.</summary>
+    /// <summary>
+    /// For <see cref="RepairAction.WriteFromFile"/>: the 1024-byte file to write.
+    /// </summary>
     public string? BootBlockFile { get; init; }
 
     /// <summary>
@@ -53,7 +67,9 @@ public sealed class RepairOptions
     public bool Backup { get; init; } = true;
 }
 
-/// <summary>What a repair did.</summary>
+/// <summary>
+/// What a repair did.
+/// </summary>
 public sealed class RepairResult
 {
     internal RepairResult(string summary, string? backupPath, byte[] oldBootBlock, byte[] newBootBlock)
@@ -64,24 +80,38 @@ public sealed class RepairResult
         NewBootBlock = newBootBlock;
     }
 
-    /// <summary>One sentence that says what was written.</summary>
+    /// <summary>
+    /// One sentence that says what was written.
+    /// </summary>
     public string Summary { get; }
 
-    /// <summary>The file the old boot block was saved in, or <see langword="null"/> when no backup was asked for.</summary>
+    /// <summary>
+    /// The file the old boot block was saved in, or <see langword="null"/> when no backup was asked for.
+    /// </summary>
     public string? BackupPath { get; }
 
-    /// <summary>The 1024 bytes that were on the disk before.</summary>
+    /// <summary>
+    /// The 1024 bytes that were on the disk before.
+    /// </summary>
     public byte[] OldBootBlock { get; }
 
-    /// <summary>The 1024 bytes that are on the disk now.</summary>
+    /// <summary>
+    /// The 1024 bytes that are on the disk now.
+    /// </summary>
     public byte[] NewBootBlock { get; }
 }
 
-/// <summary>Thrown when a repair cannot be done as asked. Nothing has been written when this is thrown.</summary>
+/// <summary>
+/// Thrown when a repair cannot be done as asked. Nothing has been written when this is thrown.
+/// </summary>
 public sealed class RepairException : Exception
 {
-    /// <summary>Creates the exception with a message that says what stops the repair.</summary>
-    /// <param name="message">What stops the repair, in words for the user.</param>
+    /// <summary>
+    /// Creates the exception with a message that says what stops the repair.
+    /// </summary>
+    /// <param name="message">
+    /// What stops the repair, in words for the user.
+    /// </param>
     public RepairException(string message)
         : base(message)
     {
@@ -111,15 +141,29 @@ public sealed class RepairException : Exception
 /// </remarks>
 public static class BootBlockRepairer
 {
-    /// <summary>The ending added to the image file's name for the backup of its old boot block.</summary>
+    /// <summary>
+    /// The ending added to the image file's name for the backup of its old boot block.
+    /// </summary>
     public const string BackupSuffix = ".bootblock.bak";
 
-    /// <summary>Replaces the boot block of an image file.</summary>
-    /// <param name="image">The loaded image; its file is changed.</param>
-    /// <param name="options">What to write and whether to keep a backup.</param>
-    /// <returns>What was done.</returns>
-    /// <exception cref="RepairException">The repair cannot be done as asked; nothing was written.</exception>
-    /// <exception cref="IOException">The backup or the image could not be written.</exception>
+    /// <summary>
+    /// Replaces the boot block of an image file.
+    /// </summary>
+    /// <param name="image">
+    /// The loaded image; its file is changed.
+    /// </param>
+    /// <param name="options">
+    /// What to write and whether to keep a backup.
+    /// </param>
+    /// <returns>
+    /// What was done.
+    /// </returns>
+    /// <exception cref="RepairException">
+    /// The repair cannot be done as asked; nothing was written.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The backup or the image could not be written.
+    /// </exception>
     public static RepairResult Repair(AdfImage image, RepairOptions options)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -147,11 +191,21 @@ public static class BootBlockRepairer
     /// Builds the boot block a repair would write, without writing anything. Lets a program show
     /// the user what will happen first.
     /// </summary>
-    /// <param name="currentBootBlock">The 1024 bytes on the disk now.</param>
-    /// <param name="options">What to write.</param>
-    /// <param name="summary">One sentence that says what the new block is.</param>
-    /// <returns>The new 1024-byte boot block.</returns>
-    /// <exception cref="RepairException">The repair cannot be done as asked.</exception>
+    /// <param name="currentBootBlock">
+    /// The 1024 bytes on the disk now.
+    /// </param>
+    /// <param name="options">
+    /// What to write.
+    /// </param>
+    /// <param name="summary">
+    /// One sentence that says what the new block is.
+    /// </param>
+    /// <returns>
+    /// The new 1024-byte boot block.
+    /// </returns>
+    /// <exception cref="RepairException">
+    /// The repair cannot be done as asked.
+    /// </exception>
     public static byte[] BuildNewBlock(ReadOnlySpan<byte> currentBootBlock, RepairOptions options, out string summary)
     {
         ArgumentNullException.ThrowIfNull(options);

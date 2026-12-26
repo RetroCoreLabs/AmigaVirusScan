@@ -21,14 +21,22 @@ namespace AmigaVirusScan.Core;
 /// </remarks>
 public static class ScanReport
 {
-    /// <summary>The word for an image that could not be read at all (it has no <see cref="ScanVerdict"/>).</summary>
+    /// <summary>
+    /// The word for an image that could not be read at all (it has no <see cref="ScanVerdict"/>).
+    /// </summary>
     public const string UnreadableWord = "UNREADABLE";
 
     private const string Indent = "  ";
 
-    /// <summary>Gives the word shown in front of a result.</summary>
-    /// <param name="verdict">The verdict.</param>
-    /// <returns>The word in capitals, for example <c>VIRUS</c>.</returns>
+    /// <summary>
+    /// Gives the word shown in front of a result.
+    /// </summary>
+    /// <param name="verdict">
+    /// The verdict.
+    /// </param>
+    /// <returns>
+    /// The word in capitals, for example <c>VIRUS</c>.
+    /// </returns>
     public static string VerdictWord(ScanVerdict verdict) => verdict switch
     {
         ScanVerdict.Clean => "CLEAN",
@@ -40,9 +48,15 @@ public static class ScanReport
         _ => verdict.ToString().ToUpperInvariant(),
     };
 
-    /// <summary>Gives the kind of floppy in words.</summary>
-    /// <param name="kind">The kind, decided from the size of the image.</param>
-    /// <returns>For example <c>double density floppy</c>.</returns>
+    /// <summary>
+    /// Gives the kind of floppy in words.
+    /// </summary>
+    /// <param name="kind">
+    /// The kind, decided from the size of the image.
+    /// </param>
+    /// <returns>
+    /// For example <c>double density floppy</c>.
+    /// </returns>
     public static string DiskKindWord(AdfDiskKind kind) => kind switch
     {
         AdfDiskKind.DoubleDensity => "double density floppy",
@@ -54,8 +68,12 @@ public static class ScanReport
     /// Writes the lines under a result: why it got its verdict, what the database says, the
     /// checksum, what the code does, damage found elsewhere on the disk, and notes.
     /// </summary>
-    /// <param name="output">Where to write.</param>
-    /// <param name="result">The result to describe.</param>
+    /// <param name="output">
+    /// Where to write.
+    /// </param>
+    /// <param name="result">
+    /// The result to describe.
+    /// </param>
     /// <param name="verbose">
     /// True writes everything. False leaves out the image, checksum and CRC lines, and lists what
     /// the code does only for a suspicious boot block (where that list IS the reason).
@@ -115,8 +133,12 @@ public static class ScanReport
     /// Writes everything about one image: the verdict line, all detail lines, the readable texts
     /// found in the boot code, and a hex dump of the 1024 bytes.
     /// </summary>
-    /// <param name="output">Where to write.</param>
-    /// <param name="result">The result to describe.</param>
+    /// <param name="output">
+    /// Where to write.
+    /// </param>
+    /// <param name="result">
+    /// The result to describe.
+    /// </param>
     public static void WriteFull(TextWriter output, ScanResult result)
     {
         ArgumentNullException.ThrowIfNull(output);
@@ -133,8 +155,12 @@ public static class ScanReport
     /// Writes the readable texts found in the boot code (runs of six or more printable characters)
     /// and the hex dump of the boot block.
     /// </summary>
-    /// <param name="output">Where to write.</param>
-    /// <param name="result">The result whose boot block is dumped.</param>
+    /// <param name="output">
+    /// Where to write.
+    /// </param>
+    /// <param name="result">
+    /// The result whose boot block is dumped.
+    /// </param>
     public static void WriteTextsAndDump(TextWriter output, ScanResult result)
     {
         ArgumentNullException.ThrowIfNull(output);
@@ -151,9 +177,15 @@ public static class ScanReport
         output.Write(HexText.Dump(result.BootBlockBytes));
     }
 
-    /// <summary>Builds the sentence about blocks destroyed by the Lamer Exterminator virus.</summary>
-    /// <param name="result">The result that lists the blocks.</param>
-    /// <returns>The sentence, naming at most the first twenty block numbers.</returns>
+    /// <summary>
+    /// Builds the sentence about blocks destroyed by the Lamer Exterminator virus.
+    /// </summary>
+    /// <param name="result">
+    /// The result that lists the blocks.
+    /// </param>
+    /// <returns>
+    /// The sentence, naming at most the first twenty block numbers.
+    /// </returns>
     public static string LamerLine(ScanResult result)
     {
         ArgumentNullException.ThrowIfNull(result);

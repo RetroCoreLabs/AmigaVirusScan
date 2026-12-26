@@ -21,11 +21,21 @@ public partial class MainWindow
 {
     private static readonly JsonSerializerOptions s_stateJson = new JsonSerializerOptions { WriteIndented = true };
 
-    /// <summary>Runs the command behind an MCP tool. Runs on the window's thread.</summary>
-    /// <param name="tool">The tool's name: the command's name with underscores for dots.</param>
-    /// <param name="arguments">The arguments the client gave, by name.</param>
-    /// <returns>The command's answer; the state of the window when it has none.</returns>
-    /// <exception cref="ArgumentException">Thrown, with a message for the client, when the call cannot be done.</exception>
+    /// <summary>
+    /// Runs the command behind an MCP tool. Runs on the window's thread.
+    /// </summary>
+    /// <param name="tool">
+    /// The tool's name: the command's name with underscores for dots.
+    /// </param>
+    /// <param name="arguments">
+    /// The arguments the client gave, by name.
+    /// </param>
+    /// <returns>
+    /// The command's answer; the state of the window when it has none.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown, with a message for the client, when the call cannot be done.
+    /// </exception>
     internal string RunForMcp(string tool, IDictionary<string, JsonElement>? arguments)
     {
         string name = tool.Replace('_', '.');

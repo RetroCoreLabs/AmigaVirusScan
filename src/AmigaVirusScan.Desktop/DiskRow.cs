@@ -10,31 +10,49 @@ using AmigaVirusScan.Core;
 
 namespace AmigaVirusScan.Desktop;
 
-/// <summary>The groups the side panel can show: all disks, or the disks with one verdict.</summary>
+/// <summary>
+/// The groups the side panel can show: all disks, or the disks with one verdict.
+/// </summary>
 internal enum DiskFilter
 {
-    /// <summary>Every disk in the list.</summary>
+    /// <summary>
+    /// Every disk in the list.
+    /// </summary>
     All,
 
-    /// <summary>Boot blocks known by name as a virus.</summary>
+    /// <summary>
+    /// Boot blocks known by name as a virus.
+    /// </summary>
     Virus,
 
-    /// <summary>Unknown boot code that behaves like a virus.</summary>
+    /// <summary>
+    /// Unknown boot code that behaves like a virus.
+    /// </summary>
     Suspicious,
 
-    /// <summary>Unknown boot code that does not behave like a virus.</summary>
+    /// <summary>
+    /// Unknown boot code that does not behave like a virus.
+    /// </summary>
     Unknown,
 
-    /// <summary>Boot blocks known by name that are not viruses.</summary>
+    /// <summary>
+    /// Boot blocks known by name that are not viruses.
+    /// </summary>
     Known,
 
-    /// <summary>Commodore's standard boot block.</summary>
+    /// <summary>
+    /// Commodore's standard boot block.
+    /// </summary>
     Clean,
 
-    /// <summary>No boot code, or code the ROM will not run.</summary>
+    /// <summary>
+    /// No boot code, or code the ROM will not run.
+    /// </summary>
     NotBootable,
 
-    /// <summary>Files that could not be read as a disk image.</summary>
+    /// <summary>
+    /// Files that could not be read as a disk image.
+    /// </summary>
     Unreadable,
 }
 
@@ -47,64 +65,104 @@ internal enum DiskFilter
 /// </remarks>
 internal sealed class DiskRow
 {
-    /// <summary>Initializes a new instance of the <see cref="DiskRow"/> class for an image that was scanned.</summary>
-    /// <param name="path">The full path of the image file.</param>
-    /// <param name="result">What the scanner found.</param>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DiskRow"/> class for an image that was scanned.
+    /// </summary>
+    /// <param name="path">
+    /// The full path of the image file.
+    /// </param>
+    /// <param name="result">
+    /// What the scanner found.
+    /// </param>
     public DiskRow(string path, ScanResult result)
     {
         Path = path;
         Result = result;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DiskRow"/> class for a file that could not be read.</summary>
-    /// <param name="path">The full path of the file.</param>
-    /// <param name="error">Why it could not be read.</param>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DiskRow"/> class for a file that could not be read.
+    /// </summary>
+    /// <param name="path">
+    /// The full path of the file.
+    /// </param>
+    /// <param name="error">
+    /// Why it could not be read.
+    /// </param>
     public DiskRow(string path, string error)
     {
         Path = path;
         Error = error;
     }
 
-    /// <summary>Gets the full path of the image file.</summary>
+    /// <summary>
+    /// Gets the full path of the image file.
+    /// </summary>
     public string Path { get; }
 
-    /// <summary>Gets what the scanner found; null when the file could not be read.</summary>
+    /// <summary>
+    /// Gets what the scanner found; null when the file could not be read.
+    /// </summary>
     public ScanResult? Result { get; }
 
-    /// <summary>Gets why the file could not be read; null when it was scanned.</summary>
+    /// <summary>
+    /// Gets why the file could not be read; null when it was scanned.
+    /// </summary>
     public string? Error { get; }
 
-    /// <summary>Gets the file name without its folder.</summary>
+    /// <summary>
+    /// Gets the file name without its folder.
+    /// </summary>
     public string FileName => System.IO.Path.GetFileName(Path);
 
-    /// <summary>Gets the folder the file is in.</summary>
+    /// <summary>
+    /// Gets the folder the file is in.
+    /// </summary>
     public string Folder => System.IO.Path.GetDirectoryName(Path) ?? string.Empty;
 
-    /// <summary>Gets the verdict word, the same one the command-line program prints.</summary>
+    /// <summary>
+    /// Gets the verdict word, the same one the command-line program prints.
+    /// </summary>
     public string VerdictWord => Result == null ? ScanReport.UnreadableWord : ScanReport.VerdictWord(Result.Verdict);
 
-    /// <summary>Gets what was found: the name of the boot block, or why the file could not be read.</summary>
+    /// <summary>
+    /// Gets what was found: the name of the boot block, or why the file could not be read.
+    /// </summary>
     public string Found => Result == null ? Error ?? string.Empty : Result.Title;
 
-    /// <summary>Gets the disk type from the boot block, for example <c>DOS\0 (Old File System)</c>.</summary>
+    /// <summary>
+    /// Gets the disk type from the boot block, for example <c>DOS\0 (Old File System)</c>.
+    /// </summary>
     public string DiskType => Result == null ? string.Empty : Result.DiskType;
 
-    /// <summary>Gets "yes" when the Kickstart ROM would run the boot code, "no" when not.</summary>
+    /// <summary>
+    /// Gets "yes" when the Kickstart ROM would run the boot code, "no" when not.
+    /// </summary>
     public string Boots => Result == null ? string.Empty : Result.Bootable ? "yes" : "no";
 
-    /// <summary>Gets a value indicating whether the verdict is a good one (green dot): clean or known harmless.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the verdict is a good one (green dot): clean or known harmless.
+    /// </summary>
     public bool IsGood => Result != null && Result.Verdict is ScanVerdict.Clean or ScanVerdict.KnownHarmless;
 
-    /// <summary>Gets a value indicating whether the verdict needs a look (amber dot): suspicious boot code.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the verdict needs a look (amber dot): suspicious boot code.
+    /// </summary>
     public bool IsWarning => Result != null && Result.Verdict == ScanVerdict.Suspicious;
 
-    /// <summary>Gets a value indicating whether the verdict is bad (red dot): a virus, or a file that could not be read.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the verdict is bad (red dot): a virus, or a file that could not be read.
+    /// </summary>
     public bool IsFault => Result == null || Result.Verdict == ScanVerdict.Virus;
 
-    /// <summary>Gets a value indicating whether a repair is called for: a virus or suspicious boot code.</summary>
+    /// <summary>
+    /// Gets a value indicating whether a repair is called for: a virus or suspicious boot code.
+    /// </summary>
     public bool NeedsRepair => Result != null && Result.NeedsRepair;
 
-    /// <summary>Gets the side-panel group the row belongs to.</summary>
+    /// <summary>
+    /// Gets the side-panel group the row belongs to.
+    /// </summary>
     public DiskFilter Group
     {
         get
@@ -126,8 +184,12 @@ internal sealed class DiskRow
         }
     }
 
-    /// <summary>Builds the full text about the disk: verdict, reasons, findings and the hex dump.</summary>
-    /// <returns>The text shown in the detail pane.</returns>
+    /// <summary>
+    /// Builds the full text about the disk: verdict, reasons, findings and the hex dump.
+    /// </summary>
+    /// <returns>
+    /// The text shown in the detail pane.
+    /// </returns>
     public string Report()
     {
         if (Result == null)

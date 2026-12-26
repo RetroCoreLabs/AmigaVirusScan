@@ -11,29 +11,45 @@ using System.Globalization;
 
 namespace AmigaVirusScan.Core;
 
-/// <summary>The judgement on one disk's boot block. Ordered from harmless to harmful.</summary>
+/// <summary>
+/// The judgement on one disk's boot block. Ordered from harmless to harmful.
+/// </summary>
 public enum ScanVerdict
 {
-    /// <summary>One of Commodore's standard boot blocks, byte for byte. Nothing else can be in it.</summary>
+    /// <summary>
+    /// One of Commodore's standard boot blocks, byte for byte. Nothing else can be in it.
+    /// </summary>
     Clean = 0,
 
-    /// <summary>The Kickstart ROM will not run this boot block (no boot code, wrong checksum, or not AmigaDOS).</summary>
+    /// <summary>
+    /// The Kickstart ROM will not run this boot block (no boot code, wrong checksum, or not AmigaDOS).
+    /// </summary>
     NotBootable,
 
-    /// <summary>A boot block the database knows by name and does not class as a virus (a game loader, an intro, a utility...).</summary>
+    /// <summary>
+    /// A boot block the database knows by name and does not class as a virus (a game loader, an intro, a utility...).
+    /// </summary>
     KnownHarmless,
 
-    /// <summary>Boot code that is not in the database and shows no virus behaviour. Probably a game or demo loader.</summary>
+    /// <summary>
+    /// Boot code that is not in the database and shows no virus behaviour. Probably a game or demo loader.
+    /// </summary>
     Unknown,
 
-    /// <summary>Boot code that is not in the database but does both things a virus must do: survive a reset and change disks.</summary>
+    /// <summary>
+    /// Boot code that is not in the database but does both things a virus must do: survive a reset and change disks.
+    /// </summary>
     Suspicious,
 
-    /// <summary>A boot block the database knows by name as a virus.</summary>
+    /// <summary>
+    /// A boot block the database knows by name as a virus.
+    /// </summary>
     Virus,
 }
 
-/// <summary>Everything the scanner found out about one disk image.</summary>
+/// <summary>
+/// Everything the scanner found out about one disk image.
+/// </summary>
 public sealed class ScanResult
 {
     internal ScanResult(
@@ -69,70 +85,110 @@ public sealed class ScanResult
         Warnings = warnings;
     }
 
-    /// <summary>The image file.</summary>
+    /// <summary>
+    /// The image file.
+    /// </summary>
     public string Path { get; }
 
-    /// <summary>The judgement.</summary>
+    /// <summary>
+    /// The judgement.
+    /// </summary>
     public ScanVerdict Verdict { get; }
 
-    /// <summary>A short name for what was found, e.g. <c>SCA Virus</c> or <c>Standard boot block (Kickstart 1.x)</c>.</summary>
+    /// <summary>
+    /// A short name for what was found, e.g. <c>SCA Virus</c> or <c>Standard boot block (Kickstart 1.x)</c>.
+    /// </summary>
     public string Title { get; }
 
-    /// <summary>One or two sentences that say why the verdict is what it is.</summary>
+    /// <summary>
+    /// One or two sentences that say why the verdict is what it is.
+    /// </summary>
     public string Explanation { get; }
 
-    /// <summary>Which kind of floppy the image holds.</summary>
+    /// <summary>
+    /// Which kind of floppy the image holds.
+    /// </summary>
     public AdfDiskKind DiskKind { get; }
 
-    /// <summary>How the image is stored in its file.</summary>
+    /// <summary>
+    /// How the image is stored in its file.
+    /// </summary>
     public AdfContainer Container { get; }
 
-    /// <summary>Size of the disk image in bytes.</summary>
+    /// <summary>
+    /// Size of the disk image in bytes.
+    /// </summary>
     public int ImageLength { get; }
 
-    /// <summary>A copy of the 1024 bytes of the boot block.</summary>
+    /// <summary>
+    /// A copy of the 1024 bytes of the boot block.
+    /// </summary>
     public byte[] BootBlockBytes { get; }
 
-    /// <summary>The first four bytes in words.</summary>
+    /// <summary>
+    /// The first four bytes in words.
+    /// </summary>
     public string DiskType { get; }
 
-    /// <summary><see langword="true"/> when the block starts with <c>DOS</c>.</summary>
+    /// <summary>
+    /// <see langword="true"/> when the block starts with <c>DOS</c>.
+    /// </summary>
     public bool HasDosSignature { get; }
 
-    /// <summary>The checksum stored at offset 4.</summary>
+    /// <summary>
+    /// The checksum stored at offset 4.
+    /// </summary>
     public uint StoredChecksum { get; }
 
-    /// <summary>The checksum that would make the block valid.</summary>
+    /// <summary>
+    /// The checksum that would make the block valid.
+    /// </summary>
     public uint ComputedChecksum { get; }
 
-    /// <summary><see langword="true"/> when the stored checksum is right.</summary>
+    /// <summary>
+    /// <see langword="true"/> when the stored checksum is right.
+    /// </summary>
     public bool ChecksumValid { get; }
 
-    /// <summary><see langword="true"/> when the Kickstart ROM would run this boot block.</summary>
+    /// <summary>
+    /// <see langword="true"/> when the Kickstart ROM would run this boot block.
+    /// </summary>
     public bool Bootable => HasDosSignature && ChecksumValid;
 
-    /// <summary>The CRC-32 the database knows this boot block by (byte 3 zeroed, checksum redone).</summary>
+    /// <summary>
+    /// The CRC-32 the database knows this boot block by (byte 3 zeroed, checksum redone).
+    /// </summary>
     public uint DatabaseCrc { get; }
 
-    /// <summary>Which standard boot code the block carries, if any.</summary>
+    /// <summary>
+    /// Which standard boot code the block carries, if any.
+    /// </summary>
     public StandardBootKind StandardKind { get; }
 
-    /// <summary>The database entry that matched, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// The database entry that matched, or <see langword="null"/>.
+    /// </summary>
     public DatabaseMatch? Match { get; }
 
-    /// <summary>What the boot code was seen to do.</summary>
+    /// <summary>
+    /// What the boot code was seen to do.
+    /// </summary>
     public BootCodeAnalysis Analysis { get; }
 
     /// <summary>
     /// Block numbers that the Lamer Exterminator virus has overwritten with its name. The content
-    /// of those blocks is lost. Empty on a healthy disk.
+    /// of those blocks is lost; the list is empty on a healthy disk.
     /// </summary>
     public IReadOnlyList<int> LamerDamagedBlocks { get; }
 
-    /// <summary>Things about the image file worth telling the user (odd size, compressed...).</summary>
+    /// <summary>
+    /// Things about the image file worth telling the user (odd size, compressed...).
+    /// </summary>
     public IReadOnlyList<string> Warnings { get; }
 
-    /// <summary><see langword="true"/> when the boot block should be replaced: a virus or suspicious code.</summary>
+    /// <summary>
+    /// <see langword="true"/> when the boot block should be replaced: a virus or suspicious code.
+    /// </summary>
     public bool NeedsRepair => Verdict is ScanVerdict.Virus or ScanVerdict.Suspicious;
 }
 
@@ -172,33 +228,57 @@ public sealed class BootBlockScanner
 
     private readonly BootBlockDatabase _database;
 
-    /// <summary>Creates a scanner that uses the built-in database.</summary>
+    /// <summary>
+    /// Creates a scanner that uses the built-in database.
+    /// </summary>
     public BootBlockScanner()
         : this(BootBlockDatabase.LoadEmbedded())
     {
     }
 
-    /// <summary>Creates a scanner that uses the given database.</summary>
-    /// <param name="database">The list of known boot blocks.</param>
+    /// <summary>
+    /// Creates a scanner that uses the given database.
+    /// </summary>
+    /// <param name="database">
+    /// The list of known boot blocks.
+    /// </param>
     public BootBlockScanner(BootBlockDatabase database)
     {
         ArgumentNullException.ThrowIfNull(database);
         _database = database;
     }
 
-    /// <summary>The database this scanner names boot blocks with.</summary>
+    /// <summary>
+    /// The database this scanner names boot blocks with.
+    /// </summary>
     public BootBlockDatabase Database => _database;
 
-    /// <summary>Loads an image file and judges its boot block.</summary>
-    /// <param name="path">The image file.</param>
-    /// <returns>The scan result.</returns>
-    /// <exception cref="AdfFormatException">The file is not a disk image this tool reads.</exception>
-    /// <exception cref="System.IO.IOException">The file could not be read.</exception>
+    /// <summary>
+    /// Loads an image file and judges its boot block.
+    /// </summary>
+    /// <param name="path">
+    /// The image file.
+    /// </param>
+    /// <returns>
+    /// The scan result.
+    /// </returns>
+    /// <exception cref="AdfFormatException">
+    /// The file is not a disk image this tool reads.
+    /// </exception>
+    /// <exception cref="System.IO.IOException">
+    /// The file could not be read.
+    /// </exception>
     public ScanResult ScanFile(string path) => Scan(AdfImage.Load(path));
 
-    /// <summary>Judges the boot block of a loaded image.</summary>
-    /// <param name="image">The image.</param>
-    /// <returns>The scan result.</returns>
+    /// <summary>
+    /// Judges the boot block of a loaded image.
+    /// </summary>
+    /// <param name="image">
+    /// The image.
+    /// </param>
+    /// <returns>
+    /// The scan result.
+    /// </returns>
     public ScanResult Scan(AdfImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -294,9 +374,15 @@ public sealed class BootBlockScanner
             BuildWarnings(image));
     }
 
-    /// <summary>Says in words how a database match was made.</summary>
-    /// <param name="method">The matching method.</param>
-    /// <returns>A short phrase.</returns>
+    /// <summary>
+    /// Says in words how a database match was made.
+    /// </summary>
+    /// <param name="method">
+    /// The matching method.
+    /// </param>
+    /// <returns>
+    /// A short phrase.
+    /// </returns>
     public static string DescribeMethod(MatchMethod method) => method switch
     {
         MatchMethod.Crc32 => "the CRC-32 of the whole block",
@@ -306,7 +392,9 @@ public sealed class BootBlockScanner
         _ => method.ToString(),
     };
 
-    /// <summary>Says why the ROM will not run a block.</summary>
+    /// <summary>
+    /// Says why the ROM will not run a block.
+    /// </summary>
     private static string WhyNotBootable(bool hasDos) =>
         hasDos ? "the checksum is wrong" : "it does not start with DOS";
 
@@ -334,7 +422,9 @@ public sealed class BootBlockScanner
         return damaged is null ? [] : damaged.ToArray();
     }
 
-    /// <summary>Collects the notes about the image file itself.</summary>
+    /// <summary>
+    /// Collects the notes about the image file itself.
+    /// </summary>
     private static string[] BuildWarnings(AdfImage image)
     {
         List<string> warnings = [];

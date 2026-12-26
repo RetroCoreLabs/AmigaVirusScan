@@ -22,7 +22,9 @@ namespace AmigaVirusScan.Desktop;
 /// </remarks>
 public partial class SettingsPage : UserControl
 {
-    /// <summary>The title of the section that shows where the program keeps its files.</summary>
+    /// <summary>
+    /// The title of the section that shows where the program keeps its files.
+    /// </summary>
     internal const string StorageTitle = "Storage";
 
     // True while the boxes are being filled from the saved settings, so that filling them does not
@@ -46,14 +48,22 @@ public partial class SettingsPage : UserControl
         _populating = false;
     }
 
-    /// <summary>Gets the part that shows, and can move, the folder the program keeps its files in.</summary>
+    /// <summary>
+    /// Gets the part that shows, and can move, the folder the program keeps its files in.
+    /// </summary>
     internal StorageSettings Storage { get; }
 
-    /// <summary>Gets a value indicating whether something was changed that is not saved yet.</summary>
+    /// <summary>
+    /// Gets a value indicating whether something was changed that is not saved yet.
+    /// </summary>
     internal bool HasChanges { get; private set; }
 
-    /// <summary>Saves the settings: all of them, or none.</summary>
-    /// <returns>True when saved. False when the file could not be written; the tab then shows why and nothing has changed.</returns>
+    /// <summary>
+    /// Saves the settings: all of them, or none.
+    /// </summary>
+    /// <returns>
+    /// True when saved. False when the file could not be written; the tab then shows why and nothing has changed.
+    /// </returns>
     internal bool TrySave()
     {
         UiSettings settings = UiSettings.Instance;

@@ -20,15 +20,25 @@ namespace AmigaVirusScan.Core;
 /// </remarks>
 public static class BuildIdentity
 {
-    /// <summary>Gets the version number without the "+commit" tail the SDK may add, for example <c>0.1.0</c>.</summary>
+    /// <summary>
+    /// Gets the version number without the "+commit" tail the SDK may add, for example <c>0.1.0</c>.
+    /// </summary>
     public static string Version { get; } = ReadVersion(typeof(BuildIdentity).Assembly);
 
-    /// <summary>Gets the build date and time as the build wrote them, or an empty string for an assembly without a stamp.</summary>
+    /// <summary>
+    /// Gets the build date and time as the build wrote them, or an empty string for an assembly without a stamp.
+    /// </summary>
     public static string Built { get; } = ReadBuilt(typeof(BuildIdentity).Assembly);
 
-    /// <summary>Reads the version number of an assembly.</summary>
-    /// <param name="assembly">The assembly to read.</param>
-    /// <returns>The version without any "+commit" tail, or <c>unknown</c>.</returns>
+    /// <summary>
+    /// Reads the version number of an assembly.
+    /// </summary>
+    /// <param name="assembly">
+    /// The assembly to read.
+    /// </param>
+    /// <returns>
+    /// The version without any "+commit" tail, or <c>unknown</c>.
+    /// </returns>
     public static string ReadVersion(Assembly assembly)
     {
         ArgumentNullException.ThrowIfNull(assembly);
@@ -40,9 +50,15 @@ public static class BuildIdentity
         return plus >= 0 ? version.Substring(0, plus) : version;
     }
 
-    /// <summary>Reads the build date and time of an assembly.</summary>
-    /// <param name="assembly">The assembly to read.</param>
-    /// <returns>Date and time separated by a space, the date alone, or an empty string when the build wrote none.</returns>
+    /// <summary>
+    /// Reads the build date and time of an assembly.
+    /// </summary>
+    /// <param name="assembly">
+    /// The assembly to read.
+    /// </param>
+    /// <returns>
+    /// Date and time separated by a space, the date alone, or an empty string when the build wrote none.
+    /// </returns>
     public static string ReadBuilt(Assembly assembly)
     {
         ArgumentNullException.ThrowIfNull(assembly);

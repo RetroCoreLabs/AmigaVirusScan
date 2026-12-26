@@ -44,7 +44,9 @@ public static class TestAppBuilder
     }
 }
 
-/// <summary>Removes the tests' own settings folder when all tests are done.</summary>
+/// <summary>
+/// Removes the tests' own settings folder when all tests are done.
+/// </summary>
 [SetUpFixture]
 public class TestFolders
 {

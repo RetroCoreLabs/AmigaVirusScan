@@ -28,10 +28,14 @@ public partial class MainWindow
     // True while the "save changes?" question is on screen, so it is never asked twice at once.
     private bool _askingAboutSettings;
 
-    /// <summary>Gets the page tabs.</summary>
+    /// <summary>
+    /// Gets the page tabs.
+    /// </summary>
     internal PageTabs Tabs { get; } = new PageTabs { PageMargin = new Thickness(12) };
 
-    /// <summary>Gets the open Settings page, or null.</summary>
+    /// <summary>
+    /// Gets the open Settings page, or null.
+    /// </summary>
     internal SettingsPage? OpenSettingsPage => _settingsPage;
 
     private void SetUpTabs()

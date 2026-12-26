@@ -27,9 +27,15 @@ public static class ImageFiles
     /// </summary>
     private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz"];
 
-    /// <summary>Tells whether a file name ends like a disk image.</summary>
-    /// <param name="path">The file name or path.</param>
-    /// <returns>True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c> and <c>.adf.gz</c>, in any letter case.</returns>
+    /// <summary>
+    /// Tells whether a file name ends like a disk image.
+    /// </summary>
+    /// <param name="path">
+    /// The file name or path.
+    /// </param>
+    /// <returns>
+    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c> and <c>.adf.gz</c>, in any letter case.
+    /// </returns>
     public static bool HasImageEnding(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -44,10 +50,18 @@ public static class ImageFiles
         return false;
     }
 
-    /// <summary>Adds the image files of a folder to a list, sorted by name.</summary>
-    /// <param name="folder">The folder to look in.</param>
-    /// <param name="recursive">True to look in its sub-folders too.</param>
-    /// <param name="files">The list the paths are added to.</param>
+    /// <summary>
+    /// Adds the image files of a folder to a list, sorted by name.
+    /// </summary>
+    /// <param name="folder">
+    /// The folder to look in.
+    /// </param>
+    /// <param name="recursive">
+    /// True to look in its sub-folders too.
+    /// </param>
+    /// <param name="files">
+    /// The list the paths are added to.
+    /// </param>
     public static void AddFromFolder(string folder, bool recursive, List<string> files)
     {
         ArgumentNullException.ThrowIfNull(folder);

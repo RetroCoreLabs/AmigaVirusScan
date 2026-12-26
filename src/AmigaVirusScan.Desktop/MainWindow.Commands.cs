@@ -22,13 +22,23 @@ public partial class MainWindow
 {
     private readonly Dictionary<string, UiCommand> _commands = new();
 
-    /// <summary>Gets the window's commands by name.</summary>
+    /// <summary>
+    /// Gets the window's commands by name.
+    /// </summary>
     internal Dictionary<string, UiCommand> Commands => _commands;
 
-    /// <summary>Runs a command by name, as a menu item or key does.</summary>
-    /// <param name="name">The command's name.</param>
-    /// <param name="argument">Its first argument, or null.</param>
-    /// <returns>False when there is no such command.</returns>
+    /// <summary>
+    /// Runs a command by name, as a menu item or key does.
+    /// </summary>
+    /// <param name="name">
+    /// The command's name.
+    /// </param>
+    /// <param name="argument">
+    /// Its first argument, or null.
+    /// </param>
+    /// <returns>
+    /// False when there is no such command.
+    /// </returns>
     internal bool RunCommand(string name, string? argument = null)
     {
         if (!_commands.TryGetValue(name, out UiCommand? command))

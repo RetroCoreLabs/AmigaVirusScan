@@ -25,28 +25,44 @@ namespace AmigaVirusScan.Cli;
 /// </remarks>
 public sealed class CliApp
 {
-    /// <summary>Exit code: no virus and no suspicious boot code was found, and nothing failed.</summary>
+    /// <summary>
+    /// Exit code: no virus and no suspicious boot code was found, and nothing failed.
+    /// </summary>
     public const int ExitClean = 0;
 
-    /// <summary>Exit code: at least one virus or suspicious boot block was found (and not repaired).</summary>
+    /// <summary>
+    /// Exit code: at least one virus or suspicious boot block was found (and not repaired).
+    /// </summary>
     public const int ExitFound = 1;
 
-    /// <summary>Exit code: a wrong command line, or a file that could not be read or written.</summary>
+    /// <summary>
+    /// Exit code: a wrong command line, or a file that could not be read or written.
+    /// </summary>
     public const int ExitError = 2;
 
-    /// <summary>Environment variable: set to 1 to look into sub-folders, like <c>--recursive</c>.</summary>
+    /// <summary>
+    /// Environment variable: set to 1 to look into sub-folders, like <c>--recursive</c>.
+    /// </summary>
     public const string RecursiveVariable = "AMIGAVIRUSSCAN_RECURSIVE";
 
-    /// <summary>Environment variable: set to 1 to write no boot block backup, like <c>--no-backup</c>.</summary>
+    /// <summary>
+    /// Environment variable: set to 1 to write no boot block backup, like <c>--no-backup</c>.
+    /// </summary>
     public const string NoBackupVariable = "AMIGAVIRUSSCAN_NO_BACKUP";
 
     private readonly TextWriter _out;
     private readonly TextWriter _error;
     private readonly bool _useColour;
 
-    /// <summary>Creates the program with the writers its output goes to.</summary>
-    /// <param name="output">Where results are printed.</param>
-    /// <param name="error">Where error messages are printed.</param>
+    /// <summary>
+    /// Creates the program with the writers its output goes to.
+    /// </summary>
+    /// <param name="output">
+    /// Where results are printed.
+    /// </param>
+    /// <param name="error">
+    /// Where error messages are printed.
+    /// </param>
     /// <param name="useColour">
     /// <see langword="true"/> to colour the verdicts. Only right when <paramref name="output"/> is
     /// the real console.
@@ -60,9 +76,15 @@ public sealed class CliApp
         _useColour = useColour;
     }
 
-    /// <summary>Runs one command.</summary>
-    /// <param name="args">The command line: the command name first, then its arguments.</param>
-    /// <returns>One of <see cref="ExitClean"/>, <see cref="ExitFound"/>, <see cref="ExitError"/>.</returns>
+    /// <summary>
+    /// Runs one command.
+    /// </summary>
+    /// <param name="args">
+    /// The command line: the command name first, then its arguments.
+    /// </param>
+    /// <returns>
+    /// One of <see cref="ExitClean"/>, <see cref="ExitFound"/>, <see cref="ExitError"/>.
+    /// </returns>
     public int Run(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -114,7 +136,9 @@ public sealed class CliApp
     // scan
     // ---------------------------------------------------------------------------------------
 
-    /// <summary>The <c>scan</c> command: judge every image named, one line each.</summary>
+    /// <summary>
+    /// The <c>scan</c> command: judge every image named, one line each.
+    /// </summary>
     private int Scan(ReadOnlySpan<string> args)
     {
         bool recursive = IsSwitchedOn(RecursiveVariable);
@@ -258,7 +282,9 @@ public sealed class CliApp
     // info
     // ---------------------------------------------------------------------------------------
 
-    /// <summary>The <c>info</c> command: everything about one image, with a hex dump of its boot block.</summary>
+    /// <summary>
+    /// The <c>info</c> command: everything about one image, with a hex dump of its boot block.
+    /// </summary>
     private int Info(ReadOnlySpan<string> args)
     {
         if (args.Length != 1)
@@ -290,7 +316,9 @@ public sealed class CliApp
     // repair
     // ---------------------------------------------------------------------------------------
 
-    /// <summary>The <c>repair</c> command: replace the boot block of each image that needs it.</summary>
+    /// <summary>
+    /// The <c>repair</c> command: replace the boot block of each image that needs it.
+    /// </summary>
     private int Repair(ReadOnlySpan<string> args)
     {
         bool recursive = IsSwitchedOn(RecursiveVariable);
@@ -450,7 +478,9 @@ public sealed class CliApp
     // extract
     // ---------------------------------------------------------------------------------------
 
-    /// <summary>The <c>extract</c> command: save the boot block of an image as a 1024-byte file.</summary>
+    /// <summary>
+    /// The <c>extract</c> command: save the boot block of an image as a 1024-byte file.
+    /// </summary>
     private int Extract(ReadOnlySpan<string> args)
     {
         if (args.Length != 2)
@@ -480,7 +510,9 @@ public sealed class CliApp
     // database
     // ---------------------------------------------------------------------------------------
 
-    /// <summary>The <c>database</c> command: say what the built-in list holds, or print its names.</summary>
+    /// <summary>
+    /// The <c>database</c> command: say what the built-in list holds, or print its names.
+    /// </summary>
     private int Database(ReadOnlySpan<string> args)
     {
         bool listViruses = false;
@@ -528,7 +560,9 @@ public sealed class CliApp
     // printing
     // ---------------------------------------------------------------------------------------
 
-    /// <summary>Prints the one-line result: the verdict word, the file, what was found.</summary>
+    /// <summary>
+    /// Prints the one-line result: the verdict word, the file, what was found.
+    /// </summary>
     private void PrintResultLine(ScanResult result)
     {
         WriteColoured(VerdictWord(result.Verdict).PadRight(13), VerdictColour(result.Verdict));
@@ -536,11 +570,17 @@ public sealed class CliApp
         _out.WriteLine("             " + result.Title);
     }
 
-    /// <summary>Prints the lines under a result: why, the checksum, the findings, the damage.</summary>
-    /// <remarks>The text is made by the shared library, so the window program shows the same lines.</remarks>
+    /// <summary>
+    /// Prints the lines under a result: why, the checksum, the findings, the damage.
+    /// </summary>
+    /// <remarks>
+    /// The text is made by the shared library, so the window program shows the same lines.
+    /// </remarks>
     private void PrintResultDetail(ScanResult result, bool verbose) => ScanReport.WriteDetail(_out, result, verbose);
 
-    /// <summary>Writes one scan result as a JSON object.</summary>
+    /// <summary>
+    /// Writes one scan result as a JSON object.
+    /// </summary>
     private static void WriteJson(Utf8JsonWriter writer, ScanResult result)
     {
         writer.WriteStartObject();
@@ -590,10 +630,14 @@ public sealed class CliApp
         writer.WriteEndObject();
     }
 
-    /// <summary>The word printed in front of a result line.</summary>
+    /// <summary>
+    /// The word printed in front of a result line.
+    /// </summary>
     private static string VerdictWord(ScanVerdict verdict) => ScanReport.VerdictWord(verdict);
 
-    /// <summary>The console colour of a verdict word.</summary>
+    /// <summary>
+    /// The console colour of a verdict word.
+    /// </summary>
     private static ConsoleColor VerdictColour(ScanVerdict verdict) => verdict switch
     {
         ScanVerdict.Clean => ConsoleColor.Green,
@@ -605,7 +649,9 @@ public sealed class CliApp
         _ => ConsoleColor.Gray,
     };
 
-    /// <summary>Writes text in a colour when colours are on, plain otherwise.</summary>
+    /// <summary>
+    /// Writes text in a colour when colours are on, plain otherwise.
+    /// </summary>
     private void WriteColoured(string text, ConsoleColor colour)
     {
         if (!_useColour)
@@ -653,7 +699,9 @@ public sealed class CliApp
         return files;
     }
 
-    /// <summary>Returns the value that follows an option, and moves the index onto it.</summary>
+    /// <summary>
+    /// Returns the value that follows an option, and moves the index onto it.
+    /// </summary>
     private static string OptionValue(ReadOnlySpan<string> args, ref int index)
     {
         if (index + 1 >= args.Length)
@@ -665,7 +713,9 @@ public sealed class CliApp
         return args[index];
     }
 
-    /// <summary>Stops with a message when an argument looks like an option this command does not have.</summary>
+    /// <summary>
+    /// Stops with a message when an argument looks like an option this command does not have.
+    /// </summary>
     private static void RejectUnknownOption(string argument)
     {
         if (argument.StartsWith("--", StringComparison.Ordinal))
@@ -674,7 +724,9 @@ public sealed class CliApp
         }
     }
 
-    /// <summary>Tells whether an environment variable is set to 1, true or yes.</summary>
+    /// <summary>
+    /// Tells whether an environment variable is set to 1, true or yes.
+    /// </summary>
     private static bool IsSwitchedOn(string variable)
     {
         string? value = Environment.GetEnvironmentVariable(variable);
@@ -684,7 +736,9 @@ public sealed class CliApp
                 || value.Equals("yes", StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Prints the program name, version and build date.</summary>
+    /// <summary>
+    /// Prints the program name, version and build date.
+    /// </summary>
     private void PrintVersion()
     {
         Assembly assembly = typeof(CliApp).Assembly;
@@ -727,7 +781,9 @@ public sealed class CliApp
             + database.VirusCount.ToString("N0", CultureInfo.InvariantCulture) + " of them viruses.");
     }
 
-    /// <summary>Prints the help text.</summary>
+    /// <summary>
+    /// Prints the help text.
+    /// </summary>
     private void PrintHelp()
     {
         _out.Write(
@@ -791,7 +847,9 @@ public sealed class CliApp
             """);
     }
 
-    /// <summary>A wrong command line. The message is what the user is told.</summary>
+    /// <summary>
+    /// A wrong command line. The message is what the user is told.
+    /// </summary>
     private sealed class UsageException : Exception
     {
         public UsageException(string message)

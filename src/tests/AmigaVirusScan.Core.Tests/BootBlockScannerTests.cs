@@ -205,7 +205,9 @@ public sealed class BootBlockScannerTests
 
     private ScanResult Scan(byte[] bootBlock) => _scanner.Scan(AdfImage.FromBytes("test.adf", TestBlocks.DiskImage(bootBlock)));
 
-    /// <summary>Fills one 512-byte block with a text repeated end to end, as the virus does.</summary>
+    /// <summary>
+    /// Fills one 512-byte block with a text repeated end to end, as the virus does.
+    /// </summary>
     private static void FillBlock(byte[] image, int blockNumber, string text)
     {
         int start = blockNumber * BootBlock.SectorSize;

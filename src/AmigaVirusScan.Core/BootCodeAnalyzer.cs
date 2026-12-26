@@ -10,58 +10,96 @@ using System.Collections.Generic;
 
 namespace AmigaVirusScan.Core;
 
-/// <summary>One thing the boot code was seen to do.</summary>
+/// <summary>
+/// One thing the boot code was seen to do.
+/// </summary>
 public enum BootCodeFindingKind
 {
-    /// <summary>Stores an address in ExecBase.ColdCapture (offset $2A): code to run very early after a reset.</summary>
+    /// <summary>
+    /// Stores an address in ExecBase.ColdCapture (offset $2A): code to run very early after a reset.
+    /// </summary>
     SetsColdCapture = 0,
 
-    /// <summary>Stores an address in ExecBase.CoolCapture (offset $2E): code to run after a reset, before the system starts.</summary>
+    /// <summary>
+    /// Stores an address in ExecBase.CoolCapture (offset $2E): code to run after a reset, before the system starts.
+    /// </summary>
     SetsCoolCapture,
 
-    /// <summary>Stores an address in ExecBase.WarmCapture (offset $32).</summary>
+    /// <summary>
+    /// Stores an address in ExecBase.WarmCapture (offset $32).
+    /// </summary>
     SetsWarmCapture,
 
-    /// <summary>Stores an address in ExecBase.KickMemPtr (offset $222): memory to keep across a reset.</summary>
+    /// <summary>
+    /// Stores an address in ExecBase.KickMemPtr (offset $222): memory to keep across a reset.
+    /// </summary>
     SetsKickMemPtr,
 
-    /// <summary>Stores an address in ExecBase.KickTagPtr (offset $226): a module to start again after a reset.</summary>
+    /// <summary>
+    /// Stores an address in ExecBase.KickTagPtr (offset $226): a module to start again after a reset.
+    /// </summary>
     SetsKickTagPtr,
 
-    /// <summary>Stores a value in ExecBase.KickCheckSum (offset $22A): needed for the two fields above to be honoured.</summary>
+    /// <summary>
+    /// Stores a value in ExecBase.KickCheckSum (offset $22A): needed for the two fields above to be honoured.
+    /// </summary>
     SetsKickCheckSum,
 
-    /// <summary>Clears one of the reset fields above. Virus killers do this to remove a virus from memory.</summary>
+    /// <summary>
+    /// Clears one of the reset fields above. Virus killers do this to remove a virus from memory.
+    /// </summary>
     ClearsResetVector,
 
-    /// <summary>Overwrites the address of exec's DoIO (the routine every disk read and write goes through).</summary>
+    /// <summary>
+    /// Overwrites the address of exec's DoIO (the routine every disk read and write goes through).
+    /// </summary>
     PatchesDoIO,
 
-    /// <summary>Overwrites the address of some other system library routine.</summary>
+    /// <summary>
+    /// Overwrites the address of some other system library routine.
+    /// </summary>
     PatchesLibraryVector,
 
-    /// <summary>Calls exec SetFunction (-420), the official way to replace a system routine.</summary>
+    /// <summary>
+    /// Calls exec SetFunction (-420), the official way to replace a system routine.
+    /// </summary>
     CallsSetFunction,
 
-    /// <summary>Calls exec SumKickData (-612), which computes the checksum for KickCheckSum.</summary>
+    /// <summary>
+    /// Calls exec SumKickData (-612), which computes the checksum for KickCheckSum.
+    /// </summary>
     CallsSumKickData,
 
-    /// <summary>Calls exec DoIO (-456). Normal for any boot code that loads something from disk.</summary>
+    /// <summary>
+    /// Calls exec DoIO (-456). Normal for any boot code that loads something from disk.
+    /// </summary>
     CallsDoIO,
 
-    /// <summary>Sets up a disk WRITE command (command number 3 in an I/O request).</summary>
+    /// <summary>
+    /// Sets up a disk WRITE command (command number 3 in an I/O request).
+    /// </summary>
     WritesToDisk,
 
-    /// <summary>Sets up a disk FORMAT command (command number 11 in an I/O request).</summary>
+    /// <summary>
+    /// Sets up a disk FORMAT command (command number 11 in an I/O request).
+    /// </summary>
     FormatsDisk,
 }
 
-/// <summary>One finding of the boot code analysis: what was seen and where.</summary>
-/// <param name="Kind">What the code does.</param>
-/// <param name="Offset">Offset in the boot block of the instruction that does it.</param>
+/// <summary>
+/// One finding of the boot code analysis: what was seen and where.
+/// </summary>
+/// <param name="Kind">
+/// What the code does.
+/// </param>
+/// <param name="Offset">
+/// Offset in the boot block of the instruction that does it.
+/// </param>
 public readonly record struct BootCodeFinding(BootCodeFindingKind Kind, int Offset);
 
-/// <summary>The result of analysing boot code.</summary>
+/// <summary>
+/// The result of analysing boot code.
+/// </summary>
 public sealed class BootCodeAnalysis
 {
     internal BootCodeAnalysis(BootCodeFinding[] findings, bool survivesReset, bool spreads)
@@ -71,7 +109,9 @@ public sealed class BootCodeAnalysis
         Spreads = spreads;
     }
 
-    /// <summary>Everything that was seen, in offset order. One entry per kind (the first place it occurs).</summary>
+    /// <summary>
+    /// Everything that was seen, in offset order. One entry per kind (the first place it occurs).
+    /// </summary>
     public IReadOnlyList<BootCodeFinding> Findings { get; }
 
     /// <summary>
@@ -141,13 +181,19 @@ public sealed class BootCodeAnalysis
 /// </remarks>
 public static class BootCodeAnalyzer
 {
-    /// <summary>exec library offset of SetFunction, as the 16-bit displacement in "jsr -420(a6)".</summary>
+    /// <summary>
+    /// exec library offset of SetFunction, as the 16-bit displacement in "jsr -420(a6)".
+    /// </summary>
     private const ushort LvoSetFunction = 0xFE5C;
 
-    /// <summary>exec library offset of DoIO, as the 16-bit displacement in "jsr -456(a6)".</summary>
+    /// <summary>
+    /// exec library offset of DoIO, as the 16-bit displacement in "jsr -456(a6)".
+    /// </summary>
     private const ushort LvoDoIO = 0xFE38;
 
-    /// <summary>exec library offset of SumKickData, as the 16-bit displacement in "jsr -612(a6)".</summary>
+    /// <summary>
+    /// exec library offset of SumKickData, as the 16-bit displacement in "jsr -612(a6)".
+    /// </summary>
     private const ushort LvoSumKickData = 0xFD9C;
 
     /// <summary>
@@ -157,13 +203,23 @@ public static class BootCodeAnalyzer
     /// </summary>
     private const int DoIOAddressField = 454;
 
-    /// <summary>Offset of io_Command in an I/O request (struct IORequest).</summary>
+    /// <summary>
+    /// Offset of io_Command in an I/O request (struct IORequest).
+    /// </summary>
     private const ushort IoCommandOffset = 0x1C;
 
-    /// <summary>Analyses the code of a boot block.</summary>
-    /// <param name="block">The 1024 bytes of the boot block.</param>
-    /// <returns>What the code was seen to do.</returns>
-    /// <exception cref="ArgumentException"><paramref name="block"/> is not exactly 1024 bytes.</exception>
+    /// <summary>
+    /// Analyses the code of a boot block.
+    /// </summary>
+    /// <param name="block">
+    /// The 1024 bytes of the boot block.
+    /// </param>
+    /// <returns>
+    /// What the code was seen to do.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="block"/> is not exactly 1024 bytes.
+    /// </exception>
     public static BootCodeAnalysis Analyze(ReadOnlySpan<byte> block)
     {
         if (block.Length != BootBlock.Size)
@@ -272,9 +328,15 @@ public static class BootCodeAnalyzer
         return new BootCodeAnalysis(findings, survivesReset, spreads);
     }
 
-    /// <summary>Describes a finding in one plain sentence.</summary>
-    /// <param name="kind">The finding.</param>
-    /// <returns>The sentence.</returns>
+    /// <summary>
+    /// Describes a finding in one plain sentence.
+    /// </summary>
+    /// <param name="kind">
+    /// The finding.
+    /// </param>
+    /// <returns>
+    /// The sentence.
+    /// </returns>
     public static string Describe(BootCodeFindingKind kind) => kind switch
     {
         BootCodeFindingKind.SetsColdCapture => "sets ColdCapture (ExecBase+$2A): code to run early after a reset",
@@ -294,7 +356,9 @@ public static class BootCodeAnalyzer
         _ => kind.ToString(),
     };
 
-    /// <summary>Handles "MOVE.L something,displacement(An)": a reset field or a library jump-table address.</summary>
+    /// <summary>
+    /// Handles "MOVE.L something,displacement(An)": a reset field or a library jump-table address.
+    /// </summary>
     private static void NoteLongMove(ushort displacement, int offset, Span<int> firstSeenAt)
     {
         switch (displacement)
@@ -336,7 +400,9 @@ public static class BootCodeAnalyzer
         }
     }
 
-    /// <summary>Tells whether a displacement is one of the six reset fields of ExecBase.</summary>
+    /// <summary>
+    /// Tells whether a displacement is one of the six reset fields of ExecBase.
+    /// </summary>
     private static bool IsResetField(ushort displacement) =>
         displacement is 0x002A or 0x002E or 0x0032 or 0x0222 or 0x0226 or 0x022A;
 
@@ -372,7 +438,9 @@ public static class BootCodeAnalyzer
         };
     }
 
-    /// <summary>Records the first offset at which a kind of finding was seen.</summary>
+    /// <summary>
+    /// Records the first offset at which a kind of finding was seen.
+    /// </summary>
     private static void Note(BootCodeFindingKind kind, int offset, Span<int> firstSeenAt)
     {
         if (firstSeenAt[(int)kind] < 0)
@@ -381,6 +449,8 @@ public static class BootCodeAnalyzer
         }
     }
 
-    /// <summary>Reads a big-endian 16-bit word.</summary>
+    /// <summary>
+    /// Reads a big-endian 16-bit word.
+    /// </summary>
     private static ushort ReadWord(ReadOnlySpan<byte> block, int offset) => (ushort)((block[offset] << 8) | block[offset + 1]);
 }

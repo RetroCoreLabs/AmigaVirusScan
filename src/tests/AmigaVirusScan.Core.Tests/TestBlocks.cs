@@ -11,7 +11,9 @@ using System.Text;
 
 namespace AmigaVirusScan.Core.Tests;
 
-/// <summary>Builds boot blocks, disk images and database files for the tests.</summary>
+/// <summary>
+/// Builds boot blocks, disk images and database files for the tests.
+/// </summary>
 internal static class TestBlocks
 {
     /// <summary>
@@ -41,7 +43,9 @@ internal static class TestBlocks
         0x4E, 0x75,                                     // rts
     ];
 
-    /// <summary>Boot code that only loads from disk: <c>jsr -456(a6)</c> (DoIO) and <c>rts</c>.</summary>
+    /// <summary>
+    /// Boot code that only loads from disk: <c>jsr -456(a6)</c> (DoIO) and <c>rts</c>.
+    /// </summary>
     public static ReadOnlySpan<byte> LoaderCode =>
     [
         0x4E, 0xAE, 0xFE, 0x38, // jsr -456(a6)
@@ -65,15 +69,21 @@ internal static class TestBlocks
         return image;
     }
 
-    /// <summary>Wraps database records in the brainfile.xml root element.</summary>
+    /// <summary>
+    /// Wraps database records in the brainfile.xml root element.
+    /// </summary>
     public static Stream BrainFile(string records) =>
         Xml("<?xml version=\"1.0\" encoding=\"Windows-1252\" standalone=\"yes\"?>\n<Bootblocks>\n" + records + "</Bootblocks>");
 
-    /// <summary>Wraps database records in the searchbrain.xml root element.</summary>
+    /// <summary>
+    /// Wraps database records in the searchbrain.xml root element.
+    /// </summary>
     public static Stream SearchFile(string records) =>
         Xml("<?xml version=\"1.0\" encoding=\"Windows-1252\" standalone=\"yes\"?><SBBootblocks>\n" + records + "</SBBootblocks>");
 
-    /// <summary>One database record in the layout of the real files.</summary>
+    /// <summary>
+    /// One database record in the layout of the real files.
+    /// </summary>
     public static string Record(string name, string recog, string classCode, string crc) =>
         "  <Bootblock>\n    <Name>" + name + "</Name>\n    "
         + (recog.Length == 0 ? "<Recog />" : "<Recog>" + recog + "</Recog>")
