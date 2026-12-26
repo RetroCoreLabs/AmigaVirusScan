@@ -4,7 +4,7 @@
         x:Class="AmigaVirusScan.Desktop.MainWindow"
         Title="AmigaVirusScan"
         Icon="/Assets/AmigaVirusScan-icon.png"
-        Width="1200" Height="760" MinWidth="860" MinHeight="540"
+        Width="1200" Height="760" MinWidth="920" MinHeight="540"
         Background="{DynamicResource UiWindowBrush}">
 
     <!-- The house frame (RetroFrame): title row with the menu, side panel, work area, bottom row.
@@ -26,7 +26,8 @@
                     <MenuItem Header="Add _files..." Tag="ui.scan.add" InputGesture="Ctrl+O"/>
                     <MenuItem Header="Add f_older..." Tag="ui.scan.addfolder" InputGesture="Ctrl+Shift+O"/>
                     <Separator/>
-                    <MenuItem Header="_Scan again" Tag="ui.scan.again" InputGesture="F5"/>
+                    <MenuItem Header="_Scan" Tag="ui.scan.start"/>
+                    <MenuItem Header="Scan a_gain" Tag="ui.scan.again" InputGesture="F5"/>
                     <MenuItem Header="_Remove from list" Tag="ui.disk.remove" InputGesture="Delete"/>
                     <MenuItem Header="_Clear list" Tag="ui.scan.clear"/>
                     <Separator/>
@@ -64,13 +65,14 @@
             <Grid Name="DisksPage" RowDefinitions="Auto,*,Auto,2*">
 
                 <StackPanel Name="ToolButtons" Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
-                    <Button Content="Add files..." Tag="ui.scan.add" ToolTip.Tip="Add disk images to the list and scan them (Ctrl+O)"/>
-                    <Button Content="Add folder..." Tag="ui.scan.addfolder" ToolTip.Tip="Add every disk image in a folder (Ctrl+Shift+O)"/>
+                    <Button Content="Add files..." Tag="ui.scan.add" ToolTip.Tip="Add disk images to the list (Ctrl+O)"/>
+                    <Button Content="Add folder..." Tag="ui.scan.addfolder" ToolTip.Tip="Add every disk image in a folder to the list (Ctrl+Shift+O)"/>
+                    <Button Name="ScanButton" Content="Scan" Tag="ui.scan.start" ToolTip.Tip="Check every disk in the list that is not scanned yet"/>
                     <Button Content="Scan again" Tag="ui.scan.again" ToolTip.Tip="Read every file in the list again (F5)"/>
                     <Border Classes="divider" Width="1" Margin="4,2"/>
-                    <Button Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Replace the boot block of the selected disk (Ctrl+R)"/>
+                    <Button Name="RepairButton" Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Replace the boot block of the selected disk (Ctrl+R)"/>
                     <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Replace the boot block of every disk with a virus or suspicious boot code"/>
-                    <!-- Shown while a scan or repair runs. -->
+                    <!-- Shown while disks are added, scanned or repaired. -->
                     <ProgressBar Name="BusyBar" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center"/>
                 </StackPanel>
 
@@ -107,7 +109,7 @@
                 <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"
                            HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="520" IsHitTestVisible="False"
-                           Text="Drop Amiga disk images (.adf) or a folder here, or use Add files."/>
+                           Text="Drop Amiga disk images (.adf) or a folder here, or use Add files. Then press Scan."/>
 
                 <GridSplitter Grid.Row="2" Height="8" ResizeDirection="Rows" Background="Transparent"/>
 

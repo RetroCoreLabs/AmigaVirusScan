@@ -21,6 +21,11 @@ internal enum DiskFilter
     All,
 
     /// <summary>
+    /// Added to the list, but not scanned yet.
+    /// </summary>
+    NotScanned,
+
+    /// <summary>
     /// Boot blocks known by name as a virus.
     /// </summary>
     Virus,
@@ -57,14 +62,30 @@ internal enum DiskFilter
 }
 
 /// <summary>
-/// One line of the disk list: an image file and what the scanner said about it.
+/// One line of the disk list: an image file and what the scanner said about it, once it was scanned.
 /// </summary>
 /// <remarks>
-/// A row never changes. After a new scan or a repair the row is replaced by a new one, so the list
+/// A file that was only added has neither a result nor an error. A row never changes. After a scan or a repair the row is replaced by a new one, so the list
 /// always shows one consistent result per file.
 /// </remarks>
 internal sealed class DiskRow
 {
+    /// <summary>
+    /// The word shown in place of a verdict until the disk is scanned.
+    /// </summary>
+    internal const string NotScannedWord = "NOT SCANNED";
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DiskRow"/> class for a file that was added and not scanned yet.
+    /// </summary>
+    /// <param name="path">
+    /// The full path of the file.
+    /// </param>
+    public DiskRow(string path)
+    {
+        Path = path;
+    }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DiskRow"/> class for an image that was scanned.
     /// </summary>
@@ -101,14 +122,19 @@ internal sealed class DiskRow
     public string Path { get; }
 
     /// <summary>
-    /// Gets what the scanner found; null when the file could not be read.
+    /// Gets what the scanner found; null when the file is not scanned yet or could not be read.
     /// </summary>
     public ScanResult? Result { get; }
 
     /// <summary>
-    /// Gets why the file could not be read; null when it was scanned.
+    /// Gets why the file could not be read; null when it was scanned or is still to be scanned.
     /// </summary>
     public string? Error { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the file was read by a scan, also when that failed.
+    /// </summary>
+    public bool IsScanned => Result != null || Error != null;
 
     /// <summary>
     /// Gets the file name without its folder.
@@ -123,7 +149,7 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets the verdict word, the same one the command-line program prints.
     /// </summary>
-    public string VerdictWord => Result == null ? ScanReport.UnreadableWord : ScanReport.VerdictWord(Result.Verdict);
+    public string VerdictWord => !IsScanned ? NotScannedWord : Result == null ? ScanReport.UnreadableWord : ScanReport.VerdictWord(Result.Verdict);
 
     /// <summary>
     /// Gets what was found: the name of the boot block, or why the file could not be read.
@@ -153,7 +179,7 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets a value indicating whether the verdict is bad (red dot): a virus, or a file that could not be read.
     /// </summary>
-    public bool IsFault => Result == null || Result.Verdict == ScanVerdict.Virus;
+    public bool IsFault => Error != null || Result != null && Result.Verdict == ScanVerdict.Virus;
 
     /// <summary>
     /// Gets a value indicating whether a repair is called for: a virus or suspicious boot code.
@@ -167,6 +193,11 @@ internal sealed class DiskRow
     {
         get
         {
+            if (!IsScanned)
+            {
+                return DiskFilter.NotScanned;
+            }
+
             if (Result == null)
             {
                 return DiskFilter.Unreadable;
@@ -192,6 +223,11 @@ internal sealed class DiskRow
     /// </returns>
     public string Report()
     {
+        if (!IsScanned)
+        {
+            return NotScannedWord + ": press Scan to check this disk\n" + Path + "\n";
+        }
+
         if (Result == null)
         {
             return ScanReport.UnreadableWord + ": " + Error + "\n" + Path + "\n";

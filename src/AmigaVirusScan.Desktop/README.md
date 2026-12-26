@@ -5,7 +5,7 @@ A window program that finds and removes boot block viruses in Amiga floppy disk 
 You need it when you want to see what is on your disks: which are infected, what is in a boot block,
 and what a repair would do before it is done.
 
-- Drop images or a folder on the window and see one verdict for each disk.
+- Drop images or a folder on the window, press Scan, and see one verdict for each disk.
 - Read why a disk got its verdict, with a hex dump of the boot block.
 - Repair one disk, or all infected ones at once.
 

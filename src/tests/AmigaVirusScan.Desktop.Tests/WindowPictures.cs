@@ -68,6 +68,8 @@ public sealed class WindowPictures
             disks = host.Folder;
         }
 
+        host.Add(disks);
+        Picture(host.Window, folder, theme + "-added");
         host.Scan(disks);
         Picture(host.Window, folder, theme + "-list");
 

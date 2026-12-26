@@ -1,7 +1,7 @@
 # The window program
 
-`AmigaVirusScan.exe` opens a window of its own. Drop Amiga disk images on it, see at once which ones
-are infected, look into their boot blocks, and repair them. For scripts, use the
+`AmigaVirusScan.exe` opens a window of its own. Drop Amiga disk images on it, press Scan to see which
+ones are infected, look into their boot blocks, and repair them. For scripts, use the
 [command-line program](COMMAND-LINE.md).
 
 The window with five example images:
@@ -12,10 +12,12 @@ The window with five example images:
 
 1. Start `AmigaVirusScan.exe`. There is nothing to install.
 2. Drop a disk image or a folder anywhere on the window, or press `Add files...`.
-3. Look at the *Verdict* column. Red is a virus, amber is suspicious, green is clean.
-4. Select a disk. The lower half shows why it got its verdict, what its boot code does, and a hex
+   The disks are listed as *NOT SCANNED*; nothing is checked yet.
+3. Press `Scan`.
+4. Look at the *Verdict* column. Red is a virus, amber is suspicious, green is clean.
+5. Select a disk. The lower half shows why it got its verdict, what its boot code does, and a hex
    dump. The text can be selected and copied.
-5. To clean the selected disk, press `Repair...`.
+6. To clean the selected disk, press `Repair...`.
 
 Scanning never changes a file. A repair always asks first.
 
@@ -47,9 +49,10 @@ block to file* makes such a file from the selected disk.
 
 | Menu item | Key | What it does |
 |---|---|---|
-| File > Add files | `Ctrl+O` | adds disk images to the list and scans them |
-| File > Add folder | `Ctrl+Shift+O` | adds every disk image in a folder |
-| File > Scan again | `F5` | reads every file in the list again |
+| File > Add files | `Ctrl+O` | adds disk images to the list, without scanning them |
+| File > Add folder | `Ctrl+Shift+O` | adds every disk image in a folder to the list, without scanning them |
+| File > Scan | | checks every disk in the list that is not scanned yet |
+| File > Scan again | `F5` | checks every disk in the list, also those already scanned |
 | File > Remove from list | `Delete` | takes the selected disk off the list; the file is not changed |
 | File > Clear list | | empties the list; no file is changed |
 | File > Settings | `Ctrl+,` | opens the Settings tab |
@@ -79,7 +82,7 @@ While the window is open, other programs on the same computer can drive it throu
 its address is shown at the bottom right. If another program has the port, a red strip says so and
 the server stays off.
 
-Every menu item is one tool, for example `ui_scan_add`, `ui_repair_start` and `ui_state`. The tools
+Every menu item is one tool, for example `ui_scan_add`, `ui_scan_start`, `ui_repair_start` and `ui_state`. The tools
 act on the same window you see. A repair started this way shows its question on screen like any
 other, and nothing is changed until it is answered: by you, or by the other program with
 `ui_dialog_answer`.

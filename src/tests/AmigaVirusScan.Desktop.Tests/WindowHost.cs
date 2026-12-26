@@ -71,11 +71,21 @@ internal sealed class WindowHost : IDisposable
     public string WriteClean(string name) => WriteDisk(name, StandardBootBlocks.Build(StandardBootKind.Kickstart1x, 0));
 
     /// <summary>
-    /// Adds files or folders to the window and waits until they are scanned.
+    /// Adds files or folders to the window and waits until they are in the list.
+    /// </summary>
+    public void Add(params string[] targets)
+    {
+        Window.StartAdd(new List<string>(targets));
+        Until(() => !Window.IsBusy, "the files to be added");
+    }
+
+    /// <summary>
+    /// Adds files or folders, asks for the scan, and waits until it is done.
     /// </summary>
     public void Scan(params string[] targets)
     {
-        Window.StartScan(new List<string>(targets));
+        Add(targets);
+        Window.RunCommand("ui.scan.start");
         Until(() => !Window.IsBusy, "the scan to end");
     }
 

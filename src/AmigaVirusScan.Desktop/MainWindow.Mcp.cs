@@ -109,6 +109,7 @@ public partial class MainWindow
             JsonObject disk = new JsonObject
             {
                 ["path"] = row.Path,
+                ["scanned"] = row.IsScanned,
                 ["verdict"] = row.VerdictWord,
                 ["found"] = row.Found,
                 ["needsRepair"] = row.NeedsRepair,

@@ -55,12 +55,13 @@ public partial class MainWindow
         // Disks and scanning.
         AddCommand(
             "ui.scan.add",
-            "Adds a disk image file or a folder of them to the list and scans it. Without a path it opens the file picker. " +
-            "The scan runs in the background: ui_state says busy until it is done.",
+            "Adds a disk image file or a folder of them to the list. Nothing is scanned until ui.scan.start. Without a path it opens the file picker. " +
+            "A folder is searched in the background: ui_state says busy until it is done.",
             ["path?"],
             v => AddPath(v[0]),
             whenIdle: true);
-        AddCommand("ui.scan.addfolder", "Opens the folder picker; every disk image in the picked folder is added and scanned.", () => Run(PickFolderAsync), whenIdle: true);
+        AddCommand("ui.scan.addfolder", "Opens the folder picker; every disk image in the picked folder is added to the list, not scanned.", () => Run(PickFolderAsync), whenIdle: true);
+        AddCommand("ui.scan.start", "Scans every disk in the list that is not scanned yet. It runs in the background: ui_state says busy until it is done.", ScanNew, whenIdle: true);
         AddCommand("ui.scan.again", "Reads and scans every file in the list again.", ScanAgain, whenIdle: true);
         AddCommand("ui.scan.clear", "Empties the list. No file is changed.", ClearList, whenIdle: true);
         AddCommand(
@@ -76,13 +77,13 @@ public partial class MainWindow
         AddCommand("ui.disk.report", "Gives the full text about the selected disk: verdict, reasons, what the boot code does, and a hex dump.", [], _ => ReportSelected());
         AddCommand(
             "ui.filter.set",
-            "Shows only the disks of one group: All, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.",
+            "Shows only the disks of one group: All, NotScanned, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.",
             ["group"],
             v =>
             {
                 if (!Enum.TryParse(v[0], true, out DiskFilter filter) || !Enum.IsDefined(filter))
                 {
-                    throw new ArgumentException("The group is All, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.");
+                    throw new ArgumentException("The group is All, NotScanned, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.");
                 }
 
                 SetFilter(filter);
@@ -259,7 +260,7 @@ public partial class MainWindow
         }
     }
 
-    // ui.scan.add: with a path it scans that file or folder, without one it opens the picker.
+    // ui.scan.add: with a path it adds that file or folder, without one it opens the picker.
     private string? AddPath(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
@@ -274,7 +275,7 @@ public partial class MainWindow
             throw new ArgumentException("Not found: " + path);
         }
 
-        StartScan(new List<string> { full });
+        StartAdd(new List<string> { full });
         return null;
     }
 

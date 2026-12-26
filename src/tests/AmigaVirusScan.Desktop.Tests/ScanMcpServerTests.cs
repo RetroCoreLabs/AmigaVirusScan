@@ -60,6 +60,10 @@ public sealed class ScanMcpServerTests
         await using McpClient client = await Connect(server);
 
         await Call(client, "ui_scan_add", "path", path);
+        await Until(async () => (await Call(client, "ui_state")).Contains("\"verdict\": \"NOT SCANNED\"", StringComparison.Ordinal));
+        await Until(async () => (await Call(client, "ui_state")).Contains("\"busy\": false", StringComparison.Ordinal));
+
+        await Call(client, "ui_scan_start");
         await Until(async () => (await Call(client, "ui_state")).Contains("\"verdict\": \"SUSPICIOUS\"", StringComparison.Ordinal));
         await Until(async () => (await Call(client, "ui_state")).Contains("\"busy\": false", StringComparison.Ordinal));
 

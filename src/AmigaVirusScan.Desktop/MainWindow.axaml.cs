@@ -49,12 +49,13 @@ public partial class MainWindow : Window
 
     private const string AppTitle = "AmigaVirusScan";
 
-    private const string BusyText = "A scan or repair is running. Wait until it is done.";
+    private const string BusyText = "The program is busy adding, scanning or repairing disks. Wait until it is done.";
 
     // The side panel's rows, in the order shown.
     private static readonly DiskFilter[] s_filters =
     [
         DiskFilter.All,
+        DiskFilter.NotScanned,
         DiskFilter.Virus,
         DiskFilter.Suspicious,
         DiskFilter.Unknown,
@@ -104,7 +105,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Gets a value indicating whether a scan or repair is running.
+    /// Gets a value indicating whether disks are being added, scanned or repaired.
     /// </summary>
     internal bool IsBusy => _busy;
 
@@ -164,7 +165,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Adds the files and folders named on the command line. Names that do not exist are reported.
+    /// Adds the files and folders named on the command line, without scanning them. Names that do not exist are reported.
     /// </summary>
     /// <param name="args">
     /// The command-line arguments.
@@ -192,17 +193,18 @@ public partial class MainWindow : Window
 
         if (targets.Count > 0)
         {
-            StartScan(targets);
+            StartAdd(targets);
         }
     }
 
     /// <summary>
-    /// Starts scanning files and folders in the background and adds the results to the list.
+    /// Puts files, and the image files of folders, in the list. Nothing is scanned: that starts
+    /// only when it is asked for (<c>ui.scan.start</c>).
     /// </summary>
     /// <param name="targets">
     /// Full paths of files and folders that exist.
     /// </param>
-    internal void StartScan(List<string> targets) => Run(() => ScanAsync(targets));
+    internal void StartAdd(List<string> targets) => Run(() => AddAsync(targets));
 
     // ---------------------------------------------------------------------------------------
     // the list
@@ -215,8 +217,14 @@ public partial class MainWindow : Window
         int[] counts = new int[s_filters.Length];
         counts[(int)DiskFilter.All] = _rows.Count;
         int needRepair = 0;
+        int notScanned = 0;
         for (int i = 0; i < _rows.Count; i++)
         {
+            if (!_rows[i].IsScanned)
+            {
+                notScanned++;
+            }
+
             counts[(int)_rows[i].Group]++;
             if (_rows[i].NeedsRepair)
             {
@@ -289,12 +297,21 @@ public partial class MainWindow : Window
         else
         {
             string disks = Count(_rows.Count, "disk image", "disk images");
-            SubjectName.Text = disks + (needRepair == 0 ? ", none need repair" : ", " + Count(needRepair, "needs repair", "need repair"));
+
+            // "None need repair" is only true when every disk has been looked at.
+            string repairs = needRepair > 0 ? ", " + Count(needRepair, "needs repair", "need repair")
+                : notScanned == 0 ? ", none need repair" : string.Empty;
+            SubjectName.Text = disks + repairs
+                + (notScanned == 0 ? string.Empty : notScanned == _rows.Count ? ", not scanned" : ", " + notScanned.ToString("N0", CultureInfo.InvariantCulture) + " not scanned");
             Title = AppTitle + " - " + disks;
         }
 
         // Hiding the side panel must never hide a warning: this text stays in the bottom row.
         Frame.SidePanelSummary = needRepair == 0 ? null : Count(needRepair, "disk needs repair", "disks need repair");
+
+        // The coloured button is the next thing to do: scan while there are new disks, then repair.
+        ScanButton.Classes.Set("accent", notScanned > 0);
+        RepairButton.Classes.Set("accent", notScanned == 0);
         EmptyHint.IsVisible = _rows.Count == 0;
         if (_rows.Count > 0 && _shown.Count == 0)
         {
@@ -308,6 +325,7 @@ public partial class MainWindow : Window
     private static string FilterName(DiskFilter filter) => filter switch
     {
         DiskFilter.All => "All disks",
+        DiskFilter.NotScanned => "Not scanned",
         DiskFilter.Virus => "Viruses",
         DiskFilter.Suspicious => "Suspicious",
         DiskFilter.Unknown => "Unknown boot code",
@@ -320,6 +338,7 @@ public partial class MainWindow : Window
     private static string FilterIcon(DiskFilter filter) => filter switch
     {
         DiskFilter.All => LineIcons.DiskPack,
+        DiskFilter.NotScanned => LineIcons.Folder,
         DiskFilter.Virus => LineIcons.ErrorSign,
         DiskFilter.Suspicious => LineIcons.WarningSign,
         DiskFilter.Unknown => LineIcons.InfoSign,
@@ -366,7 +385,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        DetailHeading.Text = row.FileName + " - " + row.VerdictWord + ": " + row.Found;
+        DetailHeading.Text = row.FileName + " - " + row.VerdictWord + (row.IsScanned ? ": " + row.Found : string.Empty);
         DetailText.Text = row.Report();
     }
 
@@ -510,7 +529,9 @@ public partial class MainWindow : Window
     // scanning
     // ---------------------------------------------------------------------------------------
 
-    private async Task ScanAsync(List<string> targets)
+    // Lists the files; does not open any of them. A file that is in the list already keeps its line
+    // and its verdict.
+    private async Task AddAsync(List<string> targets)
     {
         if (_busy)
         {
@@ -520,26 +541,38 @@ public partial class MainWindow : Window
 
         bool recursive = UiSettings.Instance.IncludeSubFolders;
         SetBusy(true);
-        Frame.StatusText = "Scanning...";
+        Frame.StatusText = "Looking for disk images...";
         try
         {
-            List<DiskRow> scanned = await Task.Run(() => ScanAll(targets, recursive));
-            Merge(scanned);
-            Refresh();
-
-            int needRepair = 0;
-            for (int i = 0; i < scanned.Count; i++)
+            List<string> files = await Task.Run(() => FindFiles(targets, recursive));
+            HashSet<string> listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < _rows.Count; i++)
             {
-                if (scanned[i].NeedsRepair)
+                listed.Add(_rows[i].Path);
+            }
+
+            int added = 0;
+            for (int i = 0; i < files.Count; i++)
+            {
+                if (listed.Add(files[i]))
                 {
-                    needRepair++;
+                    _rows.Add(new DiskRow(files[i]));
+                    added++;
                 }
             }
 
-            Frame.StatusText = scanned.Count == 0
+            if (added > 0 && _filter != DiskFilter.NotScanned)
+            {
+                // The side panel's group could hide the disks that were just added.
+                _filter = DiskFilter.All;
+            }
+
+            Refresh();
+            Frame.StatusText = files.Count == 0
                 ? "No disk images found."
-                : "Scanned " + Count(scanned.Count, "disk image", "disk images") + ": "
-                    + (needRepair == 0 ? "none need repair." : Count(needRepair, "needs repair.", "need repair."));
+                : added == 0
+                    ? "Nothing added: already in the list."
+                    : "Added " + Count(added, "disk image", "disk images") + ". Press Scan to check " + (added == 1 ? "it." : "them.");
         }
         finally
         {
@@ -547,10 +580,8 @@ public partial class MainWindow : Window
         }
     }
 
-    // Runs on a background thread. Folders are searched for image files; every file is read and
-    // scanned. A file that cannot be read becomes a row that says why: one bad file never stops
-    // the rest.
-    private List<DiskRow> ScanAll(List<string> targets, bool recursive)
+    // Runs on a background thread: the files as given, and the image files of each folder.
+    private static List<string> FindFiles(List<string> targets, bool recursive)
     {
         List<string> files = new List<string>();
         for (int i = 0; i < targets.Count; i++)
@@ -565,6 +596,53 @@ public partial class MainWindow : Window
             }
         }
 
+        return files;
+    }
+
+    private async Task ScanAsync(List<string> files)
+    {
+        if (_busy)
+        {
+            SetError(BusyText);
+            return;
+        }
+
+        SetBusy(true);
+        Frame.StatusText = "Scanning...";
+        try
+        {
+            List<DiskRow> scanned = await Task.Run(() => ScanAll(files));
+            Merge(scanned);
+            if (_filter == DiskFilter.NotScanned)
+            {
+                // That group is empty now; show the verdicts.
+                _filter = DiskFilter.All;
+            }
+
+            Refresh();
+
+            int needRepair = 0;
+            for (int i = 0; i < scanned.Count; i++)
+            {
+                if (scanned[i].NeedsRepair)
+                {
+                    needRepair++;
+                }
+            }
+
+            Frame.StatusText = "Scanned " + Count(scanned.Count, "disk image", "disk images") + ": "
+                + (needRepair == 0 ? "none need repair." : Count(needRepair, "needs repair.", "need repair."));
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    // Runs on a background thread. Every file is read and scanned. A file that cannot be read
+    // becomes a row that says why: one bad file never stops the rest.
+    private List<DiskRow> ScanAll(List<string> files)
+    {
         List<DiskRow> rows = new List<DiskRow>(files.Count);
         for (int i = 0; i < files.Count; i++)
         {
@@ -595,20 +673,42 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ScanAgain()
+    // The Scan button: every disk that was added and not scanned yet.
+    private void ScanNew()
     {
-        if (_rows.Count == 0)
+        List<string> paths = Paths(onlyNew: true);
+        if (paths.Count == 0)
         {
+            Frame.StatusText = _rows.Count == 0
+                ? "There is nothing to scan. Add files or a folder first."
+                : "Every disk in the list is scanned. Scan again reads them all once more.";
             return;
         }
 
+        Run(() => ScanAsync(paths));
+    }
+
+    private void ScanAgain()
+    {
+        List<string> paths = Paths(onlyNew: false);
+        if (paths.Count > 0)
+        {
+            Run(() => ScanAsync(paths));
+        }
+    }
+
+    private List<string> Paths(bool onlyNew)
+    {
         List<string> paths = new List<string>(_rows.Count);
         for (int i = 0; i < _rows.Count; i++)
         {
-            paths.Add(_rows[i].Path);
+            if (!onlyNew || !_rows[i].IsScanned)
+            {
+                paths.Add(_rows[i].Path);
+            }
         }
 
-        StartScan(paths);
+        return paths;
     }
 
     private async Task PickFilesAsync()
@@ -642,7 +742,7 @@ public partial class MainWindow : Window
 
         UiSettings.Instance.LastImageFolder = Path.GetDirectoryName(paths[0]);
         UiSettings.Instance.Save();
-        await ScanAsync(paths);
+        await AddAsync(paths);
     }
 
     private async Task PickFolderAsync()
@@ -667,7 +767,7 @@ public partial class MainWindow : Window
 
         UiSettings.Instance.LastImageFolder = path;
         UiSettings.Instance.Save();
-        await ScanAsync(new List<string> { path });
+        await AddAsync(new List<string> { path });
     }
 
     // The folder a picker opens in: where it was last used, when that folder is still there.
@@ -706,7 +806,7 @@ public partial class MainWindow : Window
 
         if (paths.Count > 0)
         {
-            StartScan(paths);
+            StartAdd(paths);
         }
     }
 
@@ -777,9 +877,15 @@ public partial class MainWindow : Window
     {
         List<DiskRow> infected = new List<DiskRow>();
         int compressed = 0;
+        int notScanned = 0;
         for (int i = 0; i < _rows.Count; i++)
         {
             DiskRow row = _rows[i];
+            if (!row.IsScanned)
+            {
+                notScanned++;
+            }
+
             if (!row.NeedsRepair)
             {
                 continue;
@@ -797,9 +903,11 @@ public partial class MainWindow : Window
 
         if (infected.Count == 0)
         {
-            Frame.StatusText = compressed == 0
-                ? "Nothing to repair: no disk in the list has a virus or suspicious boot code."
-                : "Nothing to repair here: the infected images are compressed. Unpack them first.";
+            Frame.StatusText = compressed > 0
+                ? "Nothing to repair here: the infected images are compressed. Unpack them first."
+                : notScanned > 0
+                    ? "Nothing to repair yet: " + Count(notScanned, "disk is", "disks are") + " not scanned. Press Scan first."
+                    : "Nothing to repair: no disk in the list has a virus or suspicious boot code.";
             return;
         }
 
@@ -908,7 +1016,7 @@ public partial class MainWindow : Window
         DiskRow? row = SelectedRow;
         if (row?.Result == null)
         {
-            SetError(row == null ? "Select a disk in the list first." : row.FileName + " could not be read, so there is no boot block to save.");
+            SetError(row == null ? "Select a disk in the list first." : !row.IsScanned ? NotScannedYet(row) : row.FileName + " could not be read, so there is no boot block to save.");
             return;
         }
 
@@ -943,8 +1051,16 @@ public partial class MainWindow : Window
         Frame.StatusText = "Saved the boot block of " + row.FileName + " as " + file;
     }
 
+    private static string NotScannedYet(DiskRow row) => row.FileName + " is not scanned yet. Press Scan first.";
+
     private static bool CanBeRepaired(DiskRow row, out string whyNot)
     {
+        if (!row.IsScanned)
+        {
+            whyNot = NotScannedYet(row);
+            return false;
+        }
+
         if (row.Result == null)
         {
             whyNot = row.FileName + " could not be read, so it cannot be repaired: " + row.Error;

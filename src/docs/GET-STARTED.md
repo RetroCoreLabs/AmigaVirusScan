@@ -33,7 +33,7 @@ The window program is built the same way, with `AmigaVirusScan.Desktop` in place
 `-r` looks in sub-folders too. `-p` prints only the disks with a problem, and a count of the rest.
 Scanning never changes a file.
 
-**In the window:** start `AmigaVirusScan.exe` and drop the folder on it.
+**In the window:** start `AmigaVirusScan.exe` drop the folder on it, and press `Scan`.
 
 ![The window after scanning a folder with five example disk images. Two need repair.](images/readme/window-light.png)
 

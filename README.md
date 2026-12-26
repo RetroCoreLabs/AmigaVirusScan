@@ -19,7 +19,7 @@
 
 | Program | What it is | Where it runs | Guide |
 |---|---|---|---|
-| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, see every disk's verdict, look at the boot block, repair | Windows, 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
+| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict, look at the boot block, repair | Windows, 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
 | [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan-cli.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
 
 Both use the same scanning code, so they always agree about a disk. Each is a single `.exe` with
@@ -99,7 +99,7 @@ Version 0.1.0. No release has been published yet; [Quick start](#quick-start) bu
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
   Reader. On its own, without the list of names, it flags 61% of the 383 viruses among them and
   2.9% of the 3,003 other known boot blocks.
-- 114 automatic tests: 77 for the scanner, 15 for the command line, 22 for the window.
+- 117 automatic tests: 77 for the scanner, 15 for the command line, 25 for the window.
 
 ## How this code was written
 

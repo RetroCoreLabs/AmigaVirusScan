@@ -45,6 +45,60 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaTest]
+    public void Adding_a_folder_only_lists_the_disks_until_a_scan_is_asked_for()
+    {
+        using WindowHost host = new WindowHost();
+        host.WriteClean("clean.adf");
+        string bad = host.WriteSuspicious("bad.adf");
+
+        host.Add(host.Folder);
+
+        Assert.That(host.Window.Rows, Has.Count.EqualTo(2));
+        Assert.That(Verdict(host, "clean.adf"), Is.EqualTo("NOT SCANNED"));
+        Assert.That(Verdict(host, "bad.adf"), Is.EqualTo("NOT SCANNED"));
+        Assert.That(host.Window.SubjectName.Text, Is.EqualTo("2 disk images, not scanned"));
+        Assert.That(host.Window.Frame.StatusText, Is.EqualTo("Added 2 disk images. Press Scan to check them."));
+
+        host.Window.RunCommand("ui.scan.start");
+        WindowHost.Until(() => !host.Window.IsBusy, "the scan to end");
+
+        Assert.That(Verdict(host, "clean.adf"), Is.EqualTo("CLEAN"));
+        Assert.That(Verdict(host, "bad.adf"), Is.EqualTo("SUSPICIOUS"));
+
+        // Adding a scanned disk once more keeps its verdict, and a new one waits for its own scan.
+        host.Add(bad, host.WriteClean("new.adf"));
+        Assert.That(Verdict(host, "bad.adf"), Is.EqualTo("SUSPICIOUS"));
+        Assert.That(Verdict(host, "new.adf"), Is.EqualTo("NOT SCANNED"));
+        Assert.That(host.Window.SubjectName.Text, Is.EqualTo("3 disk images, 1 needs repair, 1 not scanned"));
+    }
+
+    [AvaloniaTest]
+    public void Files_named_on_the_command_line_are_not_scanned_either()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.AddFromCommandLine([host.WriteClean("a.adf")]);
+        WindowHost.Until(() => !host.Window.IsBusy, "the file to be added");
+
+        Assert.That(Verdict(host, "a.adf"), Is.EqualTo("NOT SCANNED"));
+    }
+
+    [AvaloniaTest]
+    public void A_disk_that_is_not_scanned_cannot_be_repaired()
+    {
+        using WindowHost host = new WindowHost();
+        host.Add(host.WriteSuspicious("bad.adf"));
+
+        host.Window.RunCommand("ui.repair.start");
+
+        Assert.That(Dialogs.Open, Is.Empty);
+        Assert.That(host.Window.Frame.ErrorMessage, Does.Contain("not scanned yet"));
+
+        host.Window.RunCommand("ui.repair.all");
+        Assert.That(Dialogs.Open, Is.Empty);
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("1 disk is not scanned"));
+    }
+
+    [AvaloniaTest]
     public void The_same_file_added_twice_is_one_line()
     {
         using WindowHost host = new WindowHost();
