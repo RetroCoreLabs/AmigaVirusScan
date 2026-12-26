@@ -1,0 +1,108 @@
+# Turn a v* tag into a GitHub release with the two programs, each one single .exe.
+#
+#   publish  tests, publishes both programs, checks that each is ONE file and that the command-line
+#            program starts and reports the version of the tag.
+#   release  only for a tag, and only when publish succeeded: makes the release.
+#
+# Make a release:   git tag v0.1.0 && git push origin v0.1.0
+# The tag is the release name AND the version of the programs. Started by hand (workflow_dispatch) it
+# does everything except the release itself, which is how to try a change to this file.
+#
+# RetroFrame is packed here for the same reason as in build.yml.
+name: release
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RETROFRAME_REF: main
+jobs:
+  publish:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # A tag that is not vMAJOR.MINOR.PATCH[-suffix] stops here, before anything is built.
+      - name: Version from the tag
+        id: ver
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?)$') { throw "tag '$env:GITHUB_REF_NAME' is not vMAJOR.MINOR.PATCH" }
+            $version = $Matches[1]
+          } else { $version = '0.0.0-try' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Building version $version"
+      - uses: actions/checkout@v7
+        with:
+          path: app
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: app/src/global.json
+      - uses: actions/checkout@v7
+        with:
+          repository: RetroCoreLabs/RetroFrame
+          ref: ${{ env.RETROFRAME_REF }}
+          path: retroframe
+      - name: Pack RetroFrame into a feed folder
+        run: |
+          $stamp = Get-Date -Format 'yyyyMMddHHmmss'
+          dotnet pack retroframe/src/RetroFrame.slnx -c Release -nodeReuse:false -o feed -p:VersionSuffix="local.$stamp"
+          if ($LASTEXITCODE -ne 0) { throw 'RetroFrame pack failed' }
+          dotnet nuget update source local --source "$PWD/feed" --configfile app/src/nuget.config
+      - run: dotnet test -c Release -nodeReuse:false
+        working-directory: app/src
+      # The single-file settings are in the two project files.
+      - name: Publish both programs
+        working-directory: app/src
+        run: |
+          $version = '${{ steps.ver.outputs.version }}'
+          New-Item -ItemType Directory release | Out-Null
+          $programs = @(
+            @{ Project = 'AmigaVirusScan.Desktop'; Exe = 'AmigaVirusScan.exe';       Asset = 'AmigaVirusScan-win-x64.exe' },
+            @{ Project = 'AmigaVirusScan.Cli';     Exe = 'amigavirusscan-cli.exe';   Asset = 'amigavirusscan-cli-win-x64.exe' })
+          for ($i = 0; $i -lt $programs.Count; $i++) {
+            $p = $programs[$i]
+            dotnet publish $p.Project -c Release -r win-x64 -o "out/$($p.Project)" "-p:Version=$version" -nodeReuse:false
+            if ($LASTEXITCODE -ne 0) { throw "publish of $($p.Project) failed" }
+            $files = @(Get-ChildItem "out/$($p.Project)" -Recurse -File)
+            if ($files.Count -ne 1 -or $files[0].Name -ne $p.Exe) { throw "expected only $($p.Exe), found: $($files.Name -join ', ')" }
+            Copy-Item $files[0].FullName "release/$($p.Asset)"
+          }
+          $said = & ./release/amigavirusscan-cli-win-x64.exe version
+          $said
+          if ("$said" -notlike "*amigavirusscan-cli $version*") { throw "the program does not report version $version" }
+          Get-ChildItem release -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content release/SHA256SUMS.txt
+          Get-Content release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: app/src/release/
+          if-no-files-found: error
+
+  release:
+    needs: publish
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --repo "${{ github.repository }}" \
+            --title "AmigaVirusScan ${{ github.ref_name }}" \
+            --generate-notes \
+            --notes "For 64-bit Windows. Each program is one file with nothing to install.
+
+          - AmigaVirusScan-win-x64.exe: the window program.
+          - amigavirusscan-cli-win-x64.exe: the command-line program." \
+            release/*
