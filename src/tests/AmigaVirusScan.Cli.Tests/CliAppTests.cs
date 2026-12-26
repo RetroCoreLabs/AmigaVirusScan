@@ -20,7 +20,7 @@ public sealed class CliAppTests
     /// Boot code that does both things a virus does: <c>move.l #$7EC00,$2E(a6)</c> (sets
     /// CoolCapture), <c>move.l a0,-454(a6)</c> (overwrites the DoIO address), <c>rts</c>.
     /// </summary>
-    private static readonly byte[] VirusLikeCode =
+    private static readonly byte[] s_virusLikeCode =
     [
         0x2D, 0x7C, 0x00, 0x07, 0xEC, 0x00, 0x00, 0x2E,
         0x2D, 0x48, 0xFE, 0x3A,
@@ -240,7 +240,7 @@ public sealed class CliAppTests
         return image;
     }
 
-    private static byte[] SuspiciousBlock() => Bootable(VirusLikeCode);
+    private static byte[] SuspiciousBlock() => Bootable(s_virusLikeCode);
 
     private static byte[] Bootable(byte[] code)
     {

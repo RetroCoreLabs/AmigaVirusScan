@@ -21,7 +21,7 @@ namespace AmigaVirusScan.Core;
 public static class Crc32
 {
     /// <summary>The 256-entry lookup table, one entry per possible byte value.</summary>
-    private static readonly uint[] Table = BuildTable();
+    private static readonly uint[] s_table = BuildTable();
 
     /// <summary>Computes the CRC-32 of a run of bytes.</summary>
     /// <param name="data">The bytes.</param>
@@ -31,7 +31,7 @@ public static class Crc32
         uint crc = 0xFFFFFFFFu;
         for (int i = 0; i < data.Length; i++)
         {
-            crc = Table[(byte)(crc ^ data[i])] ^ (crc >> 8);
+            crc = s_table[(byte)(crc ^ data[i])] ^ (crc >> 8);
         }
 
         return ~crc;

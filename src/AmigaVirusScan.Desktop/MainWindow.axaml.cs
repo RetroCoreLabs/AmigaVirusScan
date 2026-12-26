@@ -25,12 +25,10 @@ namespace AmigaVirusScan.Desktop;
 /// </summary>
 /// <remarks>
 /// <para>The window is split over four files:</para>
-/// <list type="bullet">
-/// <item><description><c>MainWindow.axaml.cs</c> (this file): the disk list, scanning and repairing.</description></item>
-/// <item><description><c>MainWindow.Commands.cs</c>: the named commands behind every menu item, button and key.</description></item>
-/// <item><description><c>MainWindow.Tabs.cs</c>: the page tabs and the Settings tab.</description></item>
-/// <item><description><c>MainWindow.Mcp.cs</c>: what the MCP server inside the program calls.</description></item>
-/// </list>
+///  - <c>MainWindow.axaml.cs</c> (this file): the disk list, scanning and repairing.
+///  - <c>MainWindow.Commands.cs</c>: the named commands behind every menu item, button and key.
+///  - <c>MainWindow.Tabs.cs</c>: the page tabs and the Settings tab.
+///  - <c>MainWindow.Mcp.cs</c>: what the MCP server inside the program calls.
 /// <para>
 /// Reading and writing image files is done on a background thread, so the window stays alive on a
 /// big folder. While that runs the window is "busy": a progress bar shows, and the commands that

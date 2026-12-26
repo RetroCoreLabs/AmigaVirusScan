@@ -98,21 +98,18 @@ public readonly record struct DatabaseMatch(KnownBootBlock Entry, MatchMethod Me
 /// <para>
 /// Matching follows that program, read from its source (Main.vb), in the same order:
 /// </para>
-/// <list type="number">
-///   <item><description><b>CRC-32.</b> A copy of the block is made, byte 3 (the file system flags) is set
-///   to 0 and the boot checksum at offset 4 is worked out again for that copy; the CRC-32 of those
-///   1024 bytes is looked up. Zeroing byte 3 means one entry covers the same boot code on an Old
-///   File System and a Fast File System disk.</description></item>
-///   <item><description><b>Byte sequence.</b> Each stored run of bytes (base64 in the file) is searched for
-///   anywhere in the unchanged block; the first entry found wins.</description></item>
-///   <item><description><b>Seven pairs.</b> Each entry holds seven (offset, value) pairs, offsets counted
-///   from 0; all seven bytes must match. An entry containing the pair (0, 0) is switched
-///   off.</description></item>
-///   <item><description><b>Lamer Exterminator second pass.</b> When the name found is "Lamer Exterminator 9
-///   Virus" or "Lamer Exterminator 5 Virus", the block is XOR-decoded from offset 7 on, with the
-///   key byte taken from offset 1020 (version 9) or 1021 (version 5), and the byte sequences are
-///   searched again in the decoded block. A hit names the exact clone.</description></item>
-/// </list>
+///  - 1. CRC-32. A copy of the block is made, byte 3 (the file system flags) is set to 0 and the boot
+///    checksum at offset 4 is worked out again for that copy; the CRC-32 of those 1024 bytes is looked up.
+///    Zeroing byte 3 means one entry covers the same boot code on an Old File System and a Fast File System
+///    disk.
+///  - 2. Byte sequence. Each stored run of bytes (base64 in the file) is searched for anywhere in the
+///    unchanged block; the first entry found wins.
+///  - 3. Seven pairs. Each entry holds seven (offset, value) pairs, offsets counted from 0; all seven bytes
+///    must match. An entry containing the pair (0, 0) is switched off.
+///  - 4. Lamer Exterminator second pass. When the name found is "Lamer Exterminator 9 Virus" or "Lamer
+///    Exterminator 5 Virus", the block is XOR-decoded from offset 7 on, with the key byte taken from offset
+///    1020 (version 9) or 1021 (version 5), and the byte sequences are searched again in the decoded block.
+///    A hit names the exact clone.
 /// <para>
 /// Measured against the 3,564 sample boot blocks in that repository, this matching names 3,386.
 /// </para>
@@ -129,7 +126,7 @@ public sealed class BootBlockDatabase
     private const int PairCount = 7;
 
     /// <summary>The built-in database, loaded on first use and then kept.</summary>
-    private static readonly Lazy<BootBlockDatabase> Embedded = new(LoadEmbeddedCore);
+    private static readonly Lazy<BootBlockDatabase> s_embedded = new(LoadEmbeddedCore);
 
     private readonly Dictionary<uint, KnownBootBlock> _byCrc = [];
     private readonly List<KnownBootBlock> _pairEntries = [];
@@ -158,7 +155,7 @@ public sealed class BootBlockDatabase
 
     /// <summary>Returns the database that is built into this library.</summary>
     /// <returns>The built-in database; the same object on every call.</returns>
-    public static BootBlockDatabase LoadEmbedded() => Embedded.Value;
+    public static BootBlockDatabase LoadEmbedded() => s_embedded.Value;
 
     /// <summary>Loads a database from the three files of Amiga Bootblock Reader.</summary>
     /// <param name="brainFile">The content of <c>brainfile.xml</c>.</param>
@@ -485,7 +482,7 @@ public sealed class BootBlockDatabase
     }
 
     /// <summary>
-    /// Reads every &lt;Bootblock&gt; record of a database file into a name-to-text table per record.
+    /// Reads every <c>Bootblock</c> record of a database file into a name-to-text table per record.
     /// </summary>
     private static List<Dictionary<string, string>> ReadRecords(Stream file)
     {

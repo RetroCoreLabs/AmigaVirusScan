@@ -32,10 +32,10 @@ public static class FileOpener
     private const int ErrorLockViolation = 33;
 
     /// <summary>How long to wait between two tries.</summary>
-    private static readonly TimeSpan RetryPause = TimeSpan.FromMilliseconds(20);
+    private static readonly TimeSpan s_retryPause = TimeSpan.FromMilliseconds(20);
 
     /// <summary>How long to keep trying before giving up.</summary>
-    private static readonly TimeSpan RetryLimit = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan s_retryLimit = TimeSpan.FromSeconds(2);
 
     /// <summary>Opens a file, retrying for up to two seconds while another program holds it.</summary>
     /// <param name="path">The file to open.</param>
@@ -54,9 +54,9 @@ public static class FileOpener
                 return new FileStream(path, mode, access, share);
             }
             catch (IOException error) when (IsHeldByAnotherProgram(error)
-                && Environment.TickCount64 - startedAt < (long)RetryLimit.TotalMilliseconds)
+                && Environment.TickCount64 - startedAt < (long)s_retryLimit.TotalMilliseconds)
             {
-                Thread.Sleep(RetryPause);
+                Thread.Sleep(s_retryPause);
             }
         }
     }

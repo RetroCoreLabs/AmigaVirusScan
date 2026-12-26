@@ -100,19 +100,15 @@ public sealed class BootCodeAnalysis
 /// <para>
 /// A boot block virus has to do two things, and both leave marks in the code:
 /// </para>
-/// <list type="number">
-///   <item><description><b>Stay in memory across a reset.</b> The Amiga's exec keeps a few fields in its base
-///   structure (ExecBase) that it honours on a reset: ColdCapture ($2A), CoolCapture ($2E),
-///   WarmCapture ($32), and the trio KickMemPtr ($222), KickTagPtr ($226), KickCheckSum ($22A). A
-///   virus stores its own address there. The offsets come from the structure in the system header
-///   exec/execbase.h (struct Library is 34 bytes, so SoftVer is at 34, ChkBase at 38, ColdCapture
-///   at 42 = $2A, and so on down the structure).</description></item>
-///   <item><description><b>Write itself to the next disk.</b> Either it replaces the address of exec's DoIO
-///   routine (library offset -456; the address field of that jump-table entry is at -454), so
-///   every disk access passes through the virus, or it sends its own WRITE (command 3) or FORMAT
-///   (command 11) to trackdisk.device. The command number goes in the io_Command field of the I/O
-///   request, at offset $1C.</description></item>
-/// </list>
+///  - 1. Stay in memory across a reset. The Amiga's exec keeps a few fields in its base structure
+///    (ExecBase) that it honours on a reset: ColdCapture ($2A), CoolCapture ($2E), WarmCapture ($32), and
+///    the trio KickMemPtr ($222), KickTagPtr ($226), KickCheckSum ($22A). A virus stores its own address
+///    there. The offsets come from the structure in the system header exec/execbase.h (struct Library is 34
+///    bytes, so SoftVer is at 34, ChkBase at 38, ColdCapture at 42 = $2A, and so on down the structure).
+///  - 2. Write itself to the next disk. Either it replaces the address of exec's DoIO routine (library
+///    offset -456; the address field of that jump-table entry is at -454), so every disk access passes
+///    through the virus, or it sends its own WRITE (command 3) or FORMAT (command 11) to trackdisk.device.
+///    The command number goes in the io_Command field of the I/O request, at offset $1C.
 /// <para>
 /// The analysis is a pattern search, not an emulation. It walks the block two bytes at a time and
 /// decodes each word as if it were the start of a MOVE instruction whose destination is
@@ -125,18 +121,16 @@ public sealed class BootCodeAnalysis
 /// The rule was measured on the 3,564 sample boot blocks of Amiga Bootblock Reader, split by the
 /// class its database gives them (383 viruses, 3,003 others):
 /// </para>
-/// <list type="table">
-///   <listheader><term>Finding</term><description>In viruses / in others</description></listheader>
-///   <item><term>Sets CoolCapture</term><description>49.3% / 5.1%</description></item>
-///   <item><term>Sets KickTagPtr</term><description>30.5% / 2.1%</description></item>
-///   <item><term>Sets KickCheckSum</term><description>31.6% / 2.5%</description></item>
-///   <item><term>Sets ColdCapture</term><description>7.6% / 4.3% (too weak, reported but not counted)</description></item>
-///   <item><term>Sets WarmCapture</term><description>5.2% / 11.6% (no use, reported but not counted)</description></item>
-///   <item><term>Overwrites DoIO address</term><description>55.1% / 2.4%</description></item>
-///   <item><term>Disk write command</term><description>63.2% / 5.3%</description></item>
-///   <item><term>Disk format command</term><description>4.4% / 0.5%</description></item>
-///   <item><term>Survives reset AND can change disks</term><description>61.1% / 2.9%</description></item>
-/// </list>
+/// Each finding, with its share in viruses / in other boot blocks:
+///  - Sets CoolCapture: 49.3% / 5.1%.
+///  - Sets KickTagPtr: 30.5% / 2.1%.
+///  - Sets KickCheckSum: 31.6% / 2.5%.
+///  - Sets ColdCapture: 7.6% / 4.3% (too weak, reported but not counted).
+///  - Sets WarmCapture: 5.2% / 11.6% (no use, reported but not counted).
+///  - Overwrites DoIO address: 55.1% / 2.4%.
+///  - Disk write command: 63.2% / 5.3%.
+///  - Disk format command: 4.4% / 0.5%.
+///  - Survives reset AND can change disks: 61.1% / 2.9%.
 /// <para>
 /// The 2.9% of other boot blocks the combined rule flags are 86 samples: 42 utility boot blocks,
 /// 41 old anti-virus boot blocks and 3 boot loaders. The first two kinds really do install

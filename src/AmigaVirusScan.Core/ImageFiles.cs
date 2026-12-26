@@ -25,7 +25,7 @@ public static class ImageFiles
     /// The file name endings taken as disk images in a folder. <c>.afd</c> is a common misspelling
     /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images.
     /// </summary>
-    private static readonly string[] Endings = [".adf", ".adz", ".afd", ".adf.gz"];
+    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz"];
 
     /// <summary>Tells whether a file name ends like a disk image.</summary>
     /// <param name="path">The file name or path.</param>
@@ -33,9 +33,9 @@ public static class ImageFiles
     public static bool HasImageEnding(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        for (int i = 0; i < Endings.Length; i++)
+        for (int i = 0; i < s_endings.Length; i++)
         {
-            if (path.EndsWith(Endings[i], StringComparison.OrdinalIgnoreCase))
+            if (path.EndsWith(s_endings[i], StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

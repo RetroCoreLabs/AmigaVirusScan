@@ -18,15 +18,13 @@ namespace AmigaVirusScan.Core;
 /// The boot block is the first two 512-byte sectors of the disk, 1024 bytes in all. Every number
 /// in it is big-endian (the 68000's byte order). The layout is:
 /// </para>
-/// <list type="table">
-///   <listheader><term>Offset</term><description>Content</description></listheader>
-///   <item><term>0..2</term><description>The letters <c>DOS</c> on an AmigaDOS disk.</description></item>
-///   <item><term>3</term><description>File system flags: bit 0 = Fast File System, bit 1 = international
-///   character handling, bit 2 = directory cache.</description></item>
-///   <item><term>4..7</term><description>Checksum over the whole 1024 bytes.</description></item>
-///   <item><term>8..11</term><description>Block number of the root block (880 on a floppy).</description></item>
-///   <item><term>12..1023</term><description>68000 machine code. The Kickstart ROM jumps to offset 12.</description></item>
-/// </list>
+/// What is at each offset:
+///  - 0..2: The letters <c>DOS</c> on an AmigaDOS disk.
+///  - 3: File system flags: bit 0 = Fast File System, bit 1 = international character handling, bit 2 =
+///    directory cache.
+///  - 4..7: Checksum over the whole 1024 bytes.
+///  - 8..11: Block number of the root block (880 on a floppy).
+///  - 12..1023: 68000 machine code. The Kickstart ROM jumps to offset 12.
 /// <para>
 /// The Kickstart ROM runs the code ONLY when the first four bytes mark an AmigaDOS disk and the
 /// checksum is right. That is why a boot block virus must keep the checksum right, and why a boot

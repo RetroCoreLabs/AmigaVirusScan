@@ -98,17 +98,14 @@ public sealed class RepairException : Exception
 /// first 1024 bytes of the image file change; the files on the disk are not touched.
 /// </para>
 /// <para>What this can and cannot give back:</para>
-/// <list type="bullet">
-///   <item><description>A normal AmigaDOS disk (Workbench, a utility disk, anything that starts through its
-///   startup-sequence) is fully restored by a standard boot block, because that is what it had
-///   before the virus.</description></item>
-///   <item><description>A disk that had its OWN boot code (many games and demos load themselves from the
-///   boot block) lost that code when the virus overwrote it. The virus can be removed, but the
-///   original loader is not on the disk any more; it has to come from a clean copy of the same
-///   disk (<see cref="RepairAction.WriteFromFile"/>).</description></item>
-///   <item><description>Blocks that Lamer Exterminator overwrote with its name are lost. Replacing the boot
-///   block stops further damage but does not bring those blocks back.</description></item>
-/// </list>
+///  - A normal AmigaDOS disk (Workbench, a utility disk, anything that starts through its startup-sequence)
+///    is fully restored by a standard boot block, because that is what it had before the virus.
+///  - A disk that had its OWN boot code (many games and demos load themselves from the boot block) lost
+///    that code when the virus overwrote it. The virus can be removed, but the original loader is not on
+///    the disk any more; it has to come from a clean copy of the same disk
+///    (<see cref="RepairAction.WriteFromFile"/>).
+///  - Blocks that Lamer Exterminator overwrote with its name are lost. Replacing the boot block stops
+///    further damage but does not bring those blocks back.
 /// <para>The steps, in order: build the new 1024 bytes in memory; save the old boot block to a
 /// backup file; write the new bytes to offset 0 of the image file; read them back and compare.</para>
 /// </remarks>

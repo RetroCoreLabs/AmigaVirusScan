@@ -141,19 +141,15 @@ public sealed class ScanResult
 /// </summary>
 /// <remarks>
 /// <para>The checks run in this order, and the first that applies decides the verdict:</para>
-/// <list type="number">
-///   <item><description><b>Standard boot block.</b> An exact compare with Commodore's two boot codes
-///   (<see cref="StandardBootBlocks.Identify"/>). With a right checksum: <see cref="ScanVerdict.Clean"/>.</description></item>
-///   <item><description><b>No boot code.</b> Every byte from offset 12 is zero:
-///   <see cref="ScanVerdict.NotBootable"/>.</description></item>
-///   <item><description><b>Database.</b> <see cref="BootBlockDatabase.Identify"/>. Class "v" gives
-///   <see cref="ScanVerdict.Virus"/>, any other class <see cref="ScanVerdict.KnownHarmless"/>.</description></item>
-///   <item><description><b>Bootable at all?</b> Without the DOS signature or with a wrong checksum the ROM never
-///   runs the code: <see cref="ScanVerdict.NotBootable"/>.</description></item>
-///   <item><description><b>Behaviour.</b> <see cref="BootCodeAnalyzer.Analyze"/>. Code that both survives a
-///   reset and can change disks gives <see cref="ScanVerdict.Suspicious"/>; anything else
-///   <see cref="ScanVerdict.Unknown"/>.</description></item>
-/// </list>
+///  - 1. Standard boot block. An exact compare with Commodore's two boot codes
+///    (<see cref="StandardBootBlocks.Identify"/>). With a right checksum: <see cref="ScanVerdict.Clean"/>.
+///  - 2. No boot code. Every byte from offset 12 is zero: <see cref="ScanVerdict.NotBootable"/>.
+///  - 3. Database. <see cref="BootBlockDatabase.Identify"/>. Class "v" gives
+///    <see cref="ScanVerdict.Virus"/>, any other class <see cref="ScanVerdict.KnownHarmless"/>.
+///  - 4. Bootable at all? Without the DOS signature or with a wrong checksum the ROM never runs the code:
+///    <see cref="ScanVerdict.NotBootable"/>.
+///  - 5. Behaviour. <see cref="BootCodeAnalyzer.Analyze"/>. Code that both survives a reset and can change
+///    disks gives <see cref="ScanVerdict.Suspicious"/>; anything else <see cref="ScanVerdict.Unknown"/>.
 /// <para>
 /// Separately from the verdict, every block of the image is checked for the text the Lamer
 /// Exterminator virus writes over data blocks.
@@ -167,7 +163,7 @@ public sealed class BootBlockScanner
     /// Wikipedia's virus comparison table describes the same damage ("fills random sector with
     /// LAMER").
     /// </summary>
-    private static readonly byte[][] LamerFillTexts =
+    private static readonly byte[][] s_lamerFillTexts =
     [
         "Lamer!Lamer!Lame"u8.ToArray(),
         "LAMER!LAMER!LAME"u8.ToArray(),
@@ -324,9 +320,9 @@ public sealed class BootBlockScanner
         for (int blockNumber = 2; blockNumber < image.BlockCount; blockNumber++)
         {
             ReadOnlySpan<byte> start = image.GetBlock(blockNumber).Slice(0, 16);
-            for (int text = 0; text < LamerFillTexts.Length; text++)
+            for (int text = 0; text < s_lamerFillTexts.Length; text++)
             {
-                if (start.SequenceEqual(LamerFillTexts[text]))
+                if (start.SequenceEqual(s_lamerFillTexts[text]))
                 {
                     damaged ??= [];
                     damaged.Add(blockNumber);
