@@ -1,4 +1,5 @@
-# Build and test on every push and pull request, and check the documentation.
+# Build and test on every push and pull request, make each program as ONE .exe, and check the
+# documentation. src/build.ps1 does the building, the same script a PC and release.yml run.
 #
 # The window program uses RetroFrame (RetroFrame.Avalonia 0.1.0-local.*), which is not on nuget.org.
 # So RetroCoreLabs/RetroFrame is checked out and packed into a folder first, and the nuget.config
@@ -46,9 +47,7 @@ jobs:
           dotnet pack retroframe/src/RetroFrame.slnx -c Release -nodeReuse:false -o feed -p:VersionSuffix="local.$stamp"
           if ($LASTEXITCODE -ne 0) { throw 'RetroFrame pack failed' }
           dotnet nuget update source local --source "$PWD/feed" --configfile app/src/nuget.config
-      - run: dotnet restore
-        working-directory: app/src
-      - run: dotnet build -c Release --no-restore -nodeReuse:false
-        working-directory: app/src
-      - run: dotnet test -c Release --no-build -nodeReuse:false
+      - name: Build, test, and make each program as one .exe
+        shell: pwsh
+        run: ./build.ps1
         working-directory: app/src

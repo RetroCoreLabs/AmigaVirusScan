@@ -13,9 +13,12 @@ like, and what will get a change sent back.
 
 ```powershell
 cd src
-dotnet build -c Release -nodeReuse:false
-dotnet test -c Release --no-build -nodeReuse:false
+.\build.ps1
 ```
+
+It builds, runs the tests and makes each program as one `.exe` with everything embedded, in
+`src/publish`. GitHub runs the same script on every push and for every release. While you work on
+the code, `dotnet build` and `dotnet test` do as usual.
 
 The scanner and the command-line program build without RetroFrame:
 

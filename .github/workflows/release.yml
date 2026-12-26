@@ -52,25 +52,18 @@ jobs:
           dotnet pack retroframe/src/RetroFrame.slnx -c Release -nodeReuse:false -o feed -p:VersionSuffix="local.$stamp"
           if ($LASTEXITCODE -ne 0) { throw 'RetroFrame pack failed' }
           dotnet nuget update source local --source "$PWD/feed" --configfile app/src/nuget.config
-      - run: dotnet test -c Release -nodeReuse:false
+      # build.ps1 builds, tests, makes both programs and stops unless each is exactly ONE .exe with
+      # the version of the tag in it. It is the same script a PC and build.yml run.
+      - name: Build, test, and make each program as one .exe
         working-directory: app/src
-      # The single-file settings are in the two project files.
-      - name: Publish both programs
+        run: ./build.ps1 -Version '${{ steps.ver.outputs.version }}'
+      - name: Name the release files and write their checksums
         working-directory: app/src
         run: |
           $version = '${{ steps.ver.outputs.version }}'
           New-Item -ItemType Directory release | Out-Null
-          $programs = @(
-            @{ Project = 'AmigaVirusScan.Desktop'; Exe = 'AmigaVirusScan.exe';       Asset = 'AmigaVirusScan-win-x64.exe' },
-            @{ Project = 'AmigaVirusScan.Cli';     Exe = 'amigavirusscan-cli.exe';   Asset = 'amigavirusscan-cli-win-x64.exe' })
-          for ($i = 0; $i -lt $programs.Count; $i++) {
-            $p = $programs[$i]
-            dotnet publish $p.Project -c Release -r win-x64 -o "out/$($p.Project)" "-p:Version=$version" -nodeReuse:false
-            if ($LASTEXITCODE -ne 0) { throw "publish of $($p.Project) failed" }
-            $files = @(Get-ChildItem "out/$($p.Project)" -Recurse -File)
-            if ($files.Count -ne 1 -or $files[0].Name -ne $p.Exe) { throw "expected only $($p.Exe), found: $($files.Name -join ', ')" }
-            Copy-Item $files[0].FullName "release/$($p.Asset)"
-          }
+          Copy-Item publish/AmigaVirusScan.exe release/AmigaVirusScan-win-x64.exe
+          Copy-Item publish/amigavirusscan-cli.exe release/amigavirusscan-cli-win-x64.exe
           $said = & ./release/amigavirusscan-cli-win-x64.exe version
           $said
           if ("$said" -notlike "*amigavirusscan-cli $version*") { throw "the program does not report version $version" }

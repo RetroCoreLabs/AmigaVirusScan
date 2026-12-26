@@ -136,13 +136,12 @@ packages first (P2 above).
 
 ```powershell
 cd src
-dotnet build -c Release -nodeReuse:false
-dotnet test -c Release --no-build -nodeReuse:false
-
-# one single .exe each, into src/publish
-dotnet publish AmigaVirusScan.Cli -c Release -r win-x64 -o publish -nodeReuse:false
-dotnet publish AmigaVirusScan.Desktop -c Release -r win-x64 -o publish -nodeReuse:false
+.\build.ps1
 ```
+
+`build.ps1` builds everything, runs the tests and makes the two programs in `src/publish`. Each is
+one `.exe` with everything embedded; the script fails if anything else comes out. The GitHub builds
+and the releases run the same script. `.\build.ps1 -SkipTests` leaves the tests out.
 
 Three tests run the scanner over a collection of real boot blocks: the 3,564 sample files of
 Amiga Bootblock Reader, which include live viruses and are not part of this repository. They
@@ -187,7 +186,7 @@ A tag `v1.2.3` builds, tests and publishes these files; if any step fails, there
 
 | File | What it is | How it is built |
 |---|---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program | `windows-latest`, `dotnet publish -c Release -r win-x64` |
+| `AmigaVirusScan-win-x64.exe` | the window program | `windows-latest`, `src/build.ps1` |
 | `amigavirusscan-cli-win-x64.exe` | the command-line program | the same |
 | `SHA256SUMS.txt` | the checksum of both files | `Get-FileHash` |
 
