@@ -144,9 +144,5 @@ public partial class App : Application
     }
 
     // The theme picker applies and saves at once.
-    private static void SaveTheme(string choice)
-    {
-        UiSettings.Instance.Theme = choice;
-        UiSettings.Instance.Save();
-    }
+    private static void SaveTheme(string choice) => UiSettings.Instance.SaveTheme(choice);
 }

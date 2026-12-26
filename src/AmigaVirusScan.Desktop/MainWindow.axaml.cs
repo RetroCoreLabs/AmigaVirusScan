@@ -96,6 +96,10 @@ public partial class MainWindow : Window
         SetUpTabs();
         SetUpCommands();
 
+        // Off again when the window closes: the settings object outlives it.
+        UiSettings.ThemeNotSaved += OnThemeNotSaved;
+        Closed += (_, _) => UiSettings.ThemeNotSaved -= OnThemeNotSaved;
+
         // Files and folders dropped anywhere on the window are added to the list.
         DragDrop.SetAllowDrop(this, true);
         DragDrop.AddDragOverHandler(this, OnDragOver);
@@ -501,6 +505,8 @@ public partial class MainWindow : Window
             }
         }
     }
+
+    private void OnThemeNotSaved(string message) => Frame.ErrorMessage = message;
 
     // An error goes in the red strip at the top and stays until dismissed; the bottom row is for
     // normal status only.

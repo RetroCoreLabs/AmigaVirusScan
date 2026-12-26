@@ -99,7 +99,7 @@ Version 0.1.0. No release has been published yet; [Quick start](#quick-start) bu
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
   Reader. On its own, without the list of names, it flags 61% of the 383 viruses among them and
   2.9% of the 3,003 other known boot blocks.
-- 117 automatic tests: 77 for the scanner, 15 for the command line, 25 for the window.
+- 122 automatic tests: 77 for the scanner, 15 for the command line, 30 for the window.
 
 ## How this code was written
 

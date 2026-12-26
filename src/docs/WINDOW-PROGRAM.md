@@ -69,7 +69,7 @@ block to file* makes such a file from the selected disk.
 
 | Section | What is there |
 |---|---|
-| Appearance | colour theme, light or dark; applies at once |
+| Appearance | colour theme; applies at once. Picking a dark theme while Windows is light (or the other way round) turns Follow Windows off |
 | Scanning | look in sub-folders when a folder is added |
 | Repair | save the old boot block before a repair |
 | Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan` |

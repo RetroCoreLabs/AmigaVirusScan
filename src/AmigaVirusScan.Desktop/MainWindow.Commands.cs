@@ -134,17 +134,9 @@ public partial class MainWindow
         AddCommand("ui.error.dismiss", "Takes away the error strip.", () => Frame.ErrorMessage = null);
         AddCommand(
             "ui.theme.set",
-            "Sets the colour theme by its id. ui_state lists the ids.",
+            "Sets the colour theme by its id and puts it on screen. ui_state lists the ids. Follow Windows is turned off when Windows would not show that theme.",
             ["theme"],
-            v =>
-            {
-                if (!ThemeManager.Instance.SetTheme(v[0]!))
-                {
-                    throw new ArgumentException("There is no theme " + v[0] + ". ui_state lists them.");
-                }
-
-                return null;
-            });
+            v => SetTheme(v[0]!));
         AddCommand(
             "ui.theme.mode",
             "Sets which theme is used: Light, Dark or FollowWindows.",
@@ -192,6 +184,7 @@ public partial class MainWindow
 
         Frame.SettingsCommand = _commands["ui.settings.open"];
         Frame.DismissErrorCommand = _commands["ui.error.dismiss"];
+        Frame.ThemePicker.Choices.PickTheme = PickTheme;
 
         GiveCommands(AppMenu.Items);
         for (int i = 0; i < ToolButtons.Children.Count; i++)
@@ -257,6 +250,52 @@ public partial class MainWindow
         if (name != null && RunCommand(name))
         {
             e.Handled = true;
+        }
+    }
+
+    // ui.theme.set: the theme asked for is the theme on screen when this returns, or an error is thrown.
+    private string? SetTheme(string id)
+    {
+        ThemeManager themes = ThemeManager.Instance;
+        ThemeDefinition theme = themes.Find(id)
+            ?? throw new ArgumentException("There is no theme " + id + ". ui_state lists them.");
+
+        // While following Windows, RetroFrame's SetTheme only remembers a dark theme for the day
+        // Windows is set to dark (and a light one the other way round): the click changes nothing on
+        // screen. Apply also switches to always dark or always light, so the theme is shown.
+        string? note = null;
+        if (themes.IsFollowingWindows && themes.IsDarkInUse == theme.IsLight)
+        {
+            themes.Apply(theme.Id);
+            note = theme.DisplayName + " is a " + (theme.IsLight ? "light" : "dark") + " theme and Windows is set to "
+                + (theme.IsLight ? "dark" : "light") + ", so Follow Windows is now off.";
+            Frame.StatusText = note;
+        }
+        else
+        {
+            themes.SetTheme(theme.Id);
+        }
+
+        if (themes.ActiveThemeId != theme.Id)
+        {
+            throw new ArgumentException("The theme " + theme.DisplayName + " could not be put in use; "
+                + themes.ActiveThemeId + " still is.");
+        }
+
+        return note;
+    }
+
+    // A click on a theme, in the bottom row's picker or in Settings. Nobody reads an exception from
+    // a click, so what went wrong goes in the error strip.
+    private void PickTheme(string id)
+    {
+        try
+        {
+            _commands["ui.theme.set"].Invoke([id]);
+        }
+        catch (ArgumentException ex)
+        {
+            Frame.ErrorMessage = ex.Message;
         }
     }
 

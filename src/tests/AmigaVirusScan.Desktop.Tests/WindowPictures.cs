@@ -42,6 +42,7 @@ public sealed class WindowPictures
         {
             TakeAll(folder, "Light");
             TakeAll(folder, "RetroDark");
+            TakeAll(folder, "WorkbenchBlue");
         }
         finally
         {

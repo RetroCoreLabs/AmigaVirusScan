@@ -25,6 +25,19 @@ internal sealed class UiSettings
     private static UiSettings? s_instance;
 
     /// <summary>
+    /// Says that a theme choice is in use but is not in the settings file.
+    /// </summary>
+    /// <param name="message">
+    /// What went wrong, fit to show.
+    /// </param>
+    public delegate void SaveFailed(string message);
+
+    /// <summary>
+    /// Occurs when a theme choice could not be saved, so the window can say so.
+    /// </summary>
+    public static event SaveFailed? ThemeNotSaved;
+
+    /// <summary>
     /// Gets the one settings object, read from the file the first time it is asked for.
     /// </summary>
     public static UiSettings Instance => s_instance ??= Load();
@@ -80,6 +93,25 @@ internal sealed class UiSettings
     /// Forgets the loaded settings, so the next <see cref="Instance"/> reads the file again. For tests.
     /// </summary>
     internal static void Forget() => s_instance = null;
+
+    /// <summary>
+    /// Keeps a theme choice and saves it at once. A failure is told through <see cref="ThemeNotSaved"/>.
+    /// </summary>
+    /// <param name="choice">
+    /// RetroFrame's theme choice in one string.
+    /// </param>
+    public void SaveTheme(string choice)
+    {
+        Theme = choice;
+        try
+        {
+            Write();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ThemeNotSaved?.Invoke("The theme is in use, but the choice could not be saved for the next start: " + ex.Message);
+        }
+    }
 
     /// <summary>
     /// Saves the settings. A failure is ignored: used where there is nobody to tell (window placement at exit).

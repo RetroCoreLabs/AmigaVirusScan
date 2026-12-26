@@ -78,6 +78,7 @@ public partial class MainWindow
             _settingsPage = new SettingsPage();
             _settingsPage.Tab.SaveCommand = _commands["ui.settings.save"];
             _settingsPage.Tab.CancelCommand = _commands["ui.settings.cancel"];
+            _settingsPage.Tab.ThemeChoices.PickTheme = PickTheme;
             _leaveSettings = false;
         }
 
