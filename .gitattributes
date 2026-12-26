@@ -1,0 +1,13 @@
+* text=auto
+# Amiga disk images and boot blocks are binary: never let git change a byte in them.
+*.adf binary
+*.ADF binary
+*.adz binary
+*.gz binary
+*.bb binary
+*.png binary
+*.ico binary
+# The boot block database files are stored exactly as their authors published them
+# (Windows-1252 text, their own line ends). The embedded copy must stay byte for byte
+# the same, so git must not rewrite line ends in them.
+src/AmigaVirusScan.Core/Database/*.xml -text

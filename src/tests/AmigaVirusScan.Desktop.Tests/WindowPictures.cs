@@ -1,0 +1,98 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+//
+
+using System;
+using System.IO;
+using Avalonia.Headless;
+using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
+using NUnit.Framework;
+using RetroFrame.Avalonia.Themes;
+
+namespace AmigaVirusScan.Desktop.Tests;
+
+/// <summary>
+/// Writes PNG pictures of the window, to look at. Run by name with <c>AMIGAVIRUSSCAN_PICTURES</c>
+/// set to a folder; <c>AMIGAVIRUSSCAN_PICTURE_DISKS</c> may name a folder of disk images to show.
+/// </summary>
+[TestFixture]
+[Explicit("writes pictures; run by name with AMIGAVIRUSSCAN_PICTURES set")]
+public sealed class WindowPictures
+{
+    [AvaloniaTest]
+    public void Take()
+    {
+        string? folder = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_PICTURES");
+        if (string.IsNullOrEmpty(folder))
+        {
+            Assert.Ignore("AMIGAVIRUSSCAN_PICTURES is not set");
+            return;
+        }
+
+        Directory.CreateDirectory(folder);
+        ThemeMode mode = ThemeManager.Instance.Mode;
+        string light = ThemeManager.Instance.LightThemeId;
+        string dark = ThemeManager.Instance.DarkThemeId;
+        try
+        {
+            TakeAll(folder, "Light");
+            TakeAll(folder, "RetroDark");
+        }
+        finally
+        {
+            ThemeManager.Instance.SetTheme(light, persist: false);
+            ThemeManager.Instance.SetTheme(dark, persist: false);
+            ThemeManager.Instance.SetMode(mode, persist: false);
+        }
+    }
+
+    private static void TakeAll(string folder, string theme)
+    {
+        ThemeManager.Instance.Apply(theme, persist: false);
+        using WindowHost host = new WindowHost();
+
+        // The tests do not start the MCP server; the real program shows its address here.
+        host.Window.ShowMcp("MCP 127.0.0.1:5723", null);
+        Picture(host.Window, folder, theme + "-empty");
+
+        string? disks = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_PICTURE_DISKS");
+        if (string.IsNullOrEmpty(disks))
+        {
+            host.WriteClean("clean.adf");
+            host.WriteSuspicious("bad.adf");
+            disks = host.Folder;
+        }
+
+        host.Scan(disks);
+        Picture(host.Window, folder, theme + "-list");
+
+        host.Window.RunCommand("ui.repair.start");
+        Picture(host.Question(), folder, theme + "-question");
+        host.Answer("Cancel");
+
+        host.Window.RunCommand("ui.settings.open", "Repair");
+        Picture(host.Window, folder, theme + "-settings");
+        host.Window.RunCommand("ui.about.open");
+        Picture(host.Window, folder, theme + "-about");
+        host.Window.RunCommand("ui.settings.cancel");
+
+        host.Window.Width = host.Window.MinWidth;
+        host.Window.Height = host.Window.MinHeight;
+        Picture(host.Window, folder, theme + "-smallest");
+    }
+
+    private static void Picture(Avalonia.Controls.Window window, string folder, string name)
+    {
+        // The headless renderer draws on its own timer; tick it so the picture is the window now.
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        using var frame = window.CaptureRenderedFrame();
+        Assert.That(frame, Is.Not.Null);
+        frame!.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+}

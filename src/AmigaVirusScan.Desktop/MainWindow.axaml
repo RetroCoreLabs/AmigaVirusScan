@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:frame="using:RetroFrame.Avalonia.Controls"
+        x:Class="AmigaVirusScan.Desktop.MainWindow"
+        Title="AmigaVirusScan"
+        Icon="/Assets/AmigaVirusScan-icon.png"
+        Width="1200" Height="760" MinWidth="860" MinHeight="540"
+        Background="{DynamicResource UiWindowBrush}">
+
+    <!-- The house frame (RetroFrame): title row with the menu, side panel, work area, bottom row.
+         Every menu item and button names its command in Tag (and its first argument in
+         CommandParameter); the code-behind gives it that command. No Click handlers: whatever can
+         be clicked can also be called by name through the MCP server. -->
+    <frame:AppFrame Name="Frame" AppName="AmigaVirusScan" WorkMargin="0" StatusText="Ready">
+
+        <!-- What is being worked on. The program's name is in the Windows title bar already. -->
+        <frame:AppFrame.TitleSubject>
+            <TextBlock Name="SubjectName" Text="No disk images" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="0,0,8,0"
+                       MaxWidth="320" TextTrimming="CharacterEllipsis"/>
+        </frame:AppFrame.TitleSubject>
+
+        <frame:AppFrame.TitleMenu>
+            <Menu Name="AppMenu">
+                <MenuItem Header="_File">
+                    <MenuItem Header="Add _files..." Tag="ui.scan.add" InputGesture="Ctrl+O"/>
+                    <MenuItem Header="Add f_older..." Tag="ui.scan.addfolder" InputGesture="Ctrl+Shift+O"/>
+                    <Separator/>
+                    <MenuItem Header="_Scan again" Tag="ui.scan.again" InputGesture="F5"/>
+                    <MenuItem Header="_Remove from list" Tag="ui.disk.remove" InputGesture="Delete"/>
+                    <MenuItem Header="_Clear list" Tag="ui.scan.clear"/>
+                    <Separator/>
+                    <MenuItem Header="Se_ttings..." Tag="ui.settings.open" InputGesture="Ctrl+OemComma"/>
+                    <Separator/>
+                    <MenuItem Header="E_xit" Tag="ui.app.quit"/>
+                </MenuItem>
+                <MenuItem Header="_Repair">
+                    <MenuItem Header="_Repair this disk..." Tag="ui.repair.start" InputGesture="Ctrl+R"/>
+                    <MenuItem Header="Repair _all infected disks..." Tag="ui.repair.all"/>
+                    <Separator/>
+                    <MenuItem Header="_Write boot block from file..." Tag="ui.bootblock.write"/>
+                    <MenuItem Header="_Save boot block to file..." Tag="ui.bootblock.save"/>
+                </MenuItem>
+                <MenuItem Header="_View">
+                    <MenuItem Header="_Side panel">
+                        <MenuItem Header="_Open" Tag="ui.sidepanel.set" CommandParameter="open"/>
+                        <MenuItem Header="_Narrow strip" Tag="ui.sidepanel.set" CommandParameter="narrow"/>
+                        <MenuItem Header="_Hidden" Tag="ui.sidepanel.set" CommandParameter="hidden"/>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Help">
+                    <MenuItem Header="_About" Tag="ui.about.open"/>
+                </MenuItem>
+            </Menu>
+        </frame:AppFrame.TitleMenu>
+
+        <!-- One row per verdict, with the number of disks; filled by the code-behind. -->
+        <frame:AppFrame.SidePanel>
+            <frame:SideMenu Name="Side"/>
+        </frame:AppFrame.SidePanel>
+
+        <!-- The disk list page. At start the code-behind moves it into the first, pinned tab. -->
+        <frame:AppFrame.Work>
+            <Grid Name="DisksPage" RowDefinitions="Auto,*,Auto,2*">
+
+                <StackPanel Name="ToolButtons" Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+                    <Button Content="Add files..." Tag="ui.scan.add" ToolTip.Tip="Add disk images to the list and scan them (Ctrl+O)"/>
+                    <Button Content="Add folder..." Tag="ui.scan.addfolder" ToolTip.Tip="Add every disk image in a folder (Ctrl+Shift+O)"/>
+                    <Button Content="Scan again" Tag="ui.scan.again" ToolTip.Tip="Read every file in the list again (F5)"/>
+                    <Border Classes="divider" Width="1" Margin="4,2"/>
+                    <Button Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Replace the boot block of the selected disk (Ctrl+R)"/>
+                    <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Replace the boot block of every disk with a virus or suspicious boot code"/>
+                    <!-- Shown while a scan or repair runs. -->
+                    <ProgressBar Name="BusyBar" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <DataGrid Name="DiskGrid" Grid.Row="1"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                          CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
+                          GridLinesVisibility="None" HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Verdict" Width="150" MinWidth="140" SortMemberPath="VerdictWord">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,8,0" VerticalAlignment="Center">
+                                        <!-- Green, amber or red by the theme's status colours; no class = neutral. -->
+                                        <Ellipse Classes="status-dot" VerticalAlignment="Center"
+                                                 Classes.on="{Binding IsGood}"
+                                                 Classes.warning="{Binding IsWarning}"
+                                                 Classes.fault="{Binding IsFault}"/>
+                                        <TextBlock Text="{Binding VerdictWord}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="File" Binding="{Binding FileName}" Width="200" MinWidth="140"/>
+                        <!-- Every column has a smallest width. Without one the grid squeezes columns to
+                             nothing in a small window; with it the list scrolls sideways instead. -->
+                        <DataGridTextColumn Header="Found" Binding="{Binding Found}" Width="2*" MinWidth="240"/>
+                        <DataGridTextColumn Header="Disk type" Binding="{Binding DiskType}" Width="190" MinWidth="190"/>
+                        <DataGridTextColumn Header="Boots" Binding="{Binding Boots}" Width="84" MinWidth="84"/>
+                        <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="*" MinWidth="160"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Shown over the empty list. -->
+                <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap" MaxWidth="520" IsHitTestVisible="False"
+                           Text="Drop Amiga disk images (.adf) or a folder here, or use Add files."/>
+
+                <GridSplitter Grid.Row="2" Height="8" ResizeDirection="Rows" Background="Transparent"/>
+
+                <!-- Everything about the selected disk, as text that can be selected and copied. -->
+                <Border Grid.Row="3" Classes="card" Padding="12">
+                    <Grid RowDefinitions="Auto,*">
+                        <TextBlock Name="DetailHeading" Grid.Row="0" Classes="section" Margin="0,0,0,8"
+                                   Text="Select a disk to see what is in its boot block"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <SelectableTextBlock Name="DetailText" Classes="mono" TextWrapping="NoWrap"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </frame:AppFrame.Work>
+
+        <frame:AppFrame.BottomRight>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock Name="McpText" Text="MCP off" VerticalAlignment="Center"/>
+                <TextBlock Name="VersionText" VerticalAlignment="Center"/>
+            </StackPanel>
+        </frame:AppFrame.BottomRight>
+    </frame:AppFrame>
+</Window>

@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:frame="using:RetroFrame.Avalonia.Controls"
+             x:Class="AmigaVirusScan.Desktop.SettingsPage">
+    <!-- RetroFrame's settings tab adds "Appearance" first and "About" last by itself. The sections
+         between them are this program's own; "Storage" is added in the code-behind. -->
+    <frame:SettingsTab Name="Tab">
+        <frame:SettingsSection Title="Scanning">
+            <StackPanel Spacing="8">
+                <CheckBox Name="SubFoldersCheck"
+                          Content="When a folder is added, look in its sub-folders too"
+                          IsCheckedChanged="OnTickChanged"/>
+                <TextBlock Classes="help" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"
+                           Text="In a folder, files ending in .adf, .adz, .afd and .adf.gz are scanned. A file that is added by itself is scanned whatever it is called."/>
+            </StackPanel>
+        </frame:SettingsSection>
+        <frame:SettingsSection Title="Repair">
+            <StackPanel Spacing="8">
+                <CheckBox Name="BackupCheck"
+                          Content="Save the old boot block before a repair"
+                          IsCheckedChanged="OnTickChanged"/>
+                <TextBlock Classes="help" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"
+                           Text="The old 1024 bytes are saved beside the image as &lt;name&gt;.bootblock.bak. An earlier backup is never overwritten. The backup can be put back with Repair &gt; Write boot block from file."/>
+            </StackPanel>
+        </frame:SettingsSection>
+    </frame:SettingsTab>
+</UserControl>

@@ -1,0 +1,20 @@
+## .NET
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.user
+*.suo
+.vs/
+*.nupkg
+*.snupkg
+
+## Single-file executables made by a publish - the build makes them again
+publish/
+
+# Working notes for coding agents stay on disk, never in the repository
+# (the agent notes file, matched without spelling out the tool name)
+CL?UDE.md
+
+## Documentation site build output (src/eng/gen_docs_site.py)
+src/docs-site/build-site/
+__pycache__/

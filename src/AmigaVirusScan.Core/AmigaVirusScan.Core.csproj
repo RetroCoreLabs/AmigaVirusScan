@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AmigaVirusScan.Core: everything that knows about Amiga floppy images and boot blocks. It
+       reads a disk image, names its boot block, judges it, and repairs it. Both programs (the
+       command-line one and the window one) are thin shells over this library, so they cannot
+       disagree about a disk. No UI code and no package references. -->
+  <PropertyGroup>
+    <AssemblyName>AmigaVirusScan.Core</AssemblyName>
+    <RootNamespace>AmigaVirusScan.Core</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- The boot block database of Amiga Bootblock Reader (Jason and Jordan Smith), built into the
+       library so each program is one file that needs no download. The three files are kept byte
+       for byte as published; see Database/README.md for where they came from. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Database\brainfile.xml" LogicalName="AmigaVirusScan.Core.Database.brainfile.xml" />
+    <EmbeddedResource Include="Database\searchbrain.xml" LogicalName="AmigaVirusScan.Core.Database.searchbrain.xml" />
+    <EmbeddedResource Include="Database\catlist.xml" LogicalName="AmigaVirusScan.Core.Database.catlist.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AmigaVirusScan.Core.Tests" />
+  </ItemGroup>
+
+</Project>

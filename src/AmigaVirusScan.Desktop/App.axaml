@@ -1,0 +1,16 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmigaVirusScan.Desktop.App">
+             <!-- The theme is chosen at runtime by RetroFrame's ThemeManager (App.axaml.cs), restored
+                  from the saved choice; the first run follows Windows. Do NOT hard-code
+                  RequestedThemeVariant here. -->
+
+    <Application.Styles>
+        <FluentTheme />
+        <!-- A DataGrid draws NOTHING without its own style file. -->
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+        <!-- The shared look of every Retro app (RetroFrame: theme colours, fonts, text sizes,
+             buttons, cards, data grid). -->
+        <StyleInclude Source="avares://RetroFrame.Avalonia/Styles/RetroFrame.axaml"/>
+    </Application.Styles>
+</Application>

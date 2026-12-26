@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Drives the real window without a display (Avalonia's headless platform) with the real theme
+       loaded, and the MCP server over real HTTP on a free port. -->
+  <PropertyGroup>
+    <AssemblyName>AmigaVirusScan.Desktop.Tests</AssemblyName>
+    <RootNamespace>AmigaVirusScan.Desktop.Tests</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="NUnit.Analyzers">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Avalonia.Headless.NUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\AmigaVirusScan.Desktop\AmigaVirusScan.Desktop.csproj" />
+  </ItemGroup>
+
+</Project>

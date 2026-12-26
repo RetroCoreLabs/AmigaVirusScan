@@ -1,0 +1,287 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+//
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using AmigaVirusScan.Core;
+using Avalonia.Controls;
+using Avalonia.Input;
+using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
+
+namespace AmigaVirusScan.Desktop;
+
+// The named commands of the window. Every menu item, button and key runs one of these, and the
+// MCP server offers each one as a tool.
+public partial class MainWindow
+{
+    private readonly Dictionary<string, UiCommand> _commands = new();
+
+    /// <summary>Gets the window's commands by name.</summary>
+    internal Dictionary<string, UiCommand> Commands => _commands;
+
+    /// <summary>Runs a command by name, as a menu item or key does.</summary>
+    /// <param name="name">The command's name.</param>
+    /// <param name="argument">Its first argument, or null.</param>
+    /// <returns>False when there is no such command.</returns>
+    internal bool RunCommand(string name, string? argument = null)
+    {
+        if (!_commands.TryGetValue(name, out UiCommand? command))
+        {
+            return false;
+        }
+
+        command.Execute(argument);
+        return true;
+    }
+
+    private void SetUpCommands()
+    {
+        // Disks and scanning.
+        AddCommand(
+            "ui.scan.add",
+            "Adds a disk image file or a folder of them to the list and scans it. Without a path it opens the file picker. " +
+            "The scan runs in the background: ui_state says busy until it is done.",
+            ["path?"],
+            v => AddPath(v[0]),
+            whenIdle: true);
+        AddCommand("ui.scan.addfolder", "Opens the folder picker; every disk image in the picked folder is added and scanned.", () => Run(PickFolderAsync), whenIdle: true);
+        AddCommand("ui.scan.again", "Reads and scans every file in the list again.", ScanAgain, whenIdle: true);
+        AddCommand("ui.scan.clear", "Empties the list. No file is changed.", ClearList, whenIdle: true);
+        AddCommand(
+            "ui.disk.select",
+            "Selects a disk in the list, by full path or by file name. Its details are shown.",
+            ["disk"],
+            v =>
+            {
+                SelectRow(FindRow(v[0]!) ?? throw new ArgumentException("There is no disk " + v[0] + " in the list."));
+                return null;
+            });
+        AddCommand("ui.disk.remove", "Takes the selected disk off the list. The file is not changed.", RemoveSelected, whenIdle: true);
+        AddCommand("ui.disk.report", "Gives the full text about the selected disk: verdict, reasons, what the boot code does, and a hex dump.", [], _ => ReportSelected());
+        AddCommand(
+            "ui.filter.set",
+            "Shows only the disks of one group: All, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.",
+            ["group"],
+            v =>
+            {
+                if (!Enum.TryParse(v[0], true, out DiskFilter filter) || !Enum.IsDefined(filter))
+                {
+                    throw new ArgumentException("The group is All, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.");
+                }
+
+                SetFilter(filter);
+                return null;
+            });
+
+        // Repairing. Each opens a question on screen first; none changes a file before the answer.
+        AddCommand("ui.repair.start", "Asks how to replace the boot block of the selected disk, then does it.", () => Run(RepairSelectedAsync), whenIdle: true);
+        AddCommand("ui.repair.all", "Asks, then gives every disk with a virus or suspicious boot code the standard boot block.", () => Run(RepairAllAsync), whenIdle: true);
+        AddCommand(
+            "ui.bootblock.write",
+            "Asks, then writes the 1024 bytes of a file (a backup, or a boot block from a clean copy) onto the selected disk. Without a file it opens the file picker.",
+            ["file?"],
+            v =>
+            {
+                string? file = ExistingFile(v[0]);
+                Run(() => WriteFromFileAsync(file));
+                return null;
+            },
+            whenIdle: true);
+        AddCommand(
+            "ui.bootblock.save",
+            "Saves the 1024 bytes of the selected disk's boot block to a new file. Without a file name it opens the save window. An existing file named here is not overwritten.",
+            ["file?"],
+            v =>
+            {
+                string? file = string.IsNullOrWhiteSpace(v[0]) ? null : Path.GetFullPath(v[0]!);
+                Run(() => SaveBootBlockAsync(file));
+                return null;
+            },
+            whenIdle: true);
+
+        // The frame.
+        AddCommand(
+            "ui.sidepanel.set",
+            "Sets the side panel: open, narrow or hidden.",
+            ["state"],
+            v =>
+            {
+                if (!Enum.TryParse(v[0], true, out SidePanelState state) || !Enum.IsDefined(state))
+                {
+                    throw new ArgumentException("The side panel is open, narrow or hidden.");
+                }
+
+                Frame.SidePanelState = state;
+                return null;
+            });
+        AddCommand("ui.error.dismiss", "Takes away the error strip.", () => Frame.ErrorMessage = null);
+        AddCommand(
+            "ui.theme.set",
+            "Sets the colour theme by its id. ui_state lists the ids.",
+            ["theme"],
+            v =>
+            {
+                if (!ThemeManager.Instance.SetTheme(v[0]!))
+                {
+                    throw new ArgumentException("There is no theme " + v[0] + ". ui_state lists them.");
+                }
+
+                return null;
+            });
+        AddCommand(
+            "ui.theme.mode",
+            "Sets which theme is used: Light, Dark or FollowWindows.",
+            ["mode"],
+            v =>
+            {
+                if (!Enum.TryParse(v[0], true, out ThemeMode mode) || !Enum.IsDefined(mode))
+                {
+                    throw new ArgumentException("The mode is Light, Dark or FollowWindows.");
+                }
+
+                ThemeManager.Instance.SetMode(mode);
+                return null;
+            });
+        AddCommand(
+            "ui.tabs.style",
+            "Sets how page tabs look: TwoLines or Card.",
+            ["style"],
+            v =>
+            {
+                if (!Enum.TryParse(v[0], true, out TabLook look) || !Enum.IsDefined(look))
+                {
+                    throw new ArgumentException("The tab style is TwoLines or Card.");
+                }
+
+                ThemeManager.Instance.SetTabLook(look);
+                return null;
+            });
+        AddCommand("ui.settings.open", "Opens the Settings tab.", ["section?"], v =>
+        {
+            OpenSettings(v[0]);
+            return null;
+        });
+        AddCommand("ui.about.open", "Opens Settings at its About section: version, credits.", () => OpenSettings(SettingsTab.AboutTitle));
+        // Closed after this call has returned, so an MCP client that asks for it still gets its answer.
+        AddCommand("ui.app.quit", "Closes the program.", () => Dispatcher.Post(Close));
+
+        // What the MCP server needs beyond the menu.
+        AddCommand("ui.state", "Says what is on screen: the disks and their verdicts, the selected disk, status, error, open questions, settings.", [], _ => State());
+        AddCommand(
+            "ui.dialog.answer",
+            "Presses a button of the question that is open on screen, by the button's text. ui_state shows the question and its buttons; Cancel is always possible.",
+            ["button"],
+            v => AnswerDialog(v[0]!));
+
+        Frame.SettingsCommand = _commands["ui.settings.open"];
+        Frame.DismissErrorCommand = _commands["ui.error.dismiss"];
+
+        GiveCommands(AppMenu.Items);
+        for (int i = 0; i < ToolButtons.Children.Count; i++)
+        {
+            if (ToolButtons.Children[i] is Button { Tag: string name } button)
+            {
+                button.Command = _commands[name];
+            }
+        }
+
+        KeyDown += OnWindowKeyDown;
+    }
+
+    private void AddCommand(string name, string description, UiCommand.Run run, bool whenIdle = false)
+        => _commands.Add(name, new UiCommand(name, description, run) { Refused = whenIdle ? WhyBusy : null });
+
+    private void AddCommand(string name, string description, string[] arguments, UiCommand.RunWithArguments run, bool whenIdle = false)
+        => _commands.Add(name, new UiCommand(name, description, arguments, run) { Refused = whenIdle ? WhyBusy : null });
+
+    // Why a command that touches the list or a file cannot run now; null when it can.
+    private string? WhyBusy() => _busy ? BusyText : null;
+
+    // Gives each menu item the command its Tag names. A name that does not exist throws here, at
+    // start, instead of being a menu item that does nothing.
+    private void GiveCommands(ItemCollection items)
+    {
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i] is not MenuItem item)
+            {
+                continue;
+            }
+
+            if (item.Tag is string name)
+            {
+                item.Command = _commands[name];
+            }
+
+            GiveCommands(item.Items);
+        }
+    }
+
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        bool control = e.KeyModifiers == KeyModifiers.Control;
+        bool controlShift = e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift);
+        bool plain = e.KeyModifiers == KeyModifiers.None;
+
+        string? name = e.Key switch
+        {
+            Key.O when control => "ui.scan.add",
+            Key.O when controlShift => "ui.scan.addfolder",
+            Key.R when control => "ui.repair.start",
+            Key.OemComma when control => "ui.settings.open",
+            Key.F5 when plain => "ui.scan.again",
+
+            // Delete belongs to the list only: on the Settings tab it must not empty a line of a
+            // list that is not even on screen.
+            Key.Delete when plain && Tabs.SelectedKey == DisksTab => "ui.disk.remove",
+            _ => null,
+        };
+
+        if (name != null && RunCommand(name))
+        {
+            e.Handled = true;
+        }
+    }
+
+    // ui.scan.add: with a path it scans that file or folder, without one it opens the picker.
+    private string? AddPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            Run(PickFilesAsync);
+            return null;
+        }
+
+        string full = Path.GetFullPath(path);
+        if (!File.Exists(full) && !Directory.Exists(full))
+        {
+            throw new ArgumentException("Not found: " + path);
+        }
+
+        StartScan(new List<string> { full });
+        return null;
+    }
+
+    private string ReportSelected()
+    {
+        DiskRow row = SelectedRow ?? throw new ArgumentException("No disk is selected.");
+        return row.Report();
+    }
+
+    private static string? ExistingFile(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        string full = Path.GetFullPath(path);
+        return File.Exists(full) ? full : throw new ArgumentException("Not found: " + path);
+    }
+}

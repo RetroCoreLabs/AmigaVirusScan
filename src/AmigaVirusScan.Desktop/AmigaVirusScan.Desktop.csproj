@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AmigaVirusScan: the window program. Drop disk images or a folder on it, see each disk's
+       verdict, look at the boot block, repair. Everything it knows about a disk comes from
+       AmigaVirusScan.Core, the same code the command-line program uses.
+
+       The look and the frame (title row, side panel, tabs, settings, themes, dialogs) come from
+       the shared house package RetroFrame.Avalonia. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AmigaVirusScan</AssemblyName>
+    <RootNamespace>AmigaVirusScan.Desktop</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The .ico and .png files are drawn from Assets/AmigaVirusScan.svg, the one source of the icon. -->
+    <ApplicationIcon>Assets\AmigaVirusScan.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- A publish makes ONE .exe with everything in it: the .NET runtime, Avalonia and its native
+       drawing libraries, the boot block database. Publish with:
+         dotnet publish AmigaVirusScan.Desktop -c Release -r win-x64 -o publish -nodeReuse:false -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="FluentIcons.Avalonia" />
+    <PackageReference Include="RetroFrame.Avalonia" />
+    <!-- The MCP server inside the program (Services/Mcp): Kestrel on 127.0.0.1 plus the MCP SDK. -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- The picture the window shows in its title bar and on the taskbar. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\AmigaVirusScan-icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AmigaVirusScan.Core\AmigaVirusScan.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AmigaVirusScan.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

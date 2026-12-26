@@ -1,0 +1,27 @@
+<Project>
+  <!-- Central package versions: the ONLY place a version number is written. No project file
+       carries Version= on a PackageReference. -->
+  <PropertyGroup>
+    <!-- RetroFrame is referenced as 0.1.0-local.* so a fresh pack is always picked up. Central
+         package management rejects a floating version unless this is on (NU1011). -->
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The window program: Avalonia, the icon set, the shared house UI package (RetroFrame, from
+         the local package folder named in nuget.config) and the MCP SDK for the control server
+         that runs inside the program. -->
+    <PackageVersion Include="Avalonia" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Headless.NUnit" Version="12.1.3" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.3" />
+    <PackageVersion Include="FluentIcons.Avalonia" Version="2.1.345" />
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.2.0" />
+    <PackageVersion Include="RetroFrame.Avalonia" Version="0.1.0-local.*" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageVersion Include="NUnit" Version="4.5.1" />
+    <PackageVersion Include="NUnit.Analyzers" Version="4.5.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,71 @@
+<Project>
+  <!-- Build settings for every project in this repository (AmigaVirusScan). The same shape as the
+       other RetroCore Labs app repositories: the target framework and the language rules are set
+       ONCE here, and no project file repeats them. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Product>AmigaVirusScan</Product>
+    <Authors>Ronny Hansen</Authors>
+    <Company>RetroCoreLabs</Company>
+    <Copyright>Copyright (c) 1985-$([System.DateTime]::Now.Year) Ronny Hansen</Copyright>
+    <IsPackable>false</IsPackable>
+    <!-- XML documentation for the shipped projects. With TreatWarningsAsErrors a public member
+         without a <summary> (CS1591) fails the build, which keeps the documentation complete.
+         Test projects are not documented. -->
+    <GenerateDocumentationFile Condition="!$(MSBuildProjectName.EndsWith('.Tests'))">true</GenerateDocumentationFile>
+    <!-- A security notice about a package is a warning to read, not a reason to stop the build
+         (the house rule for every C# repository). -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- No debug symbols in a Release build. A published program is ONE .exe: no .pdb files beside
+       it and none embedded in it. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <!-- A published program is ONE .exe and nothing beside it. The XML documentation files (made
+       because GenerateDocumentationFile is on) are for developers and editors; without these two
+       settings publish copies the program's own .xml and the library's .xml out beside the exe. -->
+  <PropertyGroup>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <!-- Build date and time, stamped into every assembly and shown by "amigavirusscan-cli version" and
+       in the window program's About section. -->
+  <PropertyGroup>
+    <CurrentDate>$([System.DateTime]::Now.ToString("dd.MMM.yyyy"))</CurrentDate>
+    <CurrentTime>$([System.DateTime]::Now.ToString("HH:mm:ss"))</CurrentTime>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildDate</_Parameter1>
+      <_Parameter2>$(CurrentDate)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildTime</_Parameter1>
+      <_Parameter2>$(CurrentTime)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- A publish with DebugType=none ships no debug symbols. That setting covers only our own code:
+       since Avalonia 12 the SkiaSharp and HarfBuzzSharp native packages carry a .pdb beside their
+       native library, and publish would copy it out beside the single exe. Leave every .pdb out of
+       such a publish. (Same target as RetroCommander's build settings, where this was found.) -->
+  <Target Name="LeaveOutSymbolsWhenAskedForNone" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(DebugType)' == 'none'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

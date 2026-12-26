@@ -1,0 +1,1011 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+//
+
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Threading.Tasks;
+using AmigaVirusScan.Core;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using RetroFrame.Avalonia.Controls;
+
+namespace AmigaVirusScan.Desktop;
+
+/// <summary>
+/// The main window: the list of disk images with their verdicts, the detail pane, and the repair
+/// actions.
+/// </summary>
+/// <remarks>
+/// <para>The window is split over four files:</para>
+/// <list type="bullet">
+/// <item><description><c>MainWindow.axaml.cs</c> (this file): the disk list, scanning and repairing.</description></item>
+/// <item><description><c>MainWindow.Commands.cs</c>: the named commands behind every menu item, button and key.</description></item>
+/// <item><description><c>MainWindow.Tabs.cs</c>: the page tabs and the Settings tab.</description></item>
+/// <item><description><c>MainWindow.Mcp.cs</c>: what the MCP server inside the program calls.</description></item>
+/// </list>
+/// <para>
+/// Reading and writing image files is done on a background thread, so the window stays alive on a
+/// big folder. While that runs the window is "busy": a progress bar shows, and the commands that
+/// would start a second scan or repair are refused.
+/// </para>
+/// </remarks>
+public partial class MainWindow : Window
+{
+    /// <summary>The word on the button that installs Commodore's standard boot block.</summary>
+    internal const string InstallWord = "Install standard boot block";
+
+    /// <summary>The word on the button that removes the boot code, leaving a disk that does not boot.</summary>
+    internal const string ClearWord = "Remove boot code";
+
+    private const string AppTitle = "AmigaVirusScan";
+
+    private const string BusyText = "A scan or repair is running. Wait until it is done.";
+
+    // The side panel's rows, in the order shown.
+    private static readonly DiskFilter[] s_filters =
+    [
+        DiskFilter.All,
+        DiskFilter.Virus,
+        DiskFilter.Suspicious,
+        DiskFilter.Unknown,
+        DiskFilter.Known,
+        DiskFilter.Clean,
+        DiskFilter.NotBootable,
+        DiskFilter.Unreadable,
+    ];
+
+    // Every disk that was added, in the order added.
+    private readonly List<DiskRow> _rows = new();
+
+    // The rows the list shows now: _rows through the side panel's filter.
+    private readonly ObservableCollection<DiskRow> _shown = new();
+
+    private readonly BootBlockScanner _scanner = new();
+
+    private DiskFilter _filter = DiskFilter.All;
+
+    // True while the list is being refilled. Refilling sets the selection, and a selection of the
+    // row that was already picked is not a new pick: without this guard the selection handler
+    // would run for every refill.
+    private bool _filling;
+
+    private bool _busy;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainWindow"/> class.
+    /// </summary>
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        VersionText.Text = "v" + BuildIdentity.Version;
+        DiskGrid.ItemsSource = _shown;
+        DiskGrid.SelectionChanged += OnDiskSelected;
+
+        SetUpTabs();
+        SetUpCommands();
+
+        // Files and folders dropped anywhere on the window are added to the list.
+        DragDrop.SetAllowDrop(this, true);
+        DragDrop.AddDragOverHandler(this, OnDragOver);
+        DragDrop.AddDropHandler(this, OnDrop);
+
+        Refresh();
+    }
+
+    /// <summary>Gets a value indicating whether a scan or repair is running.</summary>
+    internal bool IsBusy => _busy;
+
+    /// <summary>Gets every disk in the list, whatever the side panel shows.</summary>
+    internal IReadOnlyList<DiskRow> Rows => _rows;
+
+    /// <summary>Gets the disks the list shows now.</summary>
+    internal IReadOnlyList<DiskRow> ShownRows => _shown;
+
+    /// <summary>Gets the selected disk, or null.</summary>
+    internal DiskRow? SelectedRow => DiskGrid.SelectedItem as DiskRow;
+
+    /// <summary>Builds the text of the About section: one fact per line.</summary>
+    /// <returns>The text.</returns>
+    internal static string AboutText()
+    {
+        BootBlockDatabase database = BootBlockDatabase.LoadEmbedded();
+        string built = BuildIdentity.Built.Length == 0 ? string.Empty : "Built " + BuildIdentity.Built + "\n";
+        return AppTitle + "\n"
+            + "Finds and removes boot block viruses in Amiga floppy disk images.\n"
+            + "Version " + BuildIdentity.Version + "\n"
+            + built
+            + "Knows " + database.EntryCount.ToString("N0", CultureInfo.InvariantCulture) + " boot blocks, "
+            + database.VirusCount.ToString("N0", CultureInfo.InvariantCulture) + " of them viruses.\n"
+            + "The list of known boot blocks is the database of Amiga Bootblock Reader 6.0 by Jason and Jordan Smith.\n"
+            + "https://github.com/jasonthesmith79/AmigaBootBlockReader\n"
+            + "Copyright (c) 1985-2026 Ronny Hansen, RetroCore Labs. MIT licence.";
+    }
+
+    /// <summary>Shows the state of the MCP server in the bottom row.</summary>
+    /// <param name="text">The short text, for example <c>MCP 127.0.0.1:5723</c>.</param>
+    /// <param name="problem">Why the server is off, for the error strip; null when it runs.</param>
+    internal void ShowMcp(string text, string? problem)
+    {
+        McpText.Text = text;
+        ToolTip.SetTip(McpText, problem ?? "Other programs can drive this window through the MCP server at http://" + text.Substring(4) + "/mcp");
+        if (problem != null)
+        {
+            SetError(problem);
+        }
+    }
+
+    /// <summary>Adds the files and folders named on the command line. Names that do not exist are reported.</summary>
+    /// <param name="args">The command-line arguments.</param>
+    internal void AddFromCommandLine(string[] args)
+    {
+        List<string> targets = new List<string>();
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(args[i]))
+            {
+                continue;
+            }
+
+            string full = Path.GetFullPath(args[i]);
+            if (File.Exists(full) || Directory.Exists(full))
+            {
+                targets.Add(full);
+            }
+            else
+            {
+                SetError("Not found: " + args[i]);
+            }
+        }
+
+        if (targets.Count > 0)
+        {
+            StartScan(targets);
+        }
+    }
+
+    /// <summary>Starts scanning files and folders in the background and adds the results to the list.</summary>
+    /// <param name="targets">Full paths of files and folders that exist.</param>
+    internal void StartScan(List<string> targets) => Run(() => ScanAsync(targets));
+
+    // ---------------------------------------------------------------------------------------
+    // the list
+    // ---------------------------------------------------------------------------------------
+
+    // Brings everything on screen in line with _rows and _filter: the list, the side panel's
+    // counts, the title, the hint over an empty list.
+    private void Refresh()
+    {
+        int[] counts = new int[s_filters.Length];
+        counts[(int)DiskFilter.All] = _rows.Count;
+        int needRepair = 0;
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            counts[(int)_rows[i].Group]++;
+            if (_rows[i].NeedsRepair)
+            {
+                needRepair++;
+            }
+        }
+
+        // The list, keeping the selected disk selected when it is still shown.
+        string? selectedPath = SelectedRow?.Path;
+        DiskRow? again = null;
+        _filling = true;
+        _shown.Clear();
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            DiskRow row = _rows[i];
+            if (_filter != DiskFilter.All && row.Group != _filter)
+            {
+                continue;
+            }
+
+            _shown.Add(row);
+            if (selectedPath != null && string.Equals(row.Path, selectedPath, StringComparison.OrdinalIgnoreCase))
+            {
+                again = row;
+            }
+        }
+
+        if (again == null && _shown.Count > 0)
+        {
+            again = _shown[0];
+        }
+
+        DiskGrid.SelectedItem = again;
+        _filling = false;
+        ShowDetail(again);
+
+        // The side panel: one row per verdict with its count. The menu reads its rows when it is
+        // given new ones, so a new panel is built each time.
+        StackPanel navRows = new StackPanel { Spacing = 2 };
+        navRows.Children.Add(new SideNavGroup { Text = "Disks", Picture = "\U0001F4BE" });
+        for (int i = 0; i < s_filters.Length; i++)
+        {
+            DiskFilter filter = s_filters[i];
+            int count = counts[(int)filter];
+            SideNavItem item = new SideNavItem
+            {
+                // The count is part of the text; an empty group shows none, so the groups that do
+                // hold disks stand out.
+                Text = count == 0 ? FilterName(filter) : FilterName(filter) + " (" + count.ToString("N0", CultureInfo.InvariantCulture) + ")",
+                Key = filter.ToString(),
+                Icon = FilterIcon(filter),
+                Indent = 1,
+                IsSelected = filter == _filter,
+                Status = FilterStatus(filter, count),
+                Command = _commands["ui.filter.set"],
+                CommandParameter = filter.ToString(),
+            };
+            navRows.Children.Add(item);
+        }
+
+        Side.Rows = navRows;
+        Frame.SelectedNavKey = _filter.ToString();
+
+        // Title row and window title say what is being worked on.
+        if (_rows.Count == 0)
+        {
+            SubjectName.Text = "No disk images";
+            Title = AppTitle;
+        }
+        else
+        {
+            string disks = Count(_rows.Count, "disk image", "disk images");
+            SubjectName.Text = disks + (needRepair == 0 ? ", none need repair" : ", " + Count(needRepair, "needs repair", "need repair"));
+            Title = AppTitle + " - " + disks;
+        }
+
+        // Hiding the side panel must never hide a warning: this text stays in the bottom row.
+        Frame.SidePanelSummary = needRepair == 0 ? null : Count(needRepair, "disk needs repair", "disks need repair");
+        EmptyHint.IsVisible = _rows.Count == 0;
+        if (_rows.Count > 0 && _shown.Count == 0)
+        {
+            DetailHeading.Text = "No disk in the list is in the group \"" + FilterName(_filter) + "\"";
+        }
+    }
+
+    private static string Count(int number, string one, string many)
+        => number.ToString("N0", CultureInfo.InvariantCulture) + " " + (number == 1 ? one : many);
+
+    private static string FilterName(DiskFilter filter) => filter switch
+    {
+        DiskFilter.All => "All disks",
+        DiskFilter.Virus => "Viruses",
+        DiskFilter.Suspicious => "Suspicious",
+        DiskFilter.Unknown => "Unknown boot code",
+        DiskFilter.Known => "Known harmless",
+        DiskFilter.Clean => "Clean",
+        DiskFilter.NotBootable => "Not bootable",
+        _ => "Could not be read",
+    };
+
+    private static string FilterIcon(DiskFilter filter) => filter switch
+    {
+        DiskFilter.All => LineIcons.DiskPack,
+        DiskFilter.Virus => LineIcons.ErrorSign,
+        DiskFilter.Suspicious => LineIcons.WarningSign,
+        DiskFilter.Unknown => LineIcons.InfoSign,
+        DiskFilter.Known => LineIcons.Page,
+        DiskFilter.Clean => LineIcons.Check,
+        DiskFilter.NotBootable => LineIcons.Drive,
+        _ => LineIcons.Close,
+    };
+
+    // The dot beside a side-panel row: red when there are viruses or unreadable files, amber when
+    // there is suspicious boot code, none otherwise.
+    private static ItemStatus FilterStatus(DiskFilter filter, int count)
+    {
+        if (count == 0)
+        {
+            return ItemStatus.None;
+        }
+
+        return filter switch
+        {
+            DiskFilter.Virus => ItemStatus.Fault,
+            DiskFilter.Unreadable => ItemStatus.Fault,
+            DiskFilter.Suspicious => ItemStatus.Warning,
+            _ => ItemStatus.None,
+        };
+    }
+
+    private void OnDiskSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_filling)
+        {
+            return;
+        }
+
+        ShowDetail(SelectedRow);
+    }
+
+    private void ShowDetail(DiskRow? row)
+    {
+        if (row == null)
+        {
+            DetailHeading.Text = "Select a disk to see what is in its boot block";
+            DetailText.Text = string.Empty;
+            return;
+        }
+
+        DetailHeading.Text = row.FileName + " - " + row.VerdictWord + ": " + row.Found;
+        DetailText.Text = row.Report();
+    }
+
+    private void SetFilter(DiskFilter filter)
+    {
+        _filter = filter;
+        Refresh();
+    }
+
+    private DiskRow? FindRow(string pathOrName)
+    {
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            if (string.Equals(_rows[i].Path, pathOrName, StringComparison.OrdinalIgnoreCase))
+            {
+                return _rows[i];
+            }
+        }
+
+        // Not a full path: the file name alone will do when only one disk has it.
+        DiskRow? found = null;
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            if (string.Equals(_rows[i].FileName, pathOrName, StringComparison.OrdinalIgnoreCase))
+            {
+                if (found != null)
+                {
+                    throw new ArgumentException("More than one disk in the list is called " + pathOrName + ". Give the full path.");
+                }
+
+                found = _rows[i];
+            }
+        }
+
+        return found;
+    }
+
+    private void SelectRow(DiskRow row)
+    {
+        if (!_shown.Contains(row))
+        {
+            // The side panel's filter hides it: show all disks.
+            _filter = DiskFilter.All;
+            Refresh();
+        }
+
+        DiskGrid.SelectedItem = row;
+        DiskGrid.ScrollIntoView(row, null);
+    }
+
+    // Puts new results into _rows: a file already in the list is replaced where it is, a new one
+    // is added at the end.
+    private void Merge(List<DiskRow> scanned)
+    {
+        for (int i = 0; i < scanned.Count; i++)
+        {
+            DiskRow row = scanned[i];
+            int at = -1;
+            for (int r = 0; r < _rows.Count; r++)
+            {
+                if (string.Equals(_rows[r].Path, row.Path, StringComparison.OrdinalIgnoreCase))
+                {
+                    at = r;
+                    break;
+                }
+            }
+
+            if (at >= 0)
+            {
+                _rows[at] = row;
+            }
+            else
+            {
+                _rows.Add(row);
+            }
+        }
+    }
+
+    private void RemoveSelected()
+    {
+        DiskRow? row = SelectedRow;
+        if (row == null)
+        {
+            return;
+        }
+
+        // Only the line in the list goes; the file is not touched.
+        _rows.Remove(row);
+        Refresh();
+        Frame.StatusText = "Removed " + row.FileName + " from the list. The file is not changed.";
+    }
+
+    private void ClearList()
+    {
+        _rows.Clear();
+        Refresh();
+        Frame.StatusText = "Ready";
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // busy, errors
+    // ---------------------------------------------------------------------------------------
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        BusyBar.IsVisible = busy;
+        for (int i = 0; i < ToolButtons.Children.Count; i++)
+        {
+            if (ToolButtons.Children[i] is Button button)
+            {
+                button.IsEnabled = !busy;
+            }
+        }
+    }
+
+    // An error goes in the red strip at the top and stays until dismissed; the bottom row is for
+    // normal status only.
+    private void SetError(string message)
+    {
+        Frame.ErrorMessage = message;
+        Frame.StatusText = "Ready";
+    }
+
+    // Runs a piece of work that goes on after this call returns (it waits for a background scan,
+    // a question or a file picker). A file or repair error ends in the error strip. Any other
+    // exception is a fault in the program and is not caught here.
+    private async void Run(Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RepairException or AdfFormatException)
+        {
+            SetError(ex.Message);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // scanning
+    // ---------------------------------------------------------------------------------------
+
+    private async Task ScanAsync(List<string> targets)
+    {
+        if (_busy)
+        {
+            SetError(BusyText);
+            return;
+        }
+
+        bool recursive = UiSettings.Instance.IncludeSubFolders;
+        SetBusy(true);
+        Frame.StatusText = "Scanning...";
+        try
+        {
+            List<DiskRow> scanned = await Task.Run(() => ScanAll(targets, recursive));
+            Merge(scanned);
+            Refresh();
+
+            int needRepair = 0;
+            for (int i = 0; i < scanned.Count; i++)
+            {
+                if (scanned[i].NeedsRepair)
+                {
+                    needRepair++;
+                }
+            }
+
+            Frame.StatusText = scanned.Count == 0
+                ? "No disk images found."
+                : "Scanned " + Count(scanned.Count, "disk image", "disk images") + ": "
+                    + (needRepair == 0 ? "none need repair." : Count(needRepair, "needs repair.", "need repair."));
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    // Runs on a background thread. Folders are searched for image files; every file is read and
+    // scanned. A file that cannot be read becomes a row that says why: one bad file never stops
+    // the rest.
+    private List<DiskRow> ScanAll(List<string> targets, bool recursive)
+    {
+        List<string> files = new List<string>();
+        for (int i = 0; i < targets.Count; i++)
+        {
+            if (Directory.Exists(targets[i]))
+            {
+                ImageFiles.AddFromFolder(targets[i], recursive, files);
+            }
+            else
+            {
+                files.Add(targets[i]);
+            }
+        }
+
+        List<DiskRow> rows = new List<DiskRow>(files.Count);
+        for (int i = 0; i < files.Count; i++)
+        {
+            string progress = "Scanning " + (i + 1).ToString(CultureInfo.InvariantCulture) + " of "
+                + files.Count.ToString(CultureInfo.InvariantCulture) + ": " + Path.GetFileName(files[i]);
+            Dispatcher.Post(() =>
+            {
+                if (_busy)
+                {
+                    Frame.StatusText = progress;
+                }
+            });
+            rows.Add(ScanOne(files[i]));
+        }
+
+        return rows;
+    }
+
+    private DiskRow ScanOne(string path)
+    {
+        try
+        {
+            return new DiskRow(path, _scanner.ScanFile(path));
+        }
+        catch (Exception ex) when (ex is AdfFormatException or IOException or UnauthorizedAccessException)
+        {
+            return new DiskRow(path, ex.Message);
+        }
+    }
+
+    private void ScanAgain()
+    {
+        if (_rows.Count == 0)
+        {
+            return;
+        }
+
+        List<string> paths = new List<string>(_rows.Count);
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            paths.Add(_rows[i].Path);
+        }
+
+        StartScan(paths);
+    }
+
+    private async Task PickFilesAsync()
+    {
+        IReadOnlyList<IStorageFile> picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Add disk images",
+            AllowMultiple = true,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Amiga disk images") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz"] },
+                FilePickerFileTypes.All,
+            ],
+            SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastImageFolder),
+        });
+
+        List<string> paths = new List<string>(picked.Count);
+        for (int i = 0; i < picked.Count; i++)
+        {
+            string? path = picked[i].TryGetLocalPath();
+            if (path != null)
+            {
+                paths.Add(path);
+            }
+        }
+
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        UiSettings.Instance.LastImageFolder = Path.GetDirectoryName(paths[0]);
+        UiSettings.Instance.Save();
+        await ScanAsync(paths);
+    }
+
+    private async Task PickFolderAsync()
+    {
+        IReadOnlyList<IStorageFolder> picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Add every disk image in a folder",
+            AllowMultiple = false,
+            SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastImageFolder),
+        });
+
+        if (picked.Count == 0)
+        {
+            return;
+        }
+
+        string? path = picked[0].TryGetLocalPath();
+        if (path == null)
+        {
+            return;
+        }
+
+        UiSettings.Instance.LastImageFolder = path;
+        UiSettings.Instance.Save();
+        await ScanAsync(new List<string> { path });
+    }
+
+    // The folder a picker opens in: where it was last used, when that folder is still there.
+    private async Task<IStorageFolder?> StartFolderAsync(string? folder)
+    {
+        if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+        {
+            return null;
+        }
+
+        return await StorageProvider.TryGetFolderFromPathAsync(folder);
+    }
+
+    private void OnDragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) && !_busy ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private void OnDrop(object? sender, DragEventArgs e)
+    {
+        IStorageItem[]? items = e.DataTransfer.TryGetFiles();
+        if (items == null || _busy)
+        {
+            return;
+        }
+
+        List<string> paths = new List<string>(items.Length);
+        for (int i = 0; i < items.Length; i++)
+        {
+            string? path = items[i].TryGetLocalPath();
+            if (path != null)
+            {
+                paths.Add(path);
+            }
+        }
+
+        if (paths.Count > 0)
+        {
+            StartScan(paths);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // repairing
+    // ---------------------------------------------------------------------------------------
+
+    // "Repair this disk": asks which of the two repairs to do (that question is also the
+    // confirmation), then does it.
+    private async Task RepairSelectedAsync()
+    {
+        DiskRow? row = SelectedRow;
+        if (row == null)
+        {
+            SetError("Select a disk in the list first.");
+            return;
+        }
+
+        if (!CanBeRepaired(row, out string whyNot))
+        {
+            SetError(whyNot);
+            return;
+        }
+
+        bool backup = UiSettings.Instance.KeepBackup;
+        string text = "Found: " + row.VerdictWord + ", " + row.Found + ".\n\n"
+            + InstallWord + ": the disk gets Commodore's standard boot block and starts AmigaDOS as a normal disk does.\n"
+            + ClearWord + ": the boot code is removed and the disk no longer starts by itself; its files stay readable.\n\n"
+            + "Only the first 1024 bytes of the file are changed. "
+            + (backup
+                ? "The old boot block is saved beside the image as " + row.FileName + BootBlockRepairer.BackupSuffix + "."
+                : "No backup is kept (switched off in Settings): the old boot block cannot be brought back.");
+        if (row.Result!.Verdict == ScanVerdict.Clean)
+        {
+            text = "This disk is clean: it already has Commodore's standard boot block. There is nothing to repair.\n\n" + text;
+        }
+        else if (!row.NeedsRepair)
+        {
+            text = "This boot block is NOT known as a virus and does not behave like one. Many games and demos keep their "
+                + "own loader in the boot block; replacing it can stop the disk from starting.\n\n" + text;
+        }
+
+        string? answer = await Dialogs.AskAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Replace the boot block of " + row.FileName + "?",
+            Text = text,
+            Buttons = [InstallWord, ClearWord],
+            Danger = !backup,
+        });
+        if (answer == null)
+        {
+            return;
+        }
+
+        RepairOptions options = new RepairOptions
+        {
+            Action = answer == InstallWord ? RepairAction.InstallStandard : RepairAction.MakeNotBootable,
+            Backup = backup,
+        };
+        await RepairAsync(new List<DiskRow> { row }, options);
+    }
+
+    // "Repair all infected disks": every disk with a virus or suspicious boot code gets the
+    // standard boot block, after one confirmation that names them.
+    private async Task RepairAllAsync()
+    {
+        List<DiskRow> infected = new List<DiskRow>();
+        int compressed = 0;
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            DiskRow row = _rows[i];
+            if (!row.NeedsRepair)
+            {
+                continue;
+            }
+
+            if (row.Result!.Container == AdfContainer.Gzip)
+            {
+                compressed++;
+            }
+            else
+            {
+                infected.Add(row);
+            }
+        }
+
+        if (infected.Count == 0)
+        {
+            Frame.StatusText = compressed == 0
+                ? "Nothing to repair: no disk in the list has a virus or suspicious boot code."
+                : "Nothing to repair here: the infected images are compressed. Unpack them first.";
+            return;
+        }
+
+        bool backup = UiSettings.Instance.KeepBackup;
+        List<string> names = new List<string>();
+        int named = Math.Min(infected.Count, 15);
+        for (int i = 0; i < named; i++)
+        {
+            names.Add(infected[i].FileName + "  (" + infected[i].Found + ")");
+        }
+
+        if (named < infected.Count)
+        {
+            names.Add("... and " + (infected.Count - named).ToString(CultureInfo.InvariantCulture) + " more");
+        }
+
+        string word = "Repair " + Count(infected.Count, "disk", "disks");
+        bool yes = await Dialogs.ConfirmAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Replace the boot block of " + Count(infected.Count, "disk", "disks") + "?",
+            Text = "Each gets Commodore's standard boot block. Only the first 1024 bytes of each file are changed. "
+                + (backup
+                    ? "Each old boot block is saved beside its image as <name>" + BootBlockRepairer.BackupSuffix + "."
+                    : "No backup is kept (switched off in Settings): the old boot blocks cannot be brought back.")
+                + (compressed == 0 ? string.Empty : "\n\n" + Count(compressed, "compressed image is", "compressed images are") + " left alone: unpack first."),
+            Items = names,
+            Buttons = [word],
+            Danger = !backup,
+        });
+        if (!yes)
+        {
+            return;
+        }
+
+        await RepairAsync(infected, new RepairOptions { Action = RepairAction.InstallStandard, Backup = backup });
+    }
+
+    // "Write boot block from file": puts the 1024 bytes of a file (a backup, or the boot block of
+    // a clean copy of the same disk) onto the selected disk.
+    private async Task WriteFromFileAsync(string? file)
+    {
+        DiskRow? row = SelectedRow;
+        if (row == null)
+        {
+            SetError("Select a disk in the list first.");
+            return;
+        }
+
+        if (!CanBeRepaired(row, out string whyNot))
+        {
+            SetError(whyNot);
+            return;
+        }
+
+        if (file == null)
+        {
+            IReadOnlyList<IStorageFile> picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Boot block file to write onto " + row.FileName,
+                AllowMultiple = false,
+                SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastBootBlockFolder ?? row.Folder),
+            });
+            if (picked.Count == 0)
+            {
+                return;
+            }
+
+            file = picked[0].TryGetLocalPath();
+            if (file == null)
+            {
+                return;
+            }
+
+            UiSettings.Instance.LastBootBlockFolder = Path.GetDirectoryName(file);
+            UiSettings.Instance.Save();
+        }
+
+        bool backup = UiSettings.Instance.KeepBackup;
+        bool yes = await Dialogs.ConfirmAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Write this boot block onto " + row.FileName + "?",
+            Text = "From: " + file + "\n\nThe first 1024 bytes of the image are replaced by the first 1024 bytes of that file. "
+                + (backup
+                    ? "The old boot block is saved beside the image as " + row.FileName + BootBlockRepairer.BackupSuffix + "."
+                    : "No backup is kept (switched off in Settings)."),
+            Buttons = ["Write boot block"],
+            Danger = !backup,
+        });
+        if (!yes)
+        {
+            return;
+        }
+
+        await RepairAsync(
+            new List<DiskRow> { row },
+            new RepairOptions { Action = RepairAction.WriteFromFile, BootBlockFile = file, Backup = backup });
+    }
+
+    // "Save boot block to file": writes the selected disk's 1024 bytes to a new file.
+    private async Task SaveBootBlockAsync(string? file)
+    {
+        DiskRow? row = SelectedRow;
+        if (row?.Result == null)
+        {
+            SetError(row == null ? "Select a disk in the list first." : row.FileName + " could not be read, so there is no boot block to save.");
+            return;
+        }
+
+        bool mayReplace = false;
+        if (file == null)
+        {
+            IStorageFile? picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Save the boot block of " + row.FileName,
+                SuggestedFileName = Path.GetFileNameWithoutExtension(row.FileName) + ".bootblock",
+                ShowOverwritePrompt = true,
+                SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastBootBlockFolder ?? row.Folder),
+            });
+            file = picked?.TryGetLocalPath();
+            if (file == null)
+            {
+                return;
+            }
+
+            // The save window has asked about replacing an existing file.
+            mayReplace = true;
+            UiSettings.Instance.LastBootBlockFolder = Path.GetDirectoryName(file);
+            UiSettings.Instance.Save();
+        }
+
+        // A file named by a script is never overwritten: nobody was asked.
+        using (FileStream stream = FileOpener.Open(file, mayReplace ? FileMode.Create : FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            stream.Write(row.Result.BootBlockBytes, 0, row.Result.BootBlockBytes.Length);
+        }
+
+        Frame.StatusText = "Saved the boot block of " + row.FileName + " as " + file;
+    }
+
+    private static bool CanBeRepaired(DiskRow row, out string whyNot)
+    {
+        if (row.Result == null)
+        {
+            whyNot = row.FileName + " could not be read, so it cannot be repaired: " + row.Error;
+            return false;
+        }
+
+        if (row.Result.Container == AdfContainer.Gzip)
+        {
+            whyNot = row.FileName + " is a compressed image. Unpack it to a plain .adf file first; compressed images are scanned but not changed.";
+            return false;
+        }
+
+        whyNot = string.Empty;
+        return true;
+    }
+
+    private async Task RepairAsync(List<DiskRow> rows, RepairOptions options)
+    {
+        if (_busy)
+        {
+            SetError(BusyText);
+            return;
+        }
+
+        SetBusy(true);
+        Frame.StatusText = "Repairing...";
+        try
+        {
+            RepairOutcome outcome = await Task.Run(() => RepairAll(rows, options));
+            Merge(outcome.Rows);
+            Refresh();
+
+            if (outcome.Failures.Count > 0)
+            {
+                SetError(outcome.Failures[0]
+                    + (outcome.Failures.Count == 1 ? string.Empty : "  (and " + Count(outcome.Failures.Count - 1, "more disk", "more disks") + " failed)"));
+            }
+
+            if (outcome.Repaired == 1 && rows.Count == 1 && outcome.Last != null)
+            {
+                Frame.StatusText = "Repaired " + rows[0].FileName + ". " + outcome.Last.Summary
+                    + (outcome.Last.BackupPath == null ? string.Empty : " Old boot block saved as " + Path.GetFileName(outcome.Last.BackupPath) + ".");
+            }
+            else if (outcome.Repaired > 0)
+            {
+                Frame.StatusText = "Repaired " + Count(outcome.Repaired, "disk", "disks") + "."
+                    + (options.Backup ? " The old boot blocks are saved beside the images." : string.Empty);
+            }
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    // Runs on a background thread: repairs each disk and scans it again, so the list shows what
+    // is in the file NOW and not what the repair meant to write.
+    private RepairOutcome RepairAll(List<DiskRow> rows, RepairOptions options)
+    {
+        RepairOutcome outcome = new RepairOutcome();
+        for (int i = 0; i < rows.Count; i++)
+        {
+            string path = rows[i].Path;
+            try
+            {
+                AdfImage image = AdfImage.Load(path);
+                outcome.Last = BootBlockRepairer.Repair(image, options);
+                outcome.Repaired++;
+            }
+            catch (Exception ex) when (ex is RepairException or AdfFormatException or IOException or UnauthorizedAccessException)
+            {
+                outcome.Failures.Add(rows[i].FileName + " was not repaired: " + ex.Message);
+            }
+
+            outcome.Rows.Add(ScanOne(path));
+        }
+
+        return outcome;
+    }
+
+    // What a run of repairs gave.
+    private sealed class RepairOutcome
+    {
+        public List<DiskRow> Rows { get; } = new();
+
+        public List<string> Failures { get; } = new();
+
+        public int Repaired { get; set; }
+
+        public RepairResult? Last { get; set; }
+    }
+}

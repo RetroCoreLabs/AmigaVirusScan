@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Categories xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Category>
+		<Name>50-60hz Switch</Name>
+		<abbrev>5060sw</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Boot Game</Name>
+		<abbrev>g</abbrev>
+		<Colour>Green</Colour>
+	</Category>
+	<Category>
+		<Name>Boot loader</Name>
+		<abbrev>bl</abbrev>
+		<Colour>Orange</Colour>
+	</Category>
+	<Category>
+		<Name>Boot Menu</Name>
+		<abbrev>bm</abbrev>
+		<Colour>Lime</Colour>
+	</Category>
+	<Category>
+		<Name>Boot Message</Name>
+		<abbrev>bom</abbrev>
+		<Colour>Aquamarine</Colour>
+	</Category>
+	<Category>
+		<Name>Bootblock Copy</Name>
+		<abbrev>bbc</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Colourboot</Name>
+		<abbrev>cb</abbrev>
+		<Colour>Brown</Colour>
+	</Category>
+	<Category>
+		<Name>Copy protection</Name>
+		<abbrev>cp</abbrev>
+		<Colour>YellowGreen</Colour>
+	</Category>
+	<Category>
+		<Name>Custom</Name>
+		<abbrev>cu</abbrev>
+		<Colour>black</Colour>
+	</Category>
+	<Category>
+		<Name>Demoscene</Name>
+		<abbrev>ds</abbrev>
+		<Colour>Brown</Colour>
+	</Category>
+	<Category>
+		<Name>External Drive Switch</Name>
+		<abbrev>extds</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Fake Virus</Name>
+		<abbrev>fakev</abbrev>
+		<Colour>Red</Colour>
+	</Category>
+	<Category>
+		<Name>Filter-LED Switch</Name>
+		<abbrev>filtled</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Game</Name>
+		<abbrev>ga</abbrev>
+		<Colour>Green</Colour>
+	</Category>
+	<Category>
+		<Name>Group Spread</Name>
+		<abbrev>gs</abbrev>
+		<Colour>Brown</Colour>
+	</Category>
+	<Category>
+		<Name>Intro</Name>
+		<abbrev>i</abbrev>
+		<Colour>Brown</Colour>
+	</Category>
+	<Category>
+		<Name>Logo</Name>
+		<abbrev>l</abbrev>
+		<Colour>Brown</Colour>
+	</Category>
+	<Category>
+		<Name>Old Anti-Virus</Name>
+		<abbrev>oldav</abbrev>
+		<Colour>Red</Colour>
+	</Category>
+	<Category>
+		<Name>PAL-NTSC Switch</Name>
+		<abbrev>palntsc</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Password</Name>
+		<abbrev>pass</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Picture</Name>
+		<abbrev>pic</abbrev>
+		<Colour>Brown</Colour>
+	</Category>
+	<Category>
+		<Name>RAM and Drives Switch</Name>
+		<abbrev>rsds</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>RAM Switch</Name>
+		<abbrev>rs</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Ripper</Name>
+		<abbrev>rip</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Scroller</Name>
+		<abbrev>sc</abbrev>
+		<Colour>Fuchsia</Colour>
+	</Category>
+	<Category>
+		<Name>Standard</Name>
+		<abbrev>s</abbrev>
+		<Colour>Black</Colour>
+	</Category>
+	<Category>
+		<Name>Utility</Name>
+		<abbrev>u</abbrev>
+		<Colour>Blue</Colour>
+	</Category>
+	<Category>
+		<Name>Virus</Name>
+		<abbrev>v</abbrev>
+		<Colour>Red</Colour>
+	</Category>
+	<Category>
+		<Name>Virus Free Message</Name>
+		<abbrev>vfm</abbrev>
+		<Colour>Fuchsia</Colour>
+	</Category>
+	<Category>
+		<Name>X-Copy Bootblock</Name>
+		<abbrev>xc</abbrev>
+		<Colour>Purple</Colour>
+	</Category>
+</Categories>

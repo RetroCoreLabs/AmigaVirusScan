@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="AmigaVirusScan.Cli/AmigaVirusScan.Cli.csproj" />
+    <Project Path="AmigaVirusScan.Core/AmigaVirusScan.Core.csproj" />
+    <Project Path="AmigaVirusScan.Desktop/AmigaVirusScan.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AmigaVirusScan.Desktop.Tests/AmigaVirusScan.Desktop.Tests.csproj" />
+    <Project Path="tests/AmigaVirusScan.Cli.Tests/AmigaVirusScan.Cli.Tests.csproj" />
+    <Project Path="tests/AmigaVirusScan.Core.Tests/AmigaVirusScan.Core.Tests.csproj" />
+  </Folder>
+</Solution>

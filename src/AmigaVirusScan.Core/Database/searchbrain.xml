@@ -1,0 +1,2975 @@
+<?xml version="1.0" encoding="Windows-1252" standalone="yes"?><SBBootblocks>
+  <Bootblock>
+    <Name>68000 Disk System 1.01</Name>
+    <Recog>VGhpcyBMb2FkZXIgaXMgVkVSU0lPTiBWMS4wMQ==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>68000 Disk System 1.02</Name>
+    <Recog>VGhpcyBMb2FkZXIgaXMgVkVSU0lPTiBWMS4wMg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>A touch of Starcom Virus</Name>
+    <Recog>TnV0cmFja2Rpc2suZGV2aWNlAEEgdG91Y2ggb2YgU1RBUkNPTSB2aXJ1cyEgAA==</Recog>
+    <Class>v</Class>
+    <Notes>Lamer Exterminator 9 Clone</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>AddTrk0 Paradox Bootblock</Name>
+    <Recog>QUREVFJLMCBCWSBCTEFDS0hBV0svUEFSQURPWCE=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>AEK Virus (Micro Master) Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACAgQW5vdGhlciBGdXR1cmUgb2YgcHJvZ3JhbW1pbmcgINKqLRdoYXMgYmVndW4gb24gQW1pZ2EgISEhIb6gQRMgICBEb24ndCB3b3JyeSAuLi4uUFAEHyAgYWJvdXQgb3VyIGdyZWF0IFYgSSBSIFUgUyAhISEgMloOIFNwcmVhZCBieSAuLi6MeDIWIE1pY3JvLU1hc3RlciBvZiBDQ1cgIIIyMhYgYW5kIE9kaWUgZnJvbSBBRUsgISEh3G4AAA==</Recog>
+    <Class>v</Class>
+    <Notes>SCA Clone. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scaaek.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>AIDS Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACBXZWxsLCB5b3UgYXJlIGluZmVjdGVkIHdpdGggdGhlINKqLRcgICAgICBBSURTIHZpcnVzICAgICAgIL6gQRMgICAgIGJ5IEhJViAgICAgLi4uUFAEHyAgVXNlIGEgY29uZG9tZSBuZXh0IHRpbWUgISEhICBuMloOICBKdXN0IG1ha2UgICCMeDIWIHNhZmVyIHNleCBvciBkaWUgISEhIIIyMhYgICBBSURTIHZpcnVzIGJ5IEhJViAg3G4AAE75AAAAAEEhSElWIUhJViFISVYhSElWIUhJViFISVYhSElW</Recog>
+    <Class>v</Class>
+    <Notes>Clone of SCA Virus. 
+Virus Help Denmark link: https://vht-dk.dk/amiga/desc/txt/sca-aids.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Alcatraz BackPack loader</Name>
+    <Recog>AJwggGcAAG4gegCOQegCACRIIkAwPDv/IthRyP/8TpIiegB2IDwAAPQATq7/LiB6AGQhegBoADAj+gIuAN/wgCP8AAACAADf8QBD+gAcTq7/oEqAZw5M33z8IEAgaAAWcABOdXD/YPpkb3MubGlicmFyeQBB+gAKI8gAAACATkBG/CcAQrkAAAAEQfkAAAACTnBO0AAAAAAAAAAAAAAAAFJhemVyTWVudVBvcnQAJHr/6JPJTq7+2kP6AWwjQAAQTq7+nkP6ARBwAHIAQfoBeE6u/kRKgGacQ/oA/EH6AUgjSAAOI3wAAAQAACQ0PANwxPwCACNCACwjSgAoM3wAAgAcTg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Alcatraz Leviticus bootmenu</Name>
+    <Recog>3/CAQ/oAHE6u/6BKgGcOTN98/CBAIGgAFnAATnVw/2D6ZG9zLmxpYnJhcnkAQfoACiPIAAAAgE5ARvwnAEK5AAAABEH5AAAAAk5wTtAAAAAAAAAAAAAAAABSYXplck1lbnVQb3J0ACR6/+iTyU6u/tpD+gFsI0AAEE6u/p5D+gEQcAByAEH6AXhOrv5ESoBmnEP6APxB+gFII0gADiN8AAAEAAAkNDwDcMT8AgAjQgAsI0oAKDN8AAIAHE6u/jggSiAoAKxKgGcA/2TA/AIAQ/oAvkH6AQojSAAOI3wAAAQAACQjQAAsI0oAKDN8AAIAHE6u/jggSiQoATQgKAHwQegBsQwYAE1mvAxYRU5mtgwYAFVmsEnqAgAgAsD8AgBD+gBuQfoAuiNIAA4jfAAAAgAAJCM=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Alcatraz Megademo Bootblock Loader</Name>
+    <Recog>QUxDQVRSQVogTUVHQURFTU8=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Alien New Beat Virus</Name>
+    <Recog>TnUgIFRISVMgSVMgVEhFIEFMSUVOIE5FVyBCRUFUIEJPT1QhICAgVEhFIEJPT1QgV0hJQ0ggQ1JFQVRFUyBBIE5FVyBESU1FTlNJT04gSU4gTUVNT1JZLiAgVEhJUyBJUyBBIE5FVyBTVFlMRSBPRiBWSVJVUyBIVU5USU5HISEhICAxNzkwOTIgIFYxLjAgICAgSXIgIDA0LzAxLzE5ODkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgWW91IHdvbid0IGJlbGlldmUgaXQsIGJ1dCB0aGlzIHRoaW5nIGtpbGxzIHRoZSBTQ0EsIEJ5dGVCYW5kaXQsIERhc2EgKEJ5dGVXYXJyaW9yKSwgQUlEUyBBTkQgTm9ydGhTdGFyIHZpcnVzISEhISFkb3MubGlicmFyeQAgICBHRU5FUkE=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: https://vht-dk.dk/amiga/desc/txt/aliennewbeat.htm</Notes>
+    <KS>KS1.2</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Amaze Bootloader [1991]</Name>
+    <Recog>YnkgQWlyd29sZiBvZiBBTUFaRSBpbiAxOTkx</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Amida Virus</Name>
+    <Recog>Li4uLi4uLi4uLi4uLi4uLi4uQU1JREEuLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4gOg==</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Byte Bandit. 
+Virus Help Denmark link: https://vht-dk.dk/amiga/desc/txt/bb-amida.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Amiga Masters Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACAgVGhpcyBpcyB0aGUgQW1pZ2EtTWFzdGVyIFZpcnVzINKqLRcgICBjcmVhdGVkIGluIDE5ODkgYnkgIL6gQRMgIG15c2VsZiAhISEhISAgLi4uUFAEHyBBbWlnYS1NYXN0ZXItSGlnaGxpZ2h0cyB0byA6ICBuMloOIEthbWlnYSBUZWFtLCCMeDIWICAgRmxhc2htYW4gJiBQc3ljaG8gIIIyMhYgYQ==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Amiga Test Kit Loader v1</Name>
+    <Recog>LHgABEP6AJpwAC8ATq7+aEqAZygiQE6u/mKTyU6u/tooQEqsAKxmAAAUQewAXE6u/oBB7ABcTq7+jC6AQ/oAbnAATq7+aCxALy4AIpPJTq7/Ik6u/vJOrv7yLw5hYC4ALF9Orv7yTq7+8kv5AN/wACtuACYAgCtuADIAhCJfTq7/IiJOLHgABE6u/mImH2cAAAxOrv98IkNOrv6GIAdOdWRvcy5saWJyYXJ5AGdyYXBoaWNzLmxpYnJhcnkAACx4AAQgbg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Amiga Test Kit Loader v2</Name>
+    <Recog>/4RP7wAkTN8A/051cAC8AWQKEB3tqIqAUAZg8APAU0DAReKtnAFOdeZOmsZ6AHwAchBh2FRNU0AY3VHI//xOdUjnBgR6AHwAS/r+5jA8An1gBDA8AoByAC8BUcj//HIFYaoGQAEBPwByBWGgUkA/AHIEYZhWQEP6Af1B7wAEdAA2AHIDYYYUGRGAIABRy//0Q+8BRHATcn9hAP6yNC8AAtRXU0IkSCBJcAByB7wBYgoQHe1oikBQBnAAEAXQQDAwAABqGg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Amigaman Wizzcat Trashcan LoaderSystem</Name>
+    <Recog>VHJhc2hjYW4gTG9hZGVyU3lzdGVtIEJ5IEZlbGl4IE9mIFdpenpjYXQ=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>AmigaPlus VideoTest</Name>
+    <Recog>AARViE5wTtAgK0FNSUdBUExVUyBWSURFT1RFU1QrMisg</Recog>
+    <Class>u</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Angel Virus</Name>
+    <Recog>AgZDADAQw0JDSENOdS8IQfr+Gi1I/pRB+v/0LUj+xEH6BHogaAAUTpAgX051aW50dWl0aW9uLmxpYnJhcnkAVGhlIFRyYXZlbCBvZiB0aGUgQW5nZWwtVmlydXMgR2VuZXJhdGlvbiBOci4wMDAwMCAgSGkgQnV0b25pYyAmIEdhbmRhbGYATGF1ZndlcmsgREYwOiBpc3QgbGVpZGVyIGJlc2No5GRpZw==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/angel.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Antiaction Cracked Game Boot</Name>
+    <Recog>Qk9PVCBCWSBBTlRJQUNUSU9OIDg5LTAxLTE1</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Bad Bytes inc. 1 Virus</Name>
+    <Recog>VFRTIFZJUlVTIElTIE9OIFRISVMgTEFNRVInUyBXT1JLICEhISEhICBBTkQgRE9OJ1QgVEhJTksgQUJPVVQgS0lMTElORyBNRSBCRUNBVVNFIEkgS0lMTEVEIFRIRSBWSVJVUy1LSUxMRVIgISEhISEgVFRTIVRUUyFUVFMhVFRTIVRUUyEALCg=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/badbytes1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Bad Bytes inc. 2 Virus</Name>
+    <Recog>QW50aS1IYXJhbGQgUGF1bHNlbiBhbmQgVHdpbnMgdmlydXMgZG9uZSBieSBUVFMgYW5kIE5pZ2h0aGF3ayAgb2YgQmFkQnl0ZXNJbmMuLCBVRk8gYW5kIFpheCBvZiBIb2xseXdvb2QgVGVhbSEgU3RheSBjb29sLCBiZSBub2Zvb2wgLSBjb3onIHRoZSBEYXRhS3VLbHV4S2xhbiBpcyBnZXR0aW5nIGJpZ2dlciEgVFRTIHNpZ25pbmcuLi4=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/badbytes2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Bad Bytes inc. 3 Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACBQYXJhc2l0ZSBvZiBCYWQgQnl0ZXMgSW5jIHByZXNlZNKqLRdudGluZyBBbnRpTGFtZXIgdmlydXMhIL6gQRNTcHJlYWQgdGhlIHZpcnVzIHRvUFAEHyBldmVyeSBmdWNraW4gaGF0ZWQgTEFNRVJTISBJbSBmMloOZWQgdXAgd2l0aCdlbSGMeDIWIFRoZSBvbmx5IHdheSBmb3IgdG90YYIyMhZsIA==</Recog>
+    <Class>v</Class>
+    <Notes>SCA Clone. 
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/badbytes3.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Bahan Butonic 1.1 Virus</Name>
+    <Recog>ZG9zLmxpYnJhcnkAYRhB+gAyse7+OmcMI+7+OgAH7/otSP46TnUtfAAH7EwALkHuACJCQHIX0FhRyf/8RkAwgE51DKkAAAQAACRmBrnpAChnBE76A2QGOQABAAfv9kKUTroDVgyURE9TAGYAAKAteQAH7/r+OkK5AAfv+kjn//wIOQAGAL/gAWYSDDkAeQC/7AFmCEKuAC5hlGBsQoYgLAAMsLxB+v/yZ0KwvGAAAD5nOjAsAA6wfATTZySwfATSZyoMbATSABBnIiAsAASwvCD1fBtnLrC84lUmWmcmYCAgLAAQsLr+6mQafP9hAACUQfkAB+wAMjwA/yjYUcn//ChJYQphAACsTN8//051IkwzfAAPABwseAAETq7+OEqpACBmSEoGZgoGuQAAAAEAB+wQYU4iTDN8AAMAHCN8AAAEAAAkI3wAB+wAACgjfAAAAAAALCx4AAROrv44IkwzfAAEABwseAAETq7+OCJMQqkAJDN8AAkAHCx4AAROrv44TnUgfAAH7ABCqAAEQoAyPAD/0JhkAAAI0LwAAAABUcn/8iI8/////5KAI8EAB+wETnUMOQC9AL/sAWYQCDkACgDf8BZmBnD/YAAAGBA6AegCAAAPZgoGOQABAAfv9mDoTnUTwAAH7/dB+gFsQ/kAB+sMcF0SGAoBAP8SwVHI//YS/AAAQ/kAB+tCQoAseAAETq792CPAAAfrCCxAI/oA9AAH70ZB+gDMTq7/OiPAAAfvcCP6AN4AB+9sQfoA1k6u/zQjwAAH6wQMOQAAAAfv92YAAB5D+QAH6wwyPAAKYUhD+QAH6yYyPAAyYTxgAAAQYVBD+QAH61QyPABaYSoIOQAGAL/gAWb2IHkAB+sETq7/uCB6AJxOrv++LHgABCJ5AAfrCE7u/mJwFCPJAAfvjkP6AJAgeQAH6wQgaAAyTu7/KEH5AAfrZCI6/QaC/CcQYRSC/APoYQ6C/ABkYQiC/AAKYQAAAtJ8ADAQwUJBSEFOdQAAAAABQADIAAUAAQ==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/butonic11.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Bamiga Sector One Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACAgICAgICAgIEJBTUlHQSBTRUNUT1IgT05FICAgICAgINKqLRcgVEhFIEJFU1QgSU4gQkVMR0lVTSEgIL6gQRNhbmQsIGV2ZW4gYmV0dGVyLi4uUFAEH29mIHNvbWUgRk4hISAoIEZ1Y2sgYW5kIE5vaXNlISkpMloORk4gZ28gYmFjayB0byCMeDIWdGhlIEtpbmQtbWFjaGluZSBDNjQhIIIyMhZZb3Ugc29tZXdoYXQgY3JhY2tlZCA/3G4AAE75AAAAAEEhQlMxIUJTMSFCUzEhQlMxIUJTMSFCUzEhQlMx</Recog>
+    <Class>v</Class>
+    <Notes>Clone of SCA Virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scaba1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Beta Team Wild East Pack</Name>
+    <Recog>CgoKCgoKCgEBTk9URSEgIEZvciBBMTIwMCBvciBBNDAwMCB1c2VycyAgTk9URSEKCgoKAQJJZiBhbnkgZGVtb3MgY3Jhc2hlZCBvbiB5b3VyIG1hY2hpbmUKCgEFcGxlYXNlIHNlbGVjdCBkZW1vIGluIHNlbGVjdG9yCgoBBWJ5IHByZXNzZWQgIHJpZ2h0IG1vdXNlIGJ1dHRvbgoKCgoKCgoKCgoBBD4gcHJlc3MgbW91c2UgYnV0dG9uIGZvciBwYXVzZSA8ABI0Vg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Blackflash v2.0 Virus</Name>
+    <Recog>Af/+AYIGAK0B//4BggQArgH//gGCAgABgAAA/////gAyASwAAQAAAAUAAEhFTExPLCBJIEFNIEFNSUdBICEgIFBMRUFTRSBIRUxQIE1FICEgICAgSSBGRUVMIFNUSUNLICEgICAgSSBIQVZFIEEgVklSVVMgISAgoSBCWSBCTEFDS0ZMQVNIICEgWGEAABYseQAAAARJ+v2QLUz+Okzff/9OdUn5AAf0</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bflash2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BLF Virus</Name>
+    <Recog>ABZwAE51SOf//ix5AAAABEKuACpCrgImQq4CKmEsLHkAAAAEQ/oAwC1JAC5CgEKBQe4AIjA8ABbSWFHI//xGQT1BAFJM33//TnUseQAAAAQgbgFeQ/oChE6u/uwgQEP6AAghSf/kTnVI5//+YZgseQAAAAQMrgAH8Xr+OmcsDHlH7AD/iQBnCgx5cBgA/4kAZwggPAD8BtxgBiA8APwHGLCu/jpnBC1A/joMeUfsAP+JAGcKDHlwGAD/iQBnDCP8AP6fvgAH9AZgCiP8AP6cPgAH9AYz/E75AAf0BEzff/9O+QAH9AQseQAAAARH+gBMDHlH7AD/iQBnDAx5cBgA/4kAZwxgFCd8APwG3AACYBAnfAD8BxgAAmAGJ27+OgACLUv+OkK5AAf0ACJ8AAfwACA8AAAECk7u/zQtfAAAAAD+Ok6u/jhI5//+YQD+ukf6/+oseQAAAAQtawAC/joMaQACABxnAAAMDGkAAwAcZgAAvkX6AXhKUmoINLwACmEAAPAMqQAABAAAJGcMDKkAAAIAACRmAACYSqkAKGcAAJBKqQAsZgAAiDN8AA8AHE6u/jgMqQAAAP8AIGcAAHIzfAANABxOrv44LCkAILy5AAf0AGdaI8YAB/QASfr/XipsAAJCrAACRfoBBARSAAEGqgAAAAEAAmFKM3wAAQAcTq7+ODN8AAMAHCN8AAfwAAAoI3wAAAQAACRCqQAsTq7+ODN8AAQAHE6u/jgpTQACLHkAAAAESfr/BC1M/jpM33//TnVI5//+Qfr9eCJIQqgABEKAIjwAAAD/0JhkAlKAUcn/+HL/koAjQQAETN9//051M/wAIADf8JZOdUP6ABIwPAA+RhEKGQAoUcj/</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/blf.htm</Notes>
+    <KS>KS1.2</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Boot Loading System v1.0 by Michael Schwendt</Name>
+    <Recog>Qm9vdCBMb2FkaW5nIFN5c3RlbSB2MS4w</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy-BootGirl Intro (Element Detection)</Name>
+    <Recog>QkJNIDE5ODcA</Recog>
+    <Class>pic</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy-BootGirl Intro (Element Detection)</Name>
+    <Recog>QkJNIDE5ODcB</Recog>
+    <Class>pic</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootMaker v3 v1.2 (Type 2)</Name>
+    <Recog>DBoACmbwQ+0DSHAATq7/FnAgkIXA/AAFcgxD7QNITq7/ECAFIEtD7QNITq7/xH4AYUphSDt7cCb/xlSHvnwAIGXufn9hNlHP//x+HmEuYSw7e3AK/8ZVh2TyYJYIAAgRCSIJMwpEClULZgt3DIgMmQ2qDbsOzA7dD+4P/06u/vIIOQAHAL/g/2cKCDkABgC/4P9mQliPQrkA3/GALUUAMjP8gCAA3/CWLHgABE6u/3YiRiA8AAAD+E6u/y5D+gB3Tq7/oA==</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Boot-Master 2.0 Loader</Name>
+    <Recog>RFJJRlRFUlMgQm9vdC1NYXN0ZXIgMi4w</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootTune 1.2</Name>
+    <Recog>B6A+B6BAB6BCB6BEB6BGAQAGAaBIAbBAAcA2JdAeAaBEAbAIAcAIDdAIGaBAGaBEAQACAaBIAbBAAcA4DdAgAaAIAbAIAcAIDdAIDaBGDaAIAdAgDaBIDaAIAdAIDaBADaAIAQAEAaBEAbBAAcAsDdAcDaAIAaBEAbBAAcAwDdAeDaAIAaBEAbBAAcAyDdAgDaAIAaBEAbBAAcA0edAiAQACAaBEAbA6AcAyJdAaAaBAAbAIAcAIDdAIGaA+GaBAAQAEAaBEAbAyAcAmDdAeAaAIAbAIAcAIDdAIDaBCDaAIAdAeDaBEDaAIAdAIDaA+DaAIAQAGAaBAAbAwAcAoDdAeDaAIAaBAAbAwAcAoDdAKDaAIAaBAAbAwAcAoDdAeDaAIAaBAAbAwAcAoedAQAaAIAbAIAcA2GdAeAQACAbBODaBIAdAgDcA4AaBAAbBIAcA6GdAiAbAIDaAIAcAgDdA4AQACAaBIAbBOAcA2GdAeAbBIDaBAAdAgDcAgAaAIAbAIAcA6GdAiAQAGAbBODaBIAdAgDcA4AaBKAbBEAcA2GdAeAaAIAbAIAcBEGdAsAaBOAbBIAcBEGdAsAaBKAbBEAcBEGdA=</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootX Killer Virus</Name>
+    <Recog>VGhpcyBpcyB2aXJ1cyAtIEJvb3RYIEtpbGxlcgABAIAWRnVjayB0byBhbGwgKEkpZGlvdGljIChCKXVsbHNoaXQgKE0pYWNoaW5lIHVzZXJzAAEAiCBTZW5kIGJ1ZyByZXBvcnRzIHRvOiBNci4gTGFybWVyIG9mIFdhbnRlZCBUZWFtAAEBKCpQb2xhbmQAACC7V04=</Recog>
+    <Class>v</Class>
+    <Notes>https://vht-dk.dk/amiga/desc/txt/bootX-killer-install.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Brainstorm BRS Sound Diskloader</Name>
+    <Recog>QlJTIHNvdW5kZGlzayBsb2FkZXI=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit 1 Virus</Name>
+    <Recog>VmlydXMgYnkgQnl0ZSAgIEJhbmRpdCBpbiAgOS44Ny5OdW1iZXIgb2YgICAgICAgY29weXMgOgA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit 1 Virus</Name>
+    <Recog>YAAAPlZpcnVzIGJ5IEJ5dGUgICBCYW5kaXQAaW4gIDkuODcuTnVtYmVyIG9mICAgICAgIGNvcHlzIDoA</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/bb-1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit 1 Virus (No Bandit Anymore)</Name>
+    <Recog>Tq7/oCBAIGgAFnAATnUgICBOTyBCQU5ESVQgQU5ZTU9SRSEgIFIuVC4gICAgICAgY29weXMgOgA=</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit 2 Virus</Name>
+    <Recog>AAw5AAIAB/wAZQAAFiI8AAAAAk6u/ygEgAABUABOrv86EDkAv+wBDAAATWYAAAwz/A8PAN/xgE5xSOd/fyx4AAQz/EAAAN/wmgYuAAEBJjAuAJTAvAAAAPCw</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bytebandit2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit 3 Virus</Name>
+    <Recog>f38seQAAAAQz/EAAAN/wmgYuAAEBJjAuAJQCgAAAAPAMQADwZgAAQEHuAUIgUCJoABgqSUH6/6hF+gLaEti1yGb6Qfr/miAIQfoACiIIkoDbwU7VQfoCvg==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bytebandit3.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Coded Text Virus</Name>
+    <Recog>V2hzdHMgYnklQXhzZCAgIENgb2NqdCBpbiAgOS44Ny5NdmxjZXIgb2EhISEhICAgYnBvenIgOg==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib</Name>
+    <Recog>ICAgLSBGT1JQSUIgLSAwOS44OCAtIE6wIDE5NzEwMiAtICBHZWUuIF4uPyYuLiE+Lg==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bbforpib.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib [Amiga Freak] Virus</Name>
+    <Recog>YAAAPiAgICAgICAgICBUaGUgQU1JR0EgRnJlYWsgICAgICAgICAgICAgICAgICAgICAgIGNvcHlzIDoAAA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/afreak.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib [Electro-Vision] Virus</Name>
+    <Recog>RUxFQ1RSTy1WSVNJT04gICAgQU5USS1WSVJVUyAgICBGMS0xMSAgICBST1JSWSAgICAgICAgIAAA</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-electro.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib [Frity] Virus</Name>
+    <Recog>KGMpIGJ5IEZyaXR5IChGLlAuKSBpbiAxOTg4KioqKiBWaXJ1c2tpbGxlciBWIDEuNiAqKioqOgA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-frity.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib [Germany] Virus</Name>
+    <Recog>LiMhIC5HZXJtYW55ICEgTG92ZSBpdCBvciBsZWF2ZSBpdCAhISEhISEhISEhISAgICAgID4u</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/bb-germany.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib [Morbid Angel] Virus</Name>
+    <Recog>VmlydfGr3HAgTW9yYmlkIEFuZ2VsICBpbiAgOS45MC5OdW1iZXIgb2YgICAgICAgY29weXMgOgA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark - https://www.vht-dk.dk/amiga/desc/txt/bb-morbid.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Forpib [ZAccess v2.0] Virus</Name>
+    <Recog>WkFDQ0VTUyBWMi4wIGNvZGluZyBieSB0aGUgUkVCRUwgQkMgICAgXi4/Ji4uIT4=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-zaccess2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Fred Virus</Name>
+    <Recog>VmlydXMgYnkgQnl0ZSAgIEZSRUQgICBpbiAgOS44Ny5OdW1iZXIgb2YgICAgICAgY29weXMgOgA=</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Hauke Virus</Name>
+    <Recog>SGF1a2UgSmVhbiBNYXJjIEIuIC0gVmlydXMgISEgSGkgdG8gTHlzZXJnICEhICAgY29weXMgOgA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-hauke.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.Lemke Virus</Name>
+    <Recog>VEhJUyBWSVJVUyBXQVMgVVBEQVRFRCBCWSBST0JFUlQgTEVNS0UgICAgICAgICAgICAgICAgIAA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-lemke.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Bandit.TBS Virus</Name>
+    <Recog>QU1JR0EgVklSVVMgUFJPVEVDVElPTiBTWVNURU0gYnkgVEJTIChJdGFseSkgLi4uLi4uLg==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-tbs.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Voyager 1 Virus [decoded]</Name>
+    <Recog>PAAAAP9B+QAH8ABD+QAH7AAi2FHI//wgPAAAAy9B+QAH7BSzGFHI//xB+QAH7AAiSEKoAARCgSA8AAAA/9KYZAAABFKBUcj/9kaBI0EABEzfAwNOdR5JbmZlY3RlZCBieSBCWVRFIFZPWUFHRVIgISEhISEAAAAAAA==</Recog>
+    <Class>v</Class>
+    <Notes>Non-functional. Decoded version. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bytevoyager1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Voyager 2 Virus [decoded]</Name>
+    <Recog>AsFB+QAH7C6zGFHI//xB+QAH7AAiSEKoAARCgSA8AAAA/9KYZAAABFKBUcj/9kaBI0EABEzfAwNOdR1Bbm90aGVyIFZpcnVzIGJ5IEJ5dGUgVm95YWdlcgAAAAAAAAAAtwAAAEjn//4mPA==</Recog>
+    <Class>v</Class>
+    <Notes>Non-functional. Decoded version. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bytevoyager2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>False</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Warrior [DASA] Virus</Name>
+    <Recog>REFTQTCBMjwACBP8AAIAv+ABMDwwAFHI//4T/AAAAL/gATA8MABRyP/+Ucn/3iP8AAf6YgDf8NAz/AACAN/w1DM=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/bytewarrior.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Warrior Mad IIIa Virus</Name>
+    <Recog>QQBTdGFtbWxlcgBwbGVhc2UAZGllACEhAGljb24AbGlicmFyeQAFR0mDmThXZXaZAAQEAARjY4QzFSNFSVSYlJlDlJVOmEOdSTNQkJRZgJSJ/kRUVoBJgJhQk1/u3939/f39/f1YSISEhIiEgydsaPODJClZdpl5lYQGBAQ4hABZlABYhlAEiGUASIYAAEiEiEiISIhAAFCjcZ1JnJlCVDVkYmZgBA0IhADQR3R3AASHd9d0AA/YdHdHQwAABmJ5AEhhY2tlcgAmAENyYWNrZXIAR21iaAAAAAA=</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/bytewar-mad3b.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Warrior Mad IIIb Virus</Name>
+    <Recog>TUFEIElJSTwACBP8AAIAv+ABMDwwAFHI//4T/AAAAL/gATA8MABRyP/+Ucn/3iP8AAf6YgDf8NAz/AACAN/w1DP8AD8A3/DYM/yACADf8JYwPAIATrkAB/pSMDwIAE65AAf6UjA8BABOuQAH+lIwPAKATrkAB/pSMDwCAE65AAf6UjP8AAgA3/CWTnUAB/lUAAAAAEr8AAf5VAAH/AABIQD/AAAAAAAAAAAAB/hUSq4AKmYAAApKrgAuZwAACE65AAf4qAwpAAMAHWcAAAwMKQACAB1mAAC2DKkAAAIAACRnAAAODKkAAAQAACRmAACeSqkALGYAAJZKqQAoZwAAjjPpABwAB/fsI+kAKAAH9+Qj6QAsAAf36CPpACQAB/fgI+kAIAAH9/AgaQAYE+gAQQC/0QAIOQADAL/gAWcAAE4jfAAH+AAAKDN8AAMAHCN8AAAEAAAkI3wAAAAAACxOuQD8BtwzeQAH9+wAHCN5AAf35AAoI3kAB/foACwjeQAH9+AAJCN5AAf38AAgTvkA/AbcM8AA3/DWMDygAFHI//5OdX9/gIBNtGxUZP7c1FzU5FyEbP7sNP5cvNT+lLTEvFw0/u00XNT+RfRsbLSEbPb29v59nNT0ZNSe/nyc1PRk1J7+fJzU9GTU/tyEjMZc/rSMZFz0nJz+XLy0ZP7ctGSknv7khCz+tf5E9Ixc/lyE/lxs9EzUnPb+ZXxs1PTc/ly81P7shIRc7JyE5KT+9Izc/ly81P5EhGzc9v7/AAAAAAAAAAAA</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/bytewar-mad3b.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cardinals Bootinstaller</Name>
+    <Recog>Q0FSRElOQUxTIEJPT1RJTlNUQUxMRVI=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Carnivore loader</Name>
+    <Recog>TN9//yJAIDr/zE5xTnFD+gAYTq7/oEqAZwogQCBoABZCgE51cP9g+mRvcy5saWJyYQ==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Carnivore loader [alt]</Name>
+    <Recog>TN9//yJAIDr/zE6u/y5D+gAYTq7/oEqAZwogQCBoABZCgE51cP9g+mRvcy5saWJyYQ==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cascade Virus</Name>
+    <Recog>wAfAB8AHwAfAd9x33Nu2+76v6v/+19b//n78fvwAAAAAQ2FzY2FkZSBWMi4xQ0NvdW50IDoA</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/cascade.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CCCP Virus</Name>
+    <Recog>f/9D+gC6Tq7/oCBAIGgAFnAATnVDQ0NQIFZJUlVTTfgAbEP6ABiz1mcGI1YABCyJLHgABCA8AAAEqE51YRxO+QA=</Recog>
+    <Class>v</Class>
+    <Notes>Alias  'Anal Rapes'
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/cccp.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CCCP.Delta Virus</Name>
+    <Recog>f/9D+gC6Tq7/oCBAIGgAFnAATnVERUxUQVZJUlVTTfgAbEP6ABiz1mcGI1YABCyJLHgABCA8AAAEqE51YRxO+QA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/cccp-delta.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CCCP.Starcom 1 Virus</Name>
+    <Recog>f/9D+gC6Tq7/oCBAIGgAFnAATnVTVEFSQ09NISEhTfgAbEP6ABiz1mcGI1YABCyJLHgABCA8AAAEqE51YRxO+QA=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the CCCP Virus
+https://www.vht-dk.dk/amiga/desc/txt/cccp-starcom1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Chaos Force Five Virus</Name>
+    <Recog>FBBWSVJVUyBkZXRlY3RlIHN1ciBjZSBEaXNrICEgUmVzZXQsZGVwcm90ZWdlIGV0IHJlaW5zZXJ0IGxlLgD/AIIjQ2hhb3MgRm9yY2UgRml2ZSAoYykgMTk4OSBGb3IgTi5ILlAuLi4uAAAAFBBBbnRpVmlydXMgZGVtb2RlICEhISEgUkVTRVQgLGRlcHJvdGVnZSBldCByZWluc2VydCBsZSBkaXNrLi4gAP8AgiNDaGFvcyBGb3JjZSBGaXZlIChjKSAxOTg5ICEhISAgICBZZWFoICEAAAAA</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the Northstar 1 Virus. Virus Help Denmark link -
+https://www.vht-dk.dk/amiga/desc/txt/northstar-chaos.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Chromagic Boot v1.0 Loader</Name>
+    <Recog>Q0hST01BR0lDIEJPT1QgVjE=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CHW A-Lock Disk Protection v2.01</Name>
+    <Recog>QS1MT0NLIERJU0sgUFJPVEVDVElPTiBWMi4wMQ==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CHW Amiga Low Density Disk Format</Name>
+    <Recog>QU1JR0EgTE9XIERFTlNJVFkgRElTSyBGT1JNQVQ=</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CHW Amiga-Lock Disk Protection v3.1</Name>
+    <Recog>QU1JR0EtTE9DSyBESVNLIFBST1RFQ1RJT04gVjMuMQ==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CHW Dugger Boot Loader</Name>
+    <Recog>RFVHR0VSIChDKSAxOTg4IEJZIExJTkVMIFNXSVRaRVJMQU5E</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Claas Abraham Virus</Name>
+    <Recog>0LT90439vBP93SwB/f39/8/B/estpaw0AgG7vcC9/a+N/bOItRoCA7wT/KO+B/x6s1MDEbd9mu/dvb4H/PnfVQIZvgf98dy0AhmxIoICs4jd1P3R8X39/f39m/39H83U/eHxvf3+ms3xvf3/m/39LdL13ZT95e3V/bzdou49/UIs/e3E/UId/PX9/f6a/f1N9f39/5r9/VW1GgIDvAf81fut/fzN7fG9/fKT/f1lsAcDx+FE/SIN+9nr0YT9/f35zgG9/f0iDWf70/38/NvOgf3+/eHblP3V2bbegf39+f392bwHAC3dwf39/W3pJaw1AgFsAf39/fxoAf39/fzfwf39/3vt5Uj96T2sNAIF3ba/Vv35z8H9Ao39LWWZ/699rDQCBbt92r39+fnT/Q==</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/claas.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Clary Pack Chomp Loader</Name>
+    <Recog>RfoC9CZKeAQiUk6u/epKgGcaIFJwACI6AxDkiVNB0JhRyf/8IjoCzLGBZ0BYilHM/9h4BCJbIDoC8E6u/zRKgGYQUcz/8CR6AsIgSmEAADxgKiB6ArZhAAAyImMkegKsIEogOgLETq79imAQIFIkegKaIkogOgKyTq79ikz6AwACjiZITpJO6wAESOc4MCRIJDwAAAIAK3wABuAAACwrQgAkK0oAKCJNTq7+OCAqAKzAwitAACwrQgAkK0oAKCJNTq7+OEfq/gAmKgFEICoAEMDCK0sAKCtAACwrQgAkIk1Orv44KCsADCAEQesAGCJKTq79kEXyQACWhGcGICsAEGbOTN8MHE51SOcgPkn5AN/wADHsAAICrjl8AYAAljl8D/8BgCx4AAQsbgCcQ/kABOegJElOrv86Q+oAZCZJTq7/OkH5AAToaHABMjwBYDQ8ASwlSAAELAokSE6u/npB6gAocAEyPAFgNDwBLCdIAAQuCyZITq7+eiV8AAQQAAAIJ3wABEXoAAgkRiZHQfkABOi4JUgADEP5AAR70CA8AAAzkE6u/ixB+QAE6MAnSAAMQ/kABLG4IDwAADOQTq7+LHAAIkpOrv8WcAAiS06u/xZOrv8cfAB0EDAGcgEiSk6u/xAwBjI8ASoiS06u/xDcQjAGMgIiSlNATq7/CjAGMjwBG1NAIktOrv8K3EJyADAGU0AiSk6u/woyPAErMAZTQCJLTq7/CiJKdAFwD3IATq7+tiJLdAFwDzI8AStOrv62Tq7/HEP5AAR2jCQJchAgEUhAIoBD6QAsUcn/9EH5AAQQACJCfhB8CSFQAAQjUQAEWIhYiVHO//JYiFiJUc//6C4uADJIegCmLV8AMjl8g4AAlkH6AJ5D+gDQRfoAvkf6ANR4ImEyWBBYEQZSAWBZKAAEWRNkCCd8AQIAAP/8Ucz/5GEUOXwBgACWQmw=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CLI-Manager Passwort-Bootblock</Name>
+    <Recog>Q0xJLU1hbmFnZXIgLT4gUGFzc3dvcnQtQm9vdEJsb2NrIC8gqSBEQVRBIEJFQ0tFUiAvIE0uTGFuZ2xvdHoA</Recog>
+    <Class>pass</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CList Virus</Name>
+    <Recog>OCJfSOf8/DA6/+4yPAGVsVnQQVHJ//pO7AA2AAA=</Recog>
+    <Class>v</Class>
+    <Notes>Lamer Exterminator clone. Virus Help Denmark link - https://www.vhtdk.dk/amiga/desc/txt/lamer-clist.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cobra Virus</Name>
+    <Recog>AAAgJnoBQiNLACgjfAAABAAAJEH6/dxD+v/YFNizyGb6JEtB+v3MQ/oBDhTYs8hm+iBLMjwA/0KA0JhkAAAEUoBRyf/2RoAiKwAE0oBkAAAIBoEAAAABJ0EABEH6ANoMUP//ZwAAFAZQAAEwEAxAAAhlAAAGMLz//0H6/YYGkAAAAAEELgABASZsCDP8wAAA3/CaTN9/AiB6AKZO0Ev6AJoMVf//ZgAAJkv6AIwMVf//ZgAAGkv6AIQGlQAAAAEMlQAAAAFlAAAGYQAAGip6AHRO1XRyYWNrZGlzay5kZXZpY2UAAEv6AFRClUv6/qYqvE5xTnFOdSBDT0JSQSBIQVcgSEFXIEhBVyAAQfoALDAQDEAACmQAABIGUAABLHkAAAAE</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/cobra.htm&lt;</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cohen 33.17 Virus</Name>
+    <Recog>Z3JhcGhpY3MubGlicmFyeQAAZG9zLmxpYnJhcnkAZmRjbWlzTvkA/AcYc2V3cnR6ZXFuY3Nka2o0MzI2MTdybW50Y2Fmc3Vk9mxramP2czhyM21mZGEseQAAAARhAP1CTnFOcU5xTnFOcU5xQ/r/uCKu/jpF+gA+JLgAbEX6AAohygBsYAAAwkjn//5B+gDCUpAMkAAAP/9mFEKQLHkAAAAEcgAgPAABhqBOrv86TN9//075APwNFCx5AAAABAyuAAfwjAImZwD8vEH6/IpgAPyaSOf//kf5AAfwAEKrAAQgSzI8AP9CgNCYZAAABFKAUcn/9kaAIisABNKAZAAACAaBAAAAASdBAARM33//YQD/FE51ICBGcmVkIENvaGVuIC0gVW5pdmVyc2l0eSBTb3V0aGVybiBDYWxpZm9ybmlhIDE5ODkhAGEA/I5gAA==</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Hoden 33.17 Virus
+Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/hoden-3317-cohen.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Copylock Amiga 1988-89</Name>
+    <Recog>Q29weWxvY2sgQW1pZ2EgKGMpMTk4OC04OSBSb2IgTm9ydGhlbiBDb21wdXRpbmcsIFUuSy4gQWxsIFJpZ2h0cyBSZXNlcnZlZA==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Copylock Amiga 1988-90</Name>
+    <Recog>Q29weWxvY2sgQW1pZ2EgKGMpMTk4OC05MCBSb2IgTm9ydGhlbiBDb21wdXRpbmcsIFUuSy4gQWxsIFJpZ2h0cyBSZXNlcnZlZA==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Copylock Amiga 1988-91</Name>
+    <Recog>Q29weWxvY2sgQW1pZ2EgKGMpMTk4OC05MSBSb2IgTm9ydGhlbiBDb21wdXRpbmcsIFUuSy4gQWxsIFJpZ2h0cyBSZXNlcnZlZA==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Copylock Amiga 1988-92</Name>
+    <Recog>Q29weWxvY2sgQW1pZ2EgKGMpIDE5ODgtOTIgUm9iIE5vcnRoZW4gQ29tcHV0aW5nLCBVLksuIEFsbCBSaWdodHMgUmVzZXJ2ZWQ=</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Creepsoft Ltd and DINAMIC Software Bootloader</Name>
+    <Recog>KEMpIDE5OTAgQ3JlZXBzb2Z0IGx0ZC4gJiBESU5BTUlDIHNvZnR3YXJlLiA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cryptoburners Loader</Name>
+    <Recog>SEVSRSBJUyBXSVRORVNTIG9mIENyWXBUb0J1Um5FclM=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cryptoburners Simple Loader</Name>
+    <Recog>Tq7+ODN8AAkAHCN8AAAAAAAkTq7+OE75AAM=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cult Action Packs Bootloader</Name>
+    <Recog>QUNUSU9OIFBBQ0tT</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Custom Bootloader</Name>
+    <Recog>Y3VzdG9tIGJvb3RibG9jaw==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Custom Bootstrap Loader</Name>
+    <Recog>VGhpcyBpcyBhIENVU1RPTSBib290c3RyYXA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Cyclone Lazy Track-Disk-Loader</Name>
+    <Recog>TEFaWSBUUkFDSy1ESVNLLUxPQURFUg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DAG Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACBTb21ldGhpbmcgd29uZGVyZnVsIGhhcyBoYXBwZW5lZNKqLRdZb3VyIEFNSUdBIGlzIGFsaXZlICEhIb6gQRNhbmQsIGV2ZW4gYmV0dGVyLi4uUFAEH1NvbWUgb2YgeW91ciBkaXNrcyBhcmUgaW5mZWN0ZWRuMloOYnkgYSBWSVJVUyAhISGMeDIWVHJ5IEFOVElWSVJVUyBmcm9tIERBR4IyMhZUaGUgTWVnYS1NaWdodHkgU0NBICEh3A==</Recog>
+    <Class>v</Class>
+    <Notes>SCA Clone. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scadag.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Damage Loader</Name>
+    <Recog>TE9BREVSIEJZIFNUTCBPRiBEQU1BR0U=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Dark Lord of Wizards Bootmenu</Name>
+    <Recog>V2laQVJEUyBCb290bWVudSAtIERvbid0IHJlbW92ZSBpdC4uLkNvZGluZyBhbmQgR3JhZml4IGJ5IFRIRSBEQVJLIExPUkQuLg==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Dark Lord of Wizards Bootmenu #2</Name>
+    <Recog>V2laQVJEUyBCb290bWVudSAtIERvbid0IHJlbW92ZSBpdC4uLi4uLkNPREVEIEJZIFRIRSBEQVJLIExPUkQuLg==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DarKnight Loader</Name>
+    <Recog>RGFyS25pZ2h0</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DAT Antivirus v1.25 (DAT 89 Virus)</Name>
+    <Recog>aW50dWl0aW9uLmxpYnJhcnkAAAAAKAxEQVQgJzg5ISEhAAAAVEhJUyBCT09UIFJFU0VUUyBBTEwgVkVDVE9SUyBTTyBUSEFUIE5PIFZJUlVTIENBTiBUQUtFIENPTlRST0wgT1ZFUiBUSEUgQ09NUFVURVIhIFNJR05FRDogREFUICc4OSEAAAA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/dat89.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DDC Bootloader</Name>
+    <Recog>RG9uJ3QgcGFuaWMhIEl0J3MganVzdCBELkQuQy4ncyBCb290bG9hZGVy</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Decades Bootloader</Name>
+    <Recog>REVDQURFUyBCT09UTE9BREVS</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Deniz Unal Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACBTb21ldGhpbmcgd29uZGVyZnVsIGhhcyBoYXBwZW5lZNKqLRdZb3VyIEFNSUdBIGlzIGFsaXZlICEhIb6gQRNhbmQsIGV2ZW4gYmV0dGVyLi4uUFAEH0Rlbml6IFVuYWwgSG9mIChMYW1lcikgd2lsbCBkaWVuMloOQWxsIHlvdXIgZGlza3OMeDIWd2lsbCBiZSBkZXN0cm95ZWQgISEhIIIyMhZXYWl0IGFuZCBzZWUgLi4uICAgICAg3G4AAE75AAAAAEEhWkxYIVpMWCFaTFghWkxYIVpMWCFaTFghWkxYIQ==</Recog>
+    <Class>v</Class>
+    <Notes>SCA Clone. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scadeniz.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Derk Mallander v1.0 Virus</Name>
+    <Recog>REVSS0jn/95wAC1AACotQAAuLUAAMi1AAiItQAImLUACKi8JIDwAAAgAQ/kAB/gAJElOrv80Il9KQGYOTq7/akauACZO+QD8AABB</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/derk.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Destiny Seven Bootrout v1.0 loader</Name>
+    <Recog>TnVERVNUSU5ZIFNFVkVOIEJPT1RST1VUIFYxLjBx</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Digitech Bootloader</Name>
+    <Recog>/+xOdQg5AA4A3/ACZgD/9iP8AAQnOADf8FAj/AAEJzYA3/BUQrkA3/BkI/z/////AN/wRDP86fAA3/BAQnkA3w==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Dionysus Boot loader</Name>
+    <Recog>RElPTllTVVM=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Disk Format Formatted [1992]</Name>
+    <Recog>RGlzayBGb3JtYXQgKEMpMTk5MiBHcmFudHMgQ29tcHV0aW5n</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Disk Furunkel Virus</Name>
+    <Recog>SEkgSEVSRWBTIE1BWCBGUk9NIFNUQVJMSUdIVCAhISBUSElTIFRJTUUgSSBQUkVTRU5UUyBZT1UgTVkgTkVXIFZJUlVTIDogISEhIERJU0stRlVSVU5LRUwgISEhIEkgR1JFRVQgTVkgRlJJRU5EUyBFVklMIENIVUNLIEFORCBURVJNSU5BVE9SIFggICA=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the Warhawk virus.https://www.vht-dk.dk/amiga/desc/txt/warhawk-furunkle.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Disk Ripper bad sector read</Name>
+    <Recog>LT1bQkFEIFNFQ1RPUl09LS09W0JBRCBTRUNUT1JdPS0tPQ==</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>False</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DiskDoktors.MagicUltra Virus</Name>
+    <Recog>IERJU0sgU1BSRUVEIEJZIFRIRSBNQUdJQyBVTFRSQSAgIAA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/dd-magicultra.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Divina Exterminator 1 Virus</Name>
+    <Recog>yCBARfoAXEP6/7Yw2bPKZvpF+gOiMBIyGbFBMMGzymb2MJIgeADI0fwAAACiTtBET1MAwCAPGQAAA3BD+gAYTq4=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/divina.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DonGues Soft 90 Dissolve boot</Name>
+    <Recog>ICAgICAgICAgICAgRG9uR3VlcyBTb2Z0IDkwICAgICAg</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DOSFormat Loader and Ramdisk</Name>
+    <Recog>LS0tLS0gRG9zRm9ybWF0LWxvYWRlciArIFJhbWRpc2sgYnkgQXhlbCBIZWxsd2lnIC0tLS0tAA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>DOSManager uninstalled</Name>
+    <Recog>cERvbid0IHdvcnJ5LCB1bmluc3RhbGxlZCBib290YmxvY2sgZ2VuZXJhdGVkIHdpdGggRG9zTQ==</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>False</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Dyna-Media BootLoader V2.3</Name>
+    <Recog>RHluYS1NZWRpYSBCb290TG9hZGVyIFYyLjM=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Electronic Arts Bootloader</Name>
+    <Recog>MTk5MiBFbGVjdHJvbmljIEFydHMgTHRk</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Eleni 2.2 - Mount Virus</Name>
+    <Recog>ZG9zLmxpYnJhcnkARk1GT0ogWEpTVlQgVjIuMgA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/eleni22.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Endless Piracy Cash Disk loader</Name>
+    <Recog>VEhJUyBOT1QgQSBWSVJVUyEhIFRISVMgSVMgVEhFIENBU0ggRElTSyBMT0FERVIh</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Eniac MaPuS bootblock 0.95</Name>
+    <Recog>AC9cL1xhUHVTAlYwLjk1</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Eniac MaPuS bootblock 1.32</Name>
+    <Recog>AAAAAAAAAC9cL1xhUHVTIFYxLg==</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Eniac MaPuS bootblock 1.33</Name>
+    <Recog>RC9cL1xhUHVTIFYxLjMz</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Equinox BootMenu-loader</Name>
+    <Recog>KioqIEVxdWlub3ggQm9vdG1lbnUtTG9hZGVyIENvZGVkIEJ5IFByb2N5b24vRXF1aW5veCBGaW5uaXNoIERpdmlzaW9uIDE5OTEgKioqIAAA</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Exceed-Confustion TrackLoader 1.2</Name>
+    <Recog>VHJhY2tMb2FkZXIgMS4yIGNvZGUgYnkgRXhjZWVk</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Excrement Virus</Name>
+    <Recog>IGgAFnAATnVkb3MubGlicmFyeQBFWENSRU1FTlQALXwAB/R6AC5B7gAiQkByF9BYUcn//EZAMIBOdWEAAOoseQAAAAQIOQAGAL/gAWYOLXwAAAAAAC5hAP/OTnVhAP/AIHwAB/TCse7+OmcUM/xO+QAH+AAj7v46AAf4Ai1I/jpOdQypAAAEAAAkZga56QAoZwZO+QAH+ABClGEAAyQMlERPUwBmKi15AAf4Av46I/wAAAAAAAf4Akjn//4MrEVYQ1IA</Recog>
+    <Class>v</Class>
+    <Notes>Also called Excrement or USSR 492 Virus.Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/excrement-sen.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Exorcist Satan Virus</Name>
+    <Recog>TnVEYXJrIGlzIHRoZSBuaWdodCwgYW5kIHNvIGlzIHlvdXIgbWluZCEgICBZb3UgYXJlIG5vdyBwb3NzZXNzZWQgYnkgdGhlIFNBVEFOIHZpcnVzISAgIERpYWwgMjIzMDQ5NDAsIGFuZCBhc2sgZm9yIHRoZSBFWE9SQ0lTVCEgICAiRG9taW5pcXVlIGV0IHNwaXJpdHVzIGV0IHNhbmN0dXMiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgTG9uZyBsaXZlIHRoZSBhbnRpLWNocmlzdCwgYW5kIHBsZWFzZSBkb24ndCBmb3JnZXQgdG8gdHVybiB0aGUgbGlnaHRzIE9GRiEgICBSZWdhcmRzIGZyb20gVGhlIEV4b3JjaXN0IGFuZCBTQVRBTiFkb3MubGlicmFyeQAgICA2NjYgLSA2NjYgOgAAAHf/</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Alien New Beat virus.Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/exorcist.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Extreme Virus</Name>
+    <Recog>TnVpbnR1aXRpb24ubGlicmFyeQAAsBVUSEUgRVhUUkVNRSBBTlRJLVZJUlVTICBIQSBIQSAhISEAAQDIKUJBQ0sgVE8gTElWRSBCQUNLIFRPIFJFQUxJVFkAAQCIPVNJQ08gREUgTU9FTCAgQkVSR0VSV0VHIDEwMCAgQ0FMTCAwNzItMTE0ODE2AAAA</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/extreme.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Fast Eddie Virus</Name>
+    <Recog>0mRvcy5saWJyYXJ5AEZFOTFD+v/uTq7/oCBAIGgAFnAATg==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/fasteddie.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Fuck Device Virus</Name>
+    <Recog>Y2UAAAAAAABpbnB1dC5kZXZpY2UAAAAAAABmdWNrLmRldmljZQA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/fuckdevice.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Gadaffi 2 Virus</Name>
+    <Recog>REFGR2RlckZFSFlyd3Rlb2hybGRoa2psO2tqU0ZER2RzZmhnICAgc2RmaGdkc2ZnaDtrO2xrZnNkZ2xrZmRnREZHU2RmZyAgICAgICBzZGZnc2RmZ1NBREZHZHNmZ2NlZGFzZmdBRFNGR2FzZGZnZmRhZnNnYWZkZ2ZkZmZmZiAgfAA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/gaddafi2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Gandalf's Rache Virus</Name>
+    <Recog>cEjn//5hJEzff/9D+gAQTq7/oCBAIGgAFnAATnVkb3MubGlicmFyeQA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/gandalf.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>GigaBoot 2.0 [element detection]</Name>
+    <Recog>R2lnYUJvb3Qs</Recog>
+    <Class>u</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>GrandBoot v1.1</Name>
+    <Recog>R3JhbmRCb290IFYxLjEK</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>GRC Boot-picture v1.0</Name>
+    <Recog>Qm9vdC1waWN0dXJlIGJvb3QtYmxvY2sgdjEuMCBieSBHUkMA</Recog>
+    <Class>pic</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Gremlin 2 (ZEST) Virus</Name>
+    <Recog>aW5wdXQuZGV2aWNlAGRvcy5saWJyYXJ5AGludHVpdGlvbi5saWJyYXJ5AABI5//+YRBB+gBIYRxhCEzff/9gAP9QQfoAOEP6AJAKGABBs8hm+E51SOf//ipILHgABEP6/7lwAE6u/dggTSxAcgAgARIYTq7/pkzff/9OdQdBoU4ADAgGAGECDgwRFBUIDwZhETMkMiQvNTJ7Qb5AQWIVKSRhBhMEDA0ID2EXKDM0MkG+Qfl2AC0tYQIuJSRhaSJoYXB4eXhhAzhhEigsLi9hEy4iKiwgL0FBRgDwD1ouRS5TLlQgaXMgdGhlIEIuRS5TLlQgVmlydXMtS2lsbGVyIGV2ZXIgbWFkZSEhISBmaW5kcyAyMTEgVmlydXNlcyBpbmNsdWRpbmcgdGhlIGRhbmdlcm91cyBOYXN0eS1WaXJ1cyAhISEAB/gEAAf4AA==</Recog>
+    <Class>v</Class>
+    <Notes>Clone of L.A.D.S Virus Hunter Virus. 
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/lads-zest.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Gurke Virus</Name>
+    <Recog>ZQAAgkn6A7cGFAABEBQCAAAfZnAoTUv6AmRgaEjn//wseQAAAAROrv+IS/r/xgaVAAAAAUX5AAfoAN38AAfliiB8AAfySEP6/3gwPAD/QppCnkKaINlRyP/2M/wB9AAH9kZOuQAH8whD+v9iL0kAOCK8Q/oAGE6u/4JM3z//TnVL+gAwLHkAAAAELXwAB/J+ACotfAAH8wgALkKAQe4AIjI8ABbQWFHJ//xGQD1AAFJO1SA8AAAEAEP6/wZOrv80QfoARLH5AAAAaGcQI/kAAABoAAfzzCPIAAAAaEH6AGqx7v46Zwwj7v46AAf1AC1I/jpOdUjnwMZL+v/GYQD/hkzfYwNOdWHsSOeAgAy5AAAABQAH8nplJgR5AAEAB/ZGZhwQOQDf8AYCAAAfBgAADxPAAAf2RxP8ABEAv+wBTN8BAU75APwM4mGqIGkAFCBoAAoMEAB0ZgABHgwoAGQABWYAARQvDChJYQABDEjn//QiTAwpAAsAHWcSDCkAAgAdZwoMKQADAB1mAADEICkALAyAAAAEAGQAALYCQAH/ZgAArgwpAAIAHWZQSqkALGZKJGkAKAyqYWNrZAOyZxQMrwD8AAAAOGQyDKpN+gCuAAxmKEH6/ewwPAAYNNhRyP/8MDwA5kJaUcj//CBpACghfEP6ABgADGEAAF5B+v3EYQAAVkHpABwwPAA=</Recog>
+    <Class>v</Class>
+    <Notes>Also known as Unknown 4 Virus
+Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/gurke.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>GX Team Virus</Name>
+    <Recog>8wBOrv+mLHkAAAAEIk5Orv5iE/wA/gC/4AFM33//TnNpbnR1aXRpb24ubGlicmFyeQBBh4yOoqq0YbK2qmG3sKqtIWGAgIRoprS1Ya2mYa+wtremorZhl4qTlpRhpaZhiJlvlYaCjmFiYkFCQaqYgoKCiYliYY2mtGG0oq2itqW0YmGNprRhb29vaYqvtLattaa0YaWqt6aztKa0akFCQkGkiaZiiaZiYZSKjYaPhIZhe0FCQbmwiJlvlYaCjmGmr7WzpmGmr6eqr2Gloq+0Ya2iYa0qqKavpaZhb29vQUJCWryDmoZiYmJBQQAseQAAAAQtfAAH9QACJk6u/ZwtQAIqLXwAB/Ui/joseQAAAAQtfAAH9+wALkKAQoFB7gAiQkByF9BYUcn//EZAMIBOdSx5AAAABEKuACpCrgImTq79nC1AAio=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/gxteam.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>H.C.S 4420 1 Virus</Name>
+    <Recog>DLlILkMuAAfsJGYYDHkAAwAH7C5tDmAmSC5DLlMgNDIyMAADQfr/zkP5AAfsADA8AQAi2FHI//xOuQAH7IhD+QAH7u4seQAAAAROrv+gIEAgaAAWQoA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/hcs-1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>H.C.S 4420 2 Virus</Name>
+    <Recog>DLlILkMuAAfsJGYcDHkABAAH7C5lEmA8SC5DLlMgNDIyMAAEAA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/hcs-2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Happy New Year 98 Virus</Name>
+    <Recog>aW50dWl0ZG9zLmxpYnJhcnkAPD4gSGFwcHkgTmV3IFllYXIgOTggPD4A</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/hny-bb.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Hoden 33.17 Virus</Name>
+    <Recog>Z3JhcGhpY3MubGlicmFyeQAAZG9zLmxpYnJhcnkAICAgICAgICAgICAgSE9ERU4gVjMzLjE3ICA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/hoden-3317-org.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Holodream BootLoader v3.3</Name>
+    <Recog>SE9MT0RSRUFNL1RFQU0gMTcgUFJPRFVDVElPTio=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>HQC Cracking Game FloppySpeeder</Name>
+    <Recog>3/CWM/yBAADf8JYseQAAAARD+gPOTq7+aCPAAAcEHk6u/3wsegO4QfoDyjA8AAEyPAFgNDwAyE6u/noj/AAFAAAABwQ8Q/oD3E6u/zoj/AAHBDQABwRoQ/oDyk6u/9BL+g68Q/oDvkKAQoFCgkKDMB0yHTQdNh0EQQARBEMAEU6u/s67/AAHD95m2C18AAcY6AAyI/wABxAyAAcPWjA8YABRyP/+YQAIoDP8QAAA3/CaI/kAAABsAAcDvCP8AAcBEgAAAGwz/MAQAN/wmmAAArBI5//+MDkA3/AeM8AA3/CcCAAABGYEYAACjC48AAAAizY8SglB+hfkIPwsCf/+IPwBgAo=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Incognito Virus</Name>
+    <Recog>QfoCbiCuAiJOrv92TvoABkjn//4IOQAAAAAAAGcCTnUseQAAAAQgbgFeQ/oCZnADIhEEgZAVQ1QiwVHI//RD+gJSTq7+7EH6Aj4ggEP6AkRwAyIRBoGQFUNUIsFRyP/0Q/oCQkX6AI4jSgASIDwAAAAFTq7/WCA8AAAAZCI8AAEAAk6u/zogQEP6AfYiiBF8AAUACDF8AAMAHCB6Aeo+PAAkInBwACAJSoBnAAAaCKkABQBACKkABgBABkcABAxHADRmAP/eDAQA/mcAAAhM33//TnVM33//Q/r+XE6u/6BKgGcAAAwgQCBoABZwAE51cP9OdUjn//4seQAAAARB+gF8SpBnAAAUIlAIKQAHAEFnAAEMILwAAAAAPjwAJCB6AWYgcHAAIAhKgGcAAOYIKAAEAEBmAADcCCgABwBBZgAAwgioAAYAQAgoAAUAQGcAAMIiegEsJHoBLiNKABQjfAAABAAAJBN8AAAAHyN8AAAAAAAsE3wAAQAeIHJwACNIABgIqAAFAA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/incognito.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Indiana Jones Virus</Name>
+    <Recog>Li4uLi4uLi4uLi4uLi4uLi4uLi4uQW5kIHRoZSBHT0xERU4gU1VOIE9GIEFUSUNBICEuLi4uLi4uLi4uLi4uLi4=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Warhawk Virus.
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/warhawk-indiana.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Infector Virus</Name>
+    <Recog>ZG9zLmxpYnJhcnkAIUlOIUP6/+5Orv+gIEAgaAAWcABO</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Fast Eddie virus.
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/infector.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Inger IQ Virus</Name>
+    <Recog>LS0tSW5nZXIgSVEgVmlydXMgLSBFcnNtYXJrIDE5NTMtLS0gICAgICAgICAgICAgY29weSBpdAAA</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Byte Bandit virus.
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bbingeriq.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Ingo Virus</Name>
+    <Recog>aW5wdXQuZGV2aWNlAGRvcy5saWJyYXJ5AERFQVRILmxpYnJhcnkuLi4uAABI5//+YRBB+gBIYRxhCEzff/9gAP9QQfoAOEP6AJAKGABBs8hm+E51TnFOcU5xTnFOcU5xTnFOcU5xTnFOcU5xTnFOcU5xTnFOcU5xTnFOdQdBoU4ADAgGAGECDgwRFBUIDwZhETMkMiQvNTJ7Qb5AQWIVKSRhBhMEDA0ID2EXKERFSUNJREV2AC0tYQIuJSRhaSJoYXB4eXhhAzhhEigsLi9hEy4iKiwgL0FBRgDwD0lOR08gSVMgU1BFQUtJTkcgISEhAP8A/CNERUFUSCAtIERFSUNJREUgISEA/wDoN0dyZWV0cyBUTyBFVklMIENodWNrICEAAApPSCBMQU1FUiAhIQBHTyBGVUNLIFlPVVIgTkVTICEhISEAB/gEAAf4AA==</Recog>
+    <Class>v</Class>
+    <Notes>Clone of L.A.D.S Virus Hunter Virus
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/ingo.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Install it All custom boot by Bitfreak</Name>
+    <Recog>SW5zdGFsbCBpdCBBbGw=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Jackal Virus</Name>
+    <Recog>TnVncmFwaGljcy5saWJyYXJ5AP9OTyBWSVJVUyBPTiBCT09UQkxPQ0shICD/ZG9zLmxpYnJhcnkArgAH7gAAB+5QAOAABwDi7wB/D//+AYAA+QGCAPmAAf/+AYABFIwP//4BABIAlA///gEAAgCgD//+AYAA+aEP//4BgAAA/////kH6/rJD+QAH8AAmPAAAA/8S2FHL//wseQAAAARCgU6u/yjkiEKBTq7/OkP5AAfwANP8AAAB+Cx5AAAABCPu/joAB/PgLUn+Ok51LkouRS5SLkUuTS5ZLi8uQy5PLlIuTy5OLkEuIUJZIVRIRSFKQUNLQUwhMjAy</Recog>
+    <Class>v</Class>
+    <Notes>Also known as Jeremy Virus
+Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/jackal.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Jeremy Virus [I am Jeremy Your Friend]</Name>
+    <Recog>AE51Z3JhcGhpY3MubGlicmFyeQD/SSdBTSBKRVJFTVkuWU9VUiBGUklFTkQh/2Rvcy5saWJyYXJ5AK4AB+4AAAfuUADgAAcA4u8Afw///gGAAPkBggD5gAH//gGAARSMD//+AQASAJQP//4BAAIAoA///gGAAPmhD//+AYAAAP////5B+v6yQ/kAB/AAJjwAAAP/EthRy//8LHkAAAAEQoFOrv8o5IhCgU6u/zpD+QAH8ADT/AAAAfgseQAAAAQj7v46AAfz4C1J/jpOdS5KLkUuUi5FLk0uWS4vLkMuTy5SLk8uTi5BLiFCWSFUSEUhSkFDS0FMITIwMg==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/jackal.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Jinx Virus [decoded]</Name>
+    <Recog>egBKSU5YAHRyYWNrZGlzay5kZXZpY2UA</Recog>
+    <Class>v</Class>
+    <Notes>Non-functional version of Jinux Virus</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Joshua 1 Virus</Name>
+    <Recog>6bhmAACOLXkAB+vaAJQz/E75AAfpuCP8AAfqxAAH6bogPAAABPIiPAABAANOrv86IkAqSUH6/4hF+gNkEti1yGb6Qfr/ekP6AAiTyNvJTtVB+gNMQphCmEH6AwJD+gQ+YQACxHAlcv80PIABQfoDCkP6A4IiwXYAFhjpS4ZCMsMywlHI//IiwUKZYQAAKGEAAHhOrv+CQ/r/Ok6u/6BKgGcOIEAgaAAWcABM337+TnVw/2D2Tq7/iEjnwP4gPAAABAByAk6u/zpB+gLkIIBB7gFeQ/oDyE6u/uwgQGcgS/oCxiqo/+RL+gCWIU3/5EH6ArogrgCUQfoBci1IAJROrv+CTN9/A051QfoCqEPoAAggiUKoAAQtSAImMrxK/CNJAAJF6QAaI0oABhN8AAEAChN8ACEACxN8AAAADBN8APYADUfpABIjSwAOQqkAEkf6AewjSwAWQfoCfDF8AAEADkP6/lwhSQAQIXwAAATyABQtSAIiTq79nC1AAipOdSApACwMgAAAAABmAAC8ECkAHQwAAANnCAwAAAJmAACqLwggaQAYECgAQSBfE8AAv9EAEDkAv+ABCAAAA2cAAIoIAAACZwAAgkjnQP4seAAETq7/iBN8AAMAHSZpACgMqQAABAAAJGcgJEsmegHEI0sAKCN8AAAEAAAkQfr9xEP6/8AU2LPIZvokS0H6/bRD+gGQFNizyGb6YQAANEH6AYIMUP//ZxAGUAABMBAMQAAGZQQwvP//Qfr9mAaQAAAAAU6u/4JM338CIHoBXk7QIEsyPAD/QoBCqwAE0JhkAlKAUcn/+EaAJ0AABE51S/oBNAxV//9mIEv6ASgMVf//ZhZL+gEiBpUAAAABDJUAAHUwZQRhAAAIKnoBFE7VSOf/xEH6AUxD+gFKS/oBSCPNAN/xJDP8giAA3/CWMBAyEQZQAAQGUQAEYQAALgxQAcJlBDC8ACgMUQFoZQQyvAAoS/oAxAyVAAB+9GUGQpVCrf/8TN8j/051NAA2AeJK4UuEQzqCAkAAATYBBkMAKOw=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/joshua1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Joshua 2 Virus</Name>
+    <Recog>Q/oAGE6u/6BKgGcKIEAgaAAWcABgHlCa</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Kangaroo-DOS Autoboot System</Name>
+    <Recog>S0FOR0FST08tRE9TIEFVVE9CT09UIFNZU1RFTQ==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Kefrens 1 Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACBPaGggbm9vISEhIdKqLRdJIHRoaW5rIHNvbWV0aGluZyBpcyB3cm9uZyG+oEETYW5kIGV2ZW4gYmV0dGVyLi4uUFAEH1NvbWUgb2YgeW91ciBkaXNrcyBhcmUgc2lja24yWg5XYXRjaCBvdXQhjHgyFkJ5IEtlZnJlbnOCMjIWb2ZmY291cnNlISEh3G4AAE75AAAAAEEhU0NBIVNDQSFTQ0EhU0NBIVNDQSFTQ0EhU0NBIXIhIFNUQVJGSVJFL05PUlRIIFNUQVIAAAAA</Recog>
+    <Class>v</Class>
+    <Notes>Clone of SCA Virus
+Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/scakefrens1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Kefrens 2 Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACAgICAgICAgICAgT2hoIG5vbyEhISEgIEkgdGhpbmsgINKqLRcgc29tZXRoaW5nIGlzIHdyb25nISAgIL6gQRNhbmQsIGV2ZW4gYmV0dGVyLi4uUFAEH1NvbWUgb2YgeW91ciBkaXNrcyBhcmUgc2ljayAgICBuMloOV2F0Y2ggb3V0ISAgICCMeDIWQnkgS2VmcmVucyAgICAgICAgICAgIIIyMg==</Recog>
+    <Class>v</Class>
+    <Notes>SCA Clone
+Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/sca-kefrens-2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Khomeini Virus</Name>
+    <Recog>WW91ciBkaXNrKHMpIGhhcyBiZWVuIHBvc3Nlc3NlZCBieSB0aGUgS0hPTUVJTkkgVmlydXMhISEhIEV2ZW4gYWZ0ZXIgaGlzIGRlYXRoIGhlIHRha2VzIHJldmVuZ2UhISEgSEEtSEEtSEEtSEEgIA==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Killed Katrin Virus</Name>
+    <Recog>ACJCQHIX0FhRyf/8RkAwgE51QfoANrHu/jpnDCPu/joAB+5uLUj+Ok51CDkABgC/4AFmFGEAAKRKeQAH7m5mCEKuAC5huEKATnUMqQAABAAAJGYAAZi56QAoZgABkGHKZgRO7v44QpRhAAGCSOf//CA6/w6wlGYkQfoBdC1Q/jpCkCAsAASwuQAH7ARnDipJYRBB+v7sIkxhAP8WTN8//051QfoBWnBfQphRyP/8Ik0zfAABABxOrv44Ik0zfAADABwjfAAH7AAAKE6u/jgiTTN8AAQAHE7u/jhI5//+S/kA3/AAK3yYcaDBAI4rfABwAJAAkjt8EAABAEKtAQJCrQEIK3wAB+4uAIBCbQCIO3yDwACWQm0BgkP6AKxCgE6u/dgsQEf6ANgiS06u/zpB+gCKJ0gABBd8AAYAJyJLQfoAtnAITq7/xHB/CDkABgC/4AFn9lHI//QIOQAGAL/gAWc6CC0AAgAWZu5CKwAlF3wABgAnIktB+gBrcAhOrv/ECDkABgC/4AFm9iB5AAAABCF6AFz+OkK5AAfubjt8D/8BgituACYAgEzff/9OdQDgAAcA4u7i/////gAKAAoAAQAAAAfu4mdyYXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAIEthdHJpbiAATvkAAAAA/w==</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Killed virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/katrin.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Killed Virus</Name>
+    <Recog>QkByF9BYUcn//EZAMIBOdUH6ADax7v46Zwwj7v46AAfubi1I/jpOdQg5AAYAv+ABZhRhAACkSnkAB+5uZghCrgAuYbhCgE51DKkAAAQAACRmAAGYuekAKGYAAZBhymYETu7+OEKUYQABgkjn//wgOv8OsJRmJEH6AXQtUP46QpAgLAAEsLkAB+wEZw4qSWEQQfr+7CJMYQD/FkzfP/9OdUH6AVpwX0KYUcj//CJNM3wAAQAcTq7+OCJNM3wAAwAcI3wAB+wAAChOrv44Ik0zfAAEABxO7v44SOf//kv5AN/wACt8mHGgwQCOK3wAcACQAJI7fBAAAQBCrQECQq0BCCt8AAfuLgCAQm0AiDt8g8AAlkJtAYJD+gCsQoBOrv3YLEBH+gDYIktOrv86QfoAiidIAAQXfAAGACciS0H6ALZwCE6u/8Rwfwg5AAYAv+ABZ/ZRyP/0CDkABgC/4AFnOggtAAIAFmbuQisAJRd8AAYAJyJLQfoAa3AITq7/xAg5AAYAv+ABZvYgeQAAAAQhegBc/jpCuQAH7m47fA//AYIrbgAmAIBM33//TnUA4AAHAOLu4v////4ACgAKAAEAAAAH7uJncmFwaGljcy5saWJyYXJ5AGRvcy5saWJyYXJ5ACBLaWxsZWQgAE75AAAAAP8=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/killed.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>L.A.D.S. Virushunter Virus</Name>
+    <Recog>aW5wdXQuZGV2aWNlAGRvcy5saWJyYXJ5AGludHVpdGlvbi5saWJyYXJ5AABI5//+YRBB+gBIYRxhCEzff/9gAP9QQfoAOEP6AJAKGABBs8hm+E51SOf//ipILHgABEP6/7lwAE6u/dggTSxAcgAgARIYTq7/pkzff/9OdQdBoU4ADAgGAGECDgwRFBUIDwZhETMkMiQvNTJ7Qb5AQWIVKSRhBhMEDA0ID2EXKDM0MkG+Qfl2AC0tYQIuJSRhaSJoYXB4eXhhAzhhEigsLi9hEy4iKiwgL0FBRgDwD0wuQS5ELlMgVmlydXMgSHVudGVyAP8A/CNObyB2aXJ1cyBpbiBtZW1vcnkA/wDoN1ByZXNzIGFueSBtb3VzZSBidXR0b24AAApWSVJVUyBmb3VuZABMRUZUPUtpbGwgUmlnaHQ9TGVhdmUAB/gEAAc=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/lads-org.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Lamer Exterminator 1.5</Name>
+    <Recog>TnVw/2D6ZG9zLmxpYnJhcnkASOf//yx4AAROrv+IQfoADkX6Avk=</Recog>
+    <Class>v</Class>
+    <Notes>Also known as Lamer Exterminator 1a
+Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/lamer15.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Loricel Boot-Start loader</Name>
+    <Recog>AAAAAE6TTnFg/E513/wAAAAMSOfAADP8Dw8A3/GATN8AA0r8Tq7/ak75APgAACoG5Y0kc1AAIgpOdSRNIkggGQwAAPNmAP/MSplmAP/GIBkuAJ/8AAAADCZPUIlI5wAwPAdTRibKIBnliNXAUc7/9kzfDAAsPAAAAAAjygAAAAAgGQwAAOtmDmGkIBlCmlHI//xm+GDkDIAAAAPsZhphjiAZZ9YkGeWKJDMoACYZ1bI4AFOAZvZg6AwAAOlmDmEA/24gGQ==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Lovemachine 90 Virus</Name>
+    <Recog>VEhJUyBCT09USU5UUk8gV0FTIE1BREUgSU4gMiBNSU5VVEVTLCBBTkQgQUxMIElUIERPRVMgSVMgVE8gU01BU0ggWU9VUiBCT09UQkxPQ0shISBIQS1IQS1IQS1IQSEhISEhISAgICBNQURFIEJZICAgTCBPIFYgRSBNIEEgQyBIIEkgTiBFJzkwICAg</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the Warhawk virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/lovemachine.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>LSD Virus</Name>
+    <Recog>RE9OJ1QgUEFOSUMsIE1hcmwgb2YgTFNEIGlzIEhlcmXSqi0XVGhlIFZpcnVzIHdhcyBTdHJvbmcgISG+oEETQnV0IExTRCBpcyBTdHJvbmdlclBQBB9UaGFua3MgU0NBIGZvciB0aGlzIGdyZWF0IENvZGUubjJaDkhpIE96eiAmIFJlYmVsjHgyFlNlcnZvICYgU3RvcmVyb29tIEJveSGCMjIWTm93IGJhY2sgdG8gdGhlIEJvb3QhIdxuAAA=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the SCA virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scalsd.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>LSD Virus [Ben Chew is Here]</Name>
+    <Recog>RE9OJ1QgUEFOSUMsIEJFTiBDSEVXIElTIEhFUkUgICDSqi0XSSBOT1cgUFJFU0VOVCBUSEUgTkVXIFZJUlVTIFdISUNIIEkgQ1JFQVRFRCBTUEVDSUFMTFkgRk9SIFlPVSBNWSBEQVJMSU5HIERBVklEIFJPQkVSVFMsWU9VIENBTiBHRVQgUklEIE9GIFRISVMgQ09PTCBTUFJFQUQgSUYgWU9VIFdBTlQgQlVUIEkgV0lMTCBHRVQhIdxuAABO+QAAAABBIU1ZIE9XTiBCQUNLIEVWRVJZIFRJTUUgSEEgISE=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the SCA virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scalsd.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Mad I Virus</Name>
+    <Recog>SW5mZWN0ZWQAYnkATUFEAFZpcnVzACBpbiAgOS45MC5ieQBIQUNLAuImYENSQUNLAEdtYmggOgA=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the Forpib virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bb-mad.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Mad II Virus</Name>
+    <Recog>TnVkb3MubGlicmFyeQBncmFwaGljcwBsaWJyYXJ5GxsQAAAAISBZb3UAa25vdwBhbGwAdGhlAE1BRABWSVJVUwAhISEAQnV0AE1BRABJSQBWSVJVUwBpcwBiZXR0ZXIAISEhIiAgVVNFAFRIRU0AIQBCeQBIYWNrZXIAJgBDcmFja2VyAEdtYmgAR0VSTUFOWSAgIA==</Recog>
+    <Class>v</Class>
+    <Notes>Gadaffi Virus Clone
+Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/mad2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Mailman Cracked</Name>
+    <Recog>VEhFIE1BSUxNQU4gUFJFU0VOVA==</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Mailman of Paradox Presents Message</Name>
+    <Recog>VEhFIE1BSUxNQU4gT0YgUEFSQURPWCBQUkVTRU5UUw==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Manfredi Bootloader v1.10</Name>
+    <Recog>Qm9vdGxvYWRlciB2MS4xMCBieSBNYW5mcmVkaSBELg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Manfredi D InstallatorC v1.0 Bootloader</Name>
+    <Recog>SW5zdGFsbGF0b3JDIHYxLjA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Manfredi Installator v1.0 bootloader</Name>
+    <Recog>SW5zdGFsbGF0b3IgdjEuMCBieSBNYW5mcmVkaSBELiCpIDE5OTAK</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Master Boot 1.2</Name>
+    <Recog>TUFTVEVSIEJPT1QgdjEuMgA=</Recog>
+    <Class>u</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Maze Loader</Name>
+    <Recog>TE9BREVSIENPUFlSSUdIVCBNQVpF</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Megamaster - MGM89 Virus</Name>
+    <Recog>TUdNODkA</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Megamaster - MGM89 Virus [decoded]</Name>
+    <Recog>U3VycHJpc2UhISEiG1lvdXIgQW1pZ2EgaXMgY29udHJvbGxlZCBieW4KTUVHQU1BU1RFUg==</Recog>
+    <Class>v</Class>
+    <Notes>Non-functional</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>MEXX Virus</Name>
+    <Recog>SGVsbG8gdGhlcmUuLi4gSGVyZSBJJ20gYWdhaW4uLi7Sqi0XSSd2ZSBpbmZlY3RlZCB5YSBEaXN4ICG+oEETSSdtIGEgc2ltcGxlIFZJUlVTIFBQBB9hbmQgSSBjYW1lIGZyb20gYSBncm91cCBjYWxsZWQgbjJaDiAtLS0gTUVYWCAtLS0gjHgyFiBZZWFoLCByZXNldCBub3cgISEhICCCMjIWT3IgSSB3aWxsIGluZmVjdCBtb3JlIdxuAABO+QAAAABYWE1FWFhNRVhY</Recog>
+    <Class>v</Class>
+    <Notes>Clone of SCA virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/mexx.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>MFM Disk Loader</Name>
+    <Recog>TUZNIERpc2sgTG9hZGVyIChDKTE5OTUgTGVlQ0ggLyBOZXJWZSBhWGlz</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Move Bootintro Coder</Name>
+    <Recog>ICBNIE8gViBFICA=</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>NightShift Highscore bootblock</Name>
+    <Recog>RklYSVQAMDAwNTAwMAAwMQA=</Recog>
+    <Class>ga</Class>
+    <Notes>Bootblock overwritten by highscore information from Lucas Films Nightbreed game</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>False</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Northstar 1 Virus</Name>
+    <Recog>FBBWSVJVUyBkZXRlY3RlZCBvbiB0aGlzIERpc2suIFJlc2V0LFdyaXRlUHJvdCBPRkYuUmUtSW5zZXJ0LgD/AIIjQW50aVZpcnVzIChDKTE5ODggU1RBUkZJUkUgLyBOT1JUSCBTVEFSAAAAFBBPTEQgQW50aVZpcnVzLiBQbGVhc2UgUkVTRVQgYW5kIElOVkVSVCBXcml0ZVByb3QgZm9yIFVQREFURS4gAP8AgiNBbnRpVmlydXMgKEMpMTk4OCBTVEFSRklSRSAvIE5PUlRIIFNUQVIAAAAA</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/northstar1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Northstar 1 Virus [Rad-Man Update]</Name>
+    <Recog>FBBWSVJVUyBkZXRlY3RlZCBvbiB0aGlzIERpc2suIFJlc2V0LFdyaXRlUHJvdCBPRkYuUmUtSW5zZXJ0LgD/AIIjTk9SVEhTVEFSIEFudGlWaXJ1cy4gVXBkYXRlIGJ5IFJBRC1NQU4hAAAAFBBPTEQgQW50aVZpcnVzLiBQbGVhc2UgUkVTRVQgYW5kIElOVkVSVCBXcml0ZVByb3QgZm9yIFVQREFURS4gAP8AgiNOT1JUSFNUQVIgQW50aVZpcnVzLiBVcGRhdGUgYnkgUkFELU1BTiEAAAAA</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/northstar1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Northstar 2 Virus</Name>
+    <Recog>VklSVVMgRGV0ZWN0ZWQgb24gRGlzayEgU1RBUkZJUkUvTk9SVEggU1RBUgAAAH4MT0xEIEFudGlWaXJ1cy4gIFNUQVJGSVJFL05PUlRIIFNUQVIAAABQDE15IEFudGlWaXJ1cyBpcyBCZXR0ZXIhIFNUQVJGSVJFL05PUlRIIFNUQVIAAAA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/northstar2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Northstar Viruschecker Virus</Name>
+    <Recog>PFNUQVIjwAAH/wBCgE51M/wPAADf8YAwPP//M/wPAADf8YBRyP/2QrkAAAicQrkAAAakI/kA/AAEAAAAgE5AZG9zLmxpYnJhcnkAV2hvIGNhbiB5YSBjYWxsPyBUaGUgVmlydXNCdXN0ZXJzIDoqKioqIE5PUlRIIFNUQVIgKioqKlZpcnVzQ2hlY2tlciBieSBTdGFyZmlyZS4AAA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/northstar-checker.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Northstar Viruschecker Virus [updated]</Name>
+    <Recog>3/CWQoBOdUK5AAfv8DP8TnEAB+xMI/xOcU5xAAftgkK5AAUAACA8AAAAYwh5AAEAv+ABIjwAAKAAUcn//lHI/+xOdWRvcy5saWJyYXJ5AFdobyBjYW4geWEgY2FsbD8gVGhlIFZpcnVzQnVzdGVycyA6KioqKiBOT1JUSCBTVEFSICoqKipWaXJ1c0NoZWNrZXIgYnkgU3RhcmZpcmUuAAA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/northstar-checker.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>NTBoot bootloader</Name>
+    <Recog>TtJCb290IGJ5IFN0ZXZlIEZhYmlhbi4gQ29udGFjdCBtZSA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Obelisk 1 Virus</Name>
+    <Recog>AEQtSf46TnUMqQAABAAAJGYcSqkALGYWuekAKGYQDGkAAgAcZw4MaYACABxnBk75AAAAAEKUYfYMlERPUwBmdEjn//wgOv8+sKwABGdiIEwwPAH/DFhOrmYGDFD/oGcGUcj/8mBKQfr/yLH8AAf8sGQ+LVD+OkKQKEkzfAABABxOrv44M3wAAwAcI3wAAAQAACRB+v7sI0gAKEKpACxOrv44M3wABAAcTq7+OGEA/z5M3z//TnVI5//8Im8APDN8AAkAHEKpACROrv44Tq7/fEP6AJhOrv5oLw4sQC8uADJB+gBIQ/oAoiAJMUAAMkhAMUAALi1IADIz/IGAAN/wlj48AMhOrv7yCDkABgC/4P9Xz//yLV8AMiJOLF9Orv5iTq7/dkzfP/9OdQGAAAABABIAAQIAAAEIAAAAkgA4AJQA0ACOkIEAkJzBZA///gGADAABgg//AOAAAADiAADID//+AYAP8P////5ncmFwaGljcy5saWJyYXJ5AGRvcy5saWJyYXI=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/obelisk1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Obelisk 2 Virus</Name>
+    <Recog>SEkhIEknTSBUSEUgT0JFTElTSyBDUkVXIFZJUlVTIYdkBVJFQURZkYwDU0VUeLQIRk9STUFUISF0cmFja2Rpc2suZGV2aWNlAGRvcy5saWJyYXJ5AGdyYXBoaWNzLmxpYnJhcnkAAADgAAcA4oCMAYAAAAGCD/ABABIAAQIAAAEIAAAAkgA4AJQ=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/obelisk2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Overdrive Loader</Name>
+    <Recog>T1ZFUkRSSVZFIEJPT1QgQkxPQ0s=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Oxygene LDOS v1.0 loader</Name>
+    <Recog>LUxET1MgdjEuMCBieSBMZW9uYXJkL09YWUdFTkUtICAseAAEKm4AnCptACYq/AGAAA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Oxygene LDOS v1.1 loader</Name>
+    <Recog>LUxET1MgdjEuMSBieSBMZW9uYXJkL09YWUdFTkUtICBP7//gL0kAECI8AAIAAk6u/yg=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Oxygene LDOS v1.2 loader</Name>
+    <Recog>LUxET1MgdjEuMiBieSBMZW9uYXJkL09YWUdFTkUtICBP7//eL0kAECI8AAIAAk6u/yg=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Oxygene LDOS v1.3 loader</Name>
+    <Recog>TERPUyB2MS4zMCBBbWlnYS1MZW9uYXJkL09YWUdFTkVP7//eL0kAECI8AAIAAk6u/yg=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Oxygene LDOS v1.4 loader</Name>
+    <Recog>TERPUyB2MS40MCBBbWlnYS1MZW9uYXJkL09YWUdFTkVP7//eL0kAECI8AAIAAk6u/yg=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>OZAmiga Bootblock</Name>
+    <Recog>QfoAGEP5AAYAAHB/Itgi2FHI//pO+QAGAABwAEP6AA==</Recog>
+    <Class>pic</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Pandora Bootloader</Name>
+    <Recog>eAAETq7+ODA8ALkvDUvt/+pL7QAWDJVCT09UV8j/9EpAawA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Paradox Leeched Bootblock</Name>
+    <Recog>VEhJUyBGSUxFIFdBUyBMRUVDSEVEIEZST00hISE=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>PayDay Virus</Name>
+    <Recog>FBBKb2tlciBpcyBwcm91ZCB0byBwcmVzZW50OlBheURheSAhIFByb3RlY3MgRGlza3MgKEMpIEpva2VyIAD/AIIjVmlydXMgb24gZGlzayAhIFdyaXRlcHJvIE9GRiAmIExNb3VzZSAhAAAAFBBOb3JtYWwgZ3JlZXR6IHRvIDogRGV2aWwsU29sYW5vLFYyMDAwLFNoYWtlLEpvc2hpLFctMTMgJiBYQTEgAP8AgiNUaGFueCB0byBNaWNyb2JlcyBmb3IgbWVudGhhbCBoZWxwICEhIQAAAAA=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Northstar 1 Virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/payday.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Phenomena Enigma loader</Name>
+    <Recog>Q/gEAC1JACpyAEHuACI+PAAW0lhRz//8RkE9QQBSQfoCUj48AAoy2FHP//xB+gAuQ/gEHj48AQoy2FHP//xB+QADVQAwPAABMjwABCQ8lGNygS68AANVAE74BB5I5//+TfkA3/AAS/kAv9EASfkAv+ABPXwQAgCaPXyCEACWI8IAAAYuYQABYEp5AAAGMmwEYQABcmEAAYoIlQABCNUAAjP8AAUAAAYsYQAA8GEAAEpnCFN5AAAGLG7uU0FvMAiVAAIz</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Phil Dawson Boot It 1.0a loader</Name>
+    <Recog>VGhpcyBJcyBBIEJvb3QgSXQgdjEuMGEg</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>PLY2 Filesystem Loader</Name>
+    <Recog>UExZMg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Pong Virus</Name>
+    <Recog>AFBPTkcgYnkgUmF5bW9uZCBmb3IgTG9pc2UhIEknbSBzbyBpbiBsb3ZlIHdpdGggeW91LiBQbGVhc2UgbG92ZSBtZSB0</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark - https://www.vht-dk.dk/amiga/desc/txt/rastenbork-2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Powerbomb Virus</Name>
+    <Recog>UE9XRVJCT01CIFNZU1RFTVMgUFJFU0VOVFM6IEJZVEUgQkFORElUIFYyLjAgISEhQ09QWVMgOgA=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bbpowerbomb.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Prism-Illusion Illegal Disk Bootloader</Name>
+    <Recog>SUxMRUdBTCBESVNLIGJvb3QgbG9hZGVyIGJ5IFBSSVNNLUlMTFVTSU9O</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Psionic Systems BootLoader [1993]</Name>
+    <Recog>KGMpIFBzaW9uaWMgc3lzdGVtcyAxOTkz</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>RA DosFormat-Loader and RamDisk</Name>
+    <Recog>LSBET1NGb3JtYXQtTG9hZGVyIGJ5IEEuSGVsbHdpZyAtLS0=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>RAF Virus</Name>
+    <Recog>REVJTiBCT09UQkxPQ0sgSVNUIEtBUFVUVCAgIERJRVNFIFZJUkVOIElTVCBESUUgTkVVRSBWSVJFTiBBTSBESUUgQU1JR0EgVk9OIFJPVEUgQVJNRUUgRlJBS1RJT04uICAgIEEgVklSVVMgQSBEQVkgS0VFUFMgVEhFIEJPT1RCTE9DS1MgQVdBWSEhISEhISAgIFJBRgAsKA==</Recog>
+    <Class>v</Class>
+    <Notes>Clone of Warhawk Virus. https://www.vht-dk.dk/amiga/desc/txt/warhawk-raf.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Random Access - The Nederlands boot</Name>
+    <Recog>AJojSwCEM0UAijN8g4AAljI8AMgoPAAODwAqPAAQAQB2AAgpAAQAH2dAM3wAEACcN0QACkITCCkABwAGZwQWvACAM0QAiphFSEXYRUhESEVRzAAWODwADuhdZALoXUhF6F1kAuhdSEVIRAgpAAUAH2ewCDkABgC/4AFnAAByM3wAIACcI0oA4GEAAHphAAE2CCkABAAGZ/gzQwCKUcn/hCI8D/8HcDN8AIAAljA8AAMIKQAFAB9n+DN8ACAAnCNKAOBhAABAYQAA/FHI/+QwPAADM0EBgGcEBEEBEEhBM0EBgkqBZwgEQQERSEFgwjN8AQMAljN8gIAAljN8gDAAmmAAANpB+zAY1FBIQtRQSEIjQgCOVEMMQwA4ZzpOdQAAAAABAAEAAQACAAIAAgADAAMABAAEAAUABQAGAAYABwAHAAgACAAJAAkACgAKAAsACwAMAA0AQfr/rAhoAAYABAhoAAYACAhoAAAAEGcIMXwAOAAUTnVdQzF8AAAAFEH6/9YEaAAEABpB+v3CI0gAoCNIALAzfABkAKQzfABkALRIQ0hANjwAgDA8ADBIQEhDM3wfQACmM3wLuAC2M3yAAwCWTnVIQ+JL</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rastenbork 1.2 Virus</Name>
+    <Recog>ZG9zLmxpYnJhcnkAaW50dWl0aW9uLmxpYnJhcnkAQm9vdCBWaXJ1cyBQcm90ZWN0b3IgdjUuNABWZWN0b3JzIHdyb25nIQBCb290IGNvbnRhaW5zIFNDQSAob3Igc2ltaWxhcikgdmlydXMgIQBDb2xkAENvb2wARG9JTyBjaGFuZ2VkIQBBIE5QUyBwcm8=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/rastenbork-1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rastenbork 2.0 Virus</Name>
+    <Recog>UGFuemVyIHRvdGFsIGFudGkgdmlydXMgc3lzdGVtAFZpcnVzIGRlc3Ryb3llZCEA</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark - https://www.vht-dk.dk/amiga/desc/txt/rastenbork-2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Readylock [1987]</Name>
+    <Recog>UmVhZHlMb2NrIChjKSAxOTg3IFJhbmR5IExpbmRlbg==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>ReadyLock bootblock</Name>
+    <Recog>U0NDVEVNUD1SQU06</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Readysoft Bootloader</Name>
+    <Recog>UmVhZHlzb2Z0IEJvb3Q=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Reinhad Haslbeck - Best of Amiga Demos boot menu</Name>
+    <Recog>WENyCWDCIFRFVFJBR09OIA==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Reinhard Haslbeck Demonia bootmenu</Name>
+    <Recog>AqCaVEhJUyBESVNLIFdBUyBNQURFIEJZIFJFSU5IQVJEIEhBU0xCRUNLIEZPUiBULnUuQyEAAAM=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rene Virus</Name>
+    <Recog>s76yuyBXMDr/8jI8AcGxWNBBUcn/+k51AA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/rene.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Return of Starcom Virus</Name>
+    <Recog>TnV0cmFja2Rpc2suZGV2aWNlAFRoZSBSZXR1cm4gb2YgU1RBUkNPTSEhISEh</Recog>
+    <Class>v</Class>
+    <Notes>A Lamer Exterminator 5 clone</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Revenge 1.2 Virus</Name>
+    <Recog>wAfAB8AHwAfAd9x33Nu2+76v6v/+19b//n78fvwAAAAAUmV2ZW5nZSBWMS4yR0NvdW50IDoA</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Revenge Bootloader</Name>
+    <Recog>SOd/fyx4AAQz/EAAAN/wmgYuAAEBJjAuAJTAvAAAAPCwfADwZgAAQEHuAUIgUCJoABgqSUH6/6JF+g==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rob Northen ST Amiga Dual Format boot [1988]</Name>
+    <Recog>U1QgQW1pZ2EgRHVhbCBGb3JtYXQgRGlzayAoQylDb3B5cmlnaHQgMTk4OCBSb2IgTm9ydGhlbiBDb21wdXRpbmc=</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rob Northen ST Amiga Dual Format boot [1991]</Name>
+    <Recog>U1QtQW1pZ2EgRHVhbCBGb3JtYXQgRGlzayAoYylDb3B5cmlnaHQgMTk4OC05MQ==</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rob Northern Protection [1988]</Name>
+    <Recog>UHJvdGVjdGlvbiAoQylDb3B5cmlnaHQgMTk4OCBSb2IgTm9ydGhlbiBDb21wdXRpbmcuIEFsbCBSaWdodHMgUmVzZXJ2ZWQ=</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Rob Northern Protection [1989]</Name>
+    <Recog>UHJvdGVjdGlvbiAoQykgQ29weXJpZ2h0IDE5ODkgUm9iIE5vcnRoZW4gQ29tcHV0aW5nLiBBbGwgUmlnaHRzIFJlc2VydmVk</Recog>
+    <Class>cp</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>SCA Virus</Name>
+    <Recog>YXBoaWNzLmxpYnJhcnkAZG9zLmxpYnJhcnkAACBTb21ldGhpbmcgd29uZGVyZnVsIGhhcyBoYXBwZW5lZNKqLRdZb3VyIEFNSUdBIGlzIGFsaXZlICEhIb6gQRNhbmQsIGV2ZW4gYmV0dGVyLi4uUFAEH1NvbWUgb2YgeW91ciBkaXNrcyBhcmUgaW5mZWN0ZWRuMloOYnkgYSBWSVJVUyAhISGMeDIWQW5vdGhlciBtYXN0ZXJwaWVjZSBvZoIyMhZUaGUgTWVnYS1NaWdodHkgU0NBICEh3G4AAA==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Scarface 2 Virus</Name>
+    <Recog>AUIgUCJoABgqSUH6/7RF+gLiEti1yGb6Qfr/piAIQfoACiIIkoDbwU7VQfoCxkKAIMAgwGEAAD5hAACsQ/oCqE6u/6BKgGcAACQgQCBoABYELgABASZsCDP8wAAA3/CaIDwAAAAATN/+/k51IDz/////YPIz/EAAAN/wmgYuAAEBJkjnwP4gPAAABAAiPAAAAAJOrv86QfoCaiCAQe4BXkP6AjNOrv7sSoBnkCBASej/5Ev6AkYqlEH6AIgoiCAuAJRB+gI6IIBB+gGMLUgAlAQuAAEBJmwIM/zAAADf8JpM338DTnVB+gIeQ+gACCCJQqgABC1IAiYyvEr8I0kAAkXpABojSgAGE3wAAQAKE3wAIQALE3wAAAAME3wA9gANR+kAEiNLAA4jfAAAAAAAEkf6AWYjSwAWTq79nC1AAipOdSApACwMgAAAAABmAAECECkAHQwAAANnAAAyDAAAAmYAAO4vCCBpABgQKABBIF8TwAC/0QAQOQC/4AEIAAADZwAAzggAAAJnAADGSOdA/ix5AAAABDP8QAAA3/CaBi4AAQEmE3wAAwAdJmkAKCRLDKkAAAQAACRnAAAgJnoBRCNLACgjfAAABAAAJEH6/fJD+v/uFNizyGb6JEtB+v3iQ/oBEBTYs8hm+iBLMjwA/0KA0JhkAAAEUoBRyf/2RoAiKwAE0oBkAAAIBoEAAAABJ0EABEH6ANwMUP//ZwAAFAZQAAEwEAxAAAplAAAGMLz//0H6/ZwGkAAAAAEELgABASZsCDP8wAAA3/CaTN9/AiB6AKhO0Ev6AJwMVf//ZgAAJkv6AI4MVf//ZgAAGkv6AIYGlQAAAAEMlQAAJxBlAAAGYQAACCp6AHZO1Uv6AGhClU75APwAAEH6AFowEAxAAAJkAAASBlAAASx5AAAABGEA/cJOdTC8//9g7mRmQEBnZf8AAAAAAFNDQVJGQUNFAAAAAAB0cmFja2Rpc2suZA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/scarface2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Scoopex Info-Boot Message</Name>
+    <Recog>SW5mby1Cb290IG0=</Recog>
+    <Class>sc</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Sector Accessor v1.2 Loader</Name>
+    <Recog>U0VDVE9SIEFDQ0VTU09SIHYxLjI=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Sentinel Virus</Name>
+    <Recog>aAAWcABOdWRvcy5saWJyYXJ5AFNlbnRpbmVsIQAtfAAH9HoALkHuACJCQHIX0FhRyf/8RkAwgE51YQAA6ix5AAAABAg5AAYAv+ABZg4tfAAAAAAALmEA/85OdWEA/8AgfAAH9MKx7v46ZxQz/E75AAf4ACPu/joAB/gCLUj+Ok51DKkAAAQAACRmBrnpAChnBk75AAf4AEKUYQADJAyURE9TAGYqLXkAB/gC/joj/AAAAAAAB/gCSOf//gysU2VudABsZwYoSWEAAAhM33//TnUiTDN8AAEAHCx5AAAABE6u/jgiTDN8AAMAHCN8AAAEAAAkI3wAB/QAACgjfAAAAAAALCx5AAAABE6u/jgiTDN8AAQAHCx5AAAABE6u/jhO+QAH9hBhAABAYQAABE51NjwnEDg8A+guPAAAAAowAzIEADkAAgC/4AFRyP/+CjkAAgC/4AFRyf/+BEMD6AZEA+hRz//aTnUAOQACAL/gASY8AAAnECg8AAAD6C48AAAACjADMgQ=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: 
+https://www.vht-dk.dk/amiga/desc/txt/excrement-sen.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Silents Bootmenu (Delery)</Name>
+    <Recog>ZvZgAP9AZG9zLmxpYnJhcnkAVGhpcyBsb2FkZXIgd2FzIG1hZGUgYnkgRGVsZXJ5IC8gVFNMLi4uLi5mdWNrIG9mZiBKYW1waW4gKExhbXBpbikAAA==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Silmarils Boot Loader</Name>
+    <Recog>U0lMTUFSSUxTIEJPT1Q=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Sonja Virus</Name>
+    <Recog>JABCgU6u/zovACRAQfoAIEP6A6YmSRARsSEU0bPIZvgXIrfIZvoiXyACTq4=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/sonja.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Starlight I Virus</Name>
+    <Recog>V2VsY29tZSB0byBhIG5ldyBHZW5lcmF0aW9uIG9mIFZpcnVzZXMgISBUaGUgU1RBUkxJR0hUIFZJUlVTIHdhcyBwcm9ncmFtbWVkIG9uIDMvOTEgISEuLi4uIEhhaGEhISEgV2FpdCBmb3IgYSBtZWdhY29vbCBVcGRhdGUgZnJvbSB1cyAhISBGdWNrIG9mZiAhISEgIAA=</Recog>
+    <Class>v</Class>
+    <Notes>Clone of the Warhawk virus. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/starlight1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>StarRay loader by Logoton (Fake virus Warning)</Name>
+    <Recog>AN4AACQjfAABgAAAKCN8AAAsAAAsLHkAAAAETq7+OE75AAOAAADf8AA7fABgAYBwMmEAAkZgHGEAABxB+QAH7KSx7v46Zwwj7v46AA==</Recog>
+    <Class>fakev</Class>
+    <Notes>Appears to be a SCA virus with beginning overwritten with bootloader code
+From the game in TOSEC:
+StarRay (1988)(Logotron)(pre-release)[h Pentagon]</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Subway Bootloader</Name>
+    <Recog>U3Vid2F5IEJvb3Rsb2FkZXI=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Subway Fadeout</Name>
+    <Recog>AAAAAC8JQ/oAbE6u/mgiQCJpACYivACIAABCeQDf8IhD+gBGTq7/oCBAIGgAFiJfMDwP/3JwJDkA3/AEAoIAAf8ADIIAAA8AZgD/7DQBAkIAB2YAAAwEQAERM8AA3/GAUcn/1HAATnVkb3MubGlicmFyeQBncmFwaGljcy5saWJyYXJ5AAAA</Recog>
+    <Class>u</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Sunlight Bootloader</Name>
+    <Recog>U3VubGlnaHQgQm9vdGJsb2Nr</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Taipan Rattlehead DOS-Track-Bootsimulator</Name>
+    <Recog>JE6u/jhB+gAiQ/kAB/gAI8kAAADAMDwDlRLYRin//1HI//hO+QA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Team 17 Superfrog Highscore bootblock</Name>
+    <Recog>SVNDSElTQ0hJU0NISVNDSElTQ0hJU0NISVNDSElTQ0hJUw==</Recog>
+    <Class>ga</Class>
+    <Notes>Bootblock recording highscores for the Team 17 game Superfrog</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>False</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK Bootmenu</Name>
+    <Recog>QpkiTE6u/houPAAAWAAgB3ICTq7/OkqAZ1gmQCJNI0cAJCNLAChOrv44SgBmREjnARBOqwD0TN8CASx4AAROrv8uSgdnGkP6AFpwJU6u/dhKgGcMIkAI6QAGACJOrv5iQ/oANE6u/6AgQCBoABZwAGACcP9hBkzffv5OdU35AN/wAD18AREBgD18AgABAD18AAABEE51ZG9zLmxpYnJhcnkAZXhwYW5zaW9uLmxpYnJhcnkARfoBSiA8AP///8CaLwByAk6u/zovACJAIEp2AFDDeA96A3w/cAByAHQREhiyQm9akkKyfAAEbUZTQRLYUcn//GAaSkFmDnIPFBhmBtJDFBhn+tJCVEES2FHJ//xyABIYskRuKkXp9/8wAeRIlcAQGOVIlcAS2hLaEtrCRWcKEthTQWb6EhhgBhIYskRvtLJGbxpF6f//cB/AQeRIlcAQGOdIlcA0AepKU0JgLHQfskJvMsRBZg50HxIYZgbUQxIYZ/rUQUXp//9yABIYMAHkSJXAEBjtSJXAEtoS2lHK//x0AGCWskRvPCRJcAjAQepYwHz4AA==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK CrapBox Pack v1</Name>
+    <Recog>Z2gmQCJNI0cAJCNLAChOrv44SgBmVCJNM3wACQAcQqkAJE6u/jhI5wEQTqsBFkzfAgEseAAETq7/LkoHZxpD+gBgcCVOrv3YSoBnDCJACOkABgAiTq7+YkP6ADpOrv+gIEAgaAAWcABgAnD/YQZM337+TnVN+QDf8AA9fAERAYA9fAIAAQA9fAAAARA9fAAgAdxOdWRvcy5saWJyYXJ5AGV4cGFuc2lvbi5saWJyYXJ5AEX6AYY=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK CrapBox Pack v2</Name>
+    <Recog>Z3ImQCJNI0cAJCNLAChOrv44SgBmXiJNM3wACQAcQqkAJE6u/jhI5wEQTqsBWkzfAgEseAAETq7/LggHAAVnAmFcCAcABGcaQ/oAmnAlTq792EqAZwwiQAjpAAYAIk6u/mJD+gB0Tq7/oCBAIGgAFnAAYAJw/2EGTN9+/k51TfkA3/AAPXwBEQGAPXwCAAEAPXwAAAEQPXwAIAHcTnVOrv+IdAAmLgFCJkMmE2cmcgLCawAOZ/IgKwAQZ+wgQCAYIhhRgW8IIMIgwlGBbvhKgGbqYNRO7v+CZG9zLmxpYnJhcnkAZXhwYW5zaW9uLmxpYnJhcnkARfoBhiA8</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK CrapBox Pack v3</Name>
+    <Recog>Z3ImQCJNI0cAJCNLAChOrv44SgBmXiJNM3wACQAcQqkAJE6u/jhI5wEQTqsBVEzfAgEseAAETq7/LggHAAVnAmFcCAcABGcaQ/oAmnAlTq792EqAZwwiQAjpAAYAIk6u/mJD+gB0Tq7/oCBAIGgAFnAAYAJw/2EGTN9+/k51TfkA3/AAPXwBEQGAPXwCAAEAPXwAAAEQPXwAIAHcTnVOrv+IdAAmLgFCJkMmE2cmcgLCawAOZ/IgKwAQZ+wgQCAYIhhRgW8IIMIgwlGBbvhKgGbqYNRO7v+CZG9zLmxpYnJhcnkAZXhwYW5zaW9uLmxpYnJhcnkARfoBhiA=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK CrapBox Pack v4</Name>
+    <Recog>/k51TfkA3/AAPXwBEQGAPXwCAAEAPXwAAAEQPXwAIAHcTnV4Bk6u/4h0ACYuAUImQyYTZyYiBMJrAA5n8iArABBn7CBAIBgiGFGBbwggwiDCUYFu+EqAZupg1E7u/4Jkb3MubGlicmFyeQBleHBhbnNpb24ubGlicmFyeQBF+gGGIDwA////wJovAHICTq7/Oi8AIkAgSnYAUMN4D3oDfD9wAHI=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK CrapBox Pack v5</Name>
+    <Recog>KwAQZ+ogQCAYIhhRgW8IQphCmFGBbvhKgGbqYNJO7v92ZG9zLmxpYnJhcnkAZXhwYW5zaW9uLmxpYnJhcnkARfoBhiA8AP///8CaLwByAk6u/zovACJAIEp2AFDDeA96A3w/cAByAHQREhiyQm92kkKyfAAEbWJTQRLYUcn//GA2SkFmDnIPFBhmBtJDFBhn+tJCcAfAQURA0EBO+wAQEtgS2BLYEtgS2BLYEtgS2BLYEthRQWrscgASGLJEbipF6ff/MAHkSJXAEBjlSJXAEtoS2hLawkVnChLYU0Fm+hIYYAYSGLJEb5iyRm8aRen//3AfwEHkSJXAEBjnSJXANAHqSlNCYCx0H7JCb07EQWYOdB8SGGYG1EMSGGf61EFF6f//cgASGDAB</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TEK Demo loader</Name>
+    <Recog>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpJLHgABC48AAAsACAHcgJOrv86JEAiTSNHACQjSgAoTq7+OE7qAShOrv9qJm4BQihuAJzY/ACMKFQMbAAIABhm9ig=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Telstar Rattlehead DOS-Track-Boot simulator</Name>
+    <Recog>JE6u/jhB+gAiQ/kAB/gAI8kAAADAIDwAAANuRhAS2FHI//pO+QAB</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tenax Soft Game Boot Disk Loader [1994-1995]</Name>
+    <Recog>R0FNRSBCT09UIERJU0sgKEMpMTk5NA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Teque Bootloader v1</Name>
+    <Recog>ACLYUcj//E75AAfcAkH5AN/wADF8P/8Amk/6Axoz/AAAAN/xgEH4BAAwPB//QphRyP/8Q/kAv9AARfkAv+ABEA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tetrainstall Bootloader</Name>
+    <Recog>VEVUUkFJTlNUQUxMIEJPT1RMT0FERVI=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Timecircle Bootinstaller v2.0</Name>
+    <Recog>VElNRUNJUkNMRSBCT09USU5TVEFMTEVSIFYyLjA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TIMEX Bootloader</Name>
+    <Recog>VElNRVggQm9vdGxvYWRlcg==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TrackMaster V2.0 Bootloader</Name>
+    <Recog>VHJhY2tNYXN0ZXIgVjIuMA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Trade Find-A-File V1.0 Loader</Name>
+    <Recog>RmluZC1BLUZpbGUgVjEuMA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Trade Find-A-File V1.1 Loader</Name>
+    <Recog>RmluZC1BLUZpbGUgVjEuMQ==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Trade Find-A-File V2.0 Loader</Name>
+    <Recog>RmluZC1BLUZpbGUgVjIuMA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TRAX Bootloader</Name>
+    <Recog>VFJBWCAtLSBmYXN0IHRyYWNrZGlzayBlbXVsYXRvciBib290IGNvZGU=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TRG Virus Loader</Name>
+    <Recog>DSloCwfPDxBO9QxBTOcPBy+GLk8PCyJHDSkscw4uD/APBU71Da0sRw8BTvUPWSxHDxlBofKTIk8NJU71DAMvofKRTvUPQSJH8pEvMw8PCw8tMw8ODw1BofA1TvUN+y+PTuEOUUz1DptBofHjL09M9Q3TLafw60z1D0kuRvDrQeHwjU71Dd9FH2gJXB9BofCHb6dO9Q3LLyENKWgdvs9oGSAGLU9Npg8LLVAHzw8QLk8PCyJHDSkgNQ2fQXpIXQOmDw8NDw8jaA8Ps0WmDyNpAQMmDwwPEmgFAyYPDQ8SaQ8P80fob39O9Q1hH6YPEW4PD7MDJg8MDxJoXS9mDycvF7+18TFpDw93PycPTb918XdpLy/zzy8AFi5zTPUPFw8LLyYPKwtPDzzf8w8lTRdex/DzA6YPDwsPDytoDw9NL2YPFwcnDwsPT2kPDzt/D24PD51uDw+3QX4scw8PCw8PKyt1DuEsRQ8nPHMPDA8TI3YPCPMPTaYPI249fw5ua0PQAQlBegMmDw0PEmlfbisvZg8nPycOqb91DqFpAT8zDvAvZg8nTRdex/DzQXpD4AEJDwtH6A9NbistWCN3DwsfNQ6ZaQEDJg8IDwdp90Gh8AtvC0Gh8SlD0E0PQXogNQ5hQXpO5g8TSvUOnUWPaA3ORX8LK9dex/DzQXp7fW5sZGtmfGQha2p5ZmxqDw8swQ8I8w8jdw8LLHMPCPkPDycscw8J7w8PIyxzDw8NDw8rPHMPDQ8TQaHxN0718gkrdQ4dQuUPQz8zD/BuD/CnTvXzrU2PHxc7Mw8Bmw9qBRPzDyFexfD1bws/Mw8AXA8bFwMND25qCweNDwoTzV7H8P8rdQ/fTuUPaz8zDJQFFw8AXsfw9U2lDws/Mw/wTY3blWsNXY1ex/D3SY0qTfMLQXoDj/D3TOJpCT5zb90OoW8P8g9HZi9oenZ8Li4vWWY=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link:
+https://www.vht-dk.dk/amiga/desc/txt/trgloader.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Triangle 3532 Fast Menu Special Version (Zark)</Name>
+    <Recog>WkFSSyBPRiBUUklBTkdMRSAzNTMyIUH5AA==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Triangle 3532 Fast Menu Special Version (Zest)</Name>
+    <Recog>TnVkb3MubGlicmFyeQBGQVNUTUVOVSAoU1BFQ0lBTCBWRVJTSU9OKSCpIEJZIFpFU1QgT0YgVFJJQU5HTEUgMzUzMiAI</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tri-Format Disk 1991 v2</Name>
+    <Recog>Tq7/oEqAZwogQCBoABZwAE51cP9OdWRvcy5saWJyYXJ5AFRyaS1Gb3JtYXQgRGlzayBmaXJzdCBjcmVhdGVkIDE2dGggTWF5IDE5OTEgKEMpMTk5MSBSb2IgTm9ydGhlbiBDb21wdXRpbmcsIFVLLiBBbGwgUmlnaHRzIFJlc2VydmVkLiBGYXg6IDA0MjgtNzEzOTk5AAAA</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tri-Format Disk 1992 v2</Name>
+    <Recog>Tq7/oEqAZwogQCBoABZwAE51cP9OdWRvcy5saWJyYXJ5AFRyaS1Gb3JtYXQgRGlzayBmaXJzdCBjcmVhdGVkIDE2dGggTWF5IDE5OTEgKEMpMTk5MSw5MiBSb2IgTm9ydGhlbiBDb21wdXRpbmcsIFVLLiBBbGwgUmlnaHRzIFJlc2VydmVkLiBGYXg6IDA0MjgtNzA3NzcyAAAA</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tri-Format Disk 1993</Name>
+    <Recog>SoBnCiBAIGgAFnAATnVw/051ZG9zLmxpYnJhcnkAVHJpLUZvcm1hdCBEaXNrIGZpcnN0IGNyZWF0ZWQgMTZ0aCBNYXkgMTk5MSAoQykxOTkxLTkzIFJvYiBOb3J0aGVuIENvbXB1dGluZywgVUsuIEFsbCBSaWdodHMgUmVzZXJ2ZWQuIEZheDogMDQyOC03MDc3NzIAAAA=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Trilogy Mega Game Pack Menu</Name>
+    <Recog>VFJJTE9HWSBNRUdBIEdBTUUgUEFDSw==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Trion Fast-Menu v1.0</Name>
+    <Recog>PAAEQfr/eiJIQrAgAEKA5ElTQdCYZAJSgFHJ//hy/5KAI4EgAE51M3wAAgAcQqkALCN8AAAEAAAkI3wAAVAAACgh/E6UTtUAAEn6AAZO+AAAKnwAAVDiLHkAAAAETu7+ODN8AAIAHCN8AA2eAAAsI3wAABgAACQjfAABVAAAKE6u/g==</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tristar Double Action Loader v1.0</Name>
+    <Recog>RG91YmxlIEFjdGlvbiB2MS4wIMKpIEJ5IFZJTkNFIG9mIFRSSVNUQVI=</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tristar Red Sector Demo Boot</Name>
+    <Recog>UkVEIFNFQ1RPUiBJTkNPUlBPUkFUSU9O</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TRSI DMSCheck v1.00 Bootblock</Name>
+    <Recog>RE1TQ2hlY2sgVjEuMDAgYnkgTG9uZVdvbGYg</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TRSI DMSChecker v0.43 Bootblock</Name>
+    <Recog>RG1zQ2hlY2tlciB2MC40MywgSkhML1RSU2ld</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TRSI DMSChecker v0.43c Bootblock</Name>
+    <Recog>RG1zQ2hlY2tlciB2MC40M2MsIEpITC9UUlNpXQ==</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TRSI DMSChecker v0.43f Bootblock</Name>
+    <Recog>RG1zQ2hlY2tlciB2MC40M2YsIEpITC9UUlNpXQ==</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TSB Pack It Up! Loader</Name>
+    <Recog>f/9F+gEiQ/kAAwAAIhokGkfqAAC3yW8cJknXwbfKbxQmSknpAAAuAuSPUockTCjbU4dm+ipJ08HVwjAiLCJ+EJ5A7q4+AHYQeACzzW8AAM5hfmQgeAByCGEAAI4TAFHM//Zg5ngOcgVhZmUCcg5heNhAYOJhWmUGcgF4AWAYYVBlBnICeANgDmFGZQZyBHgHYARyCHgXYVDYQAxEABZnxG0CU0RhKmUGcgl0IGAQYSBlBnIFdABgBnIONDwCIGEo0EJH8QAAEyNRzP/8YAD/fFNHZhB+EDAG4o5IRjwiSEbiSE514o5OdTAG4q6eQW4I3kPuvjwi777SQcB7EAJOdQABAA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TUP Kill Da Virus III Installed</Name>
+    <Recog>S0RWSUlJIGJ5IE1pa2UgKFRVUCkgSGFuc2VsbAA=</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TUP Kill Da Virus V Installed</Name>
+    <Recog>S0RWICBWIGJ5IE1pa2UgKFRVUCkgSGFuc2VsbAA=</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>TurboDMS Check v1.00 Bootblock</Name>
+    <Recog>VHVyYm9ETVNDaGVjayBWMS4wMCBieSBMb25lV29sZiE=</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Tyrannovirus Rex Virus</Name>
+    <Recog>cEjn//5hAAPWYCAgVFlSQU5OT1ZJUlVTIFJFWCEgMDAwMDAw</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>UltraFox Virus</Name>
+    <Recog>R/kAB+oAAAAAAEf5AAfqADI8AAYwPAAaFNlRyP/8JAoGggAAAA0kQlHJ/+pOdfCOM/z21QDf8JAz/AA4AN/wkjwAAACGAAAAAcAAAAGNh8fAZ/PmMAA4BgAAEGYAAAGAAAAAA2AAAAGNh+fx9/f3cABsDwAAMMDsePPufD4+Ax2PMwGNgGAxsAYz4DxgDxmffM52zZmGZmNgB47Zu4GNgGfjN+YxwGbwGZmwMMZm/fmGZj88AwzZtYGNgGYz9gYz4GZgH5meMGZgwYGmZsMGAwwZsYH9/GY2Ngf3cGZgMNmDNT7wePDPZn58B54PMYD4/GY2NgPmMDzwMM6+GQAAAAAAAAAAAAAAAAAAAAAAAABB+v3+Q/kAB+sAMDwBACLYUcj//Cx5AAAABC18AAftNgAuQe4AIkJAchfQWFHJ//xGQDCATnUseQAAAAQIOQAHAL/gAWYSQq4ALk65AAftIk51TrkAB+0gQfkAB+1yse7+OmcMI+7+OgAH6zgtSP46TnUMqQAABAAAJGYGuekAKGcGTvkAB+s2QpROuQAH6zYMlERPUwBnAk51SOf//EH5AAfrBCAQsKwABGYITN8//051TnUoSSx5AAAABC15AAfrOP46IkwzfAABABxOrv44IkwzfAADABwjfAAABAAAJCN8AAfrAAAoI3wAAAAAACwseQAAAAROrv44IkwzfAAEABwseQAAAAROrv44TrkAB+4YTN8//051BnkAAQAH60AEeQABAAfrRDA5AAfrQAJAAA8MQAAAZwJOdTP8EgAA3/EAQrkA3/ECQrkA3/EIM/wAOADf8JIz/ADQAN/wlDP8LIEA3/COM/z0wQDf8JAz/A/wAN/xgiA8AAAAACJ8AAbqADI8B9AiwFHJ</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/scaultrafox.htm</Notes>
+    <KS>KS1.2</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Unknown of D.O.C Boot Intro</Name>
+    <Recog>KEMpIGJ5IFVua25vd24gb2YgRC5PLkMAAA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Vectors Loader</Name>
+    <Recog>TtIz/EAAAN/wmix4AARL+gAKQq4AJk6u/+JB+AACTnBO0Ejnf/5B+gDEQ/oA8HAAchggwCLAUcn/+ix4AASTyU6u/tpD+gDWI0AAEE6u/p5D+gCacAByAEH6AIBOrv5ESoBmZEP6AIZB+gCyI0gADjN6AFoAHCN6AFYAKCA6AFh+Ce+oI0AAJCA6AEjvqCNAACwseAAETq7+OEP6AFAsKQAgM3wACQAcQqkAJE6u/jhD+gBqTq7+mEP6ADJOrv4+cABM3w==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>VIP Hardloader v1.49</Name>
+    <Recog>RIkz/H//AN/wnE5zIEhBUkRMT0FERVIgVjEuNDk7IChjKSBUYmIsIFRoZSBW</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Virus Amor v1.0 Virus</Name>
+    <Recog>m5aMlN+MipmZmo2am9+cl56RmJqM3v/+/6rRvrG+37O+qq2+37KsrK/T376SkNKrmt+7kN+5ipGbkN+7kN+ymorfvJCNnhgckN7//v6vwb6JmpaNkN/Xr7Ct1t/fzsfQzs7QzsbGyd+e0bvR//798blW36+6srattry+</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/amor10.htm</Notes>
+    <KS>KS3.0</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Virus Amor v1.0 Virus [decoded]</Name>
+    <Recog>AAVkb3MubGlicmFyeQB0cmFja2Rpc2suZGV2aWNlAGludHVpdGlvbi5saWJyYXJ5AAD1DlZpcnVzIEFtb3IgVjEuMAABAA4eWW91ciBkaXNrIHN1ZmZlcmVkIGNoYW5nZXMhAAEAVS5BTkEgTEFVUkEgTVNTUCwgQW1vLVRlIERvIEZ1bmRvIERvIE1ldSBDb3Jh5+NvIQABAVA+QXZlaXJvIChQT1IpICAxOC8xMS8xOTk2IGEuRC4AAQIORqkgUEVNSVJJQ0EAAA==</Recog>
+    <Class>v</Class>
+    <Notes>Non-functional. Decoded version. https://www.vht-dk.dk/amiga/desc/txt/amor10.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Virus Fighter v1.0 Virus</Name>
+    <Recog>Z3BrZGIZf3h2cW10YxlvdGNqcH5/GQgfARkYMX53fBF1dm5/EXR2Y3QZbX4RfnYRDhg5c352bWd4a2xiEX1wYnB7dXR1GRgQMWp6cBFvcGNkahl4f398cmV8fRAxe2BldBl7cH99cGURb3BjZGoZeH9/fHJlfH0QMXB3cmNwdHh/eG10eHd+EXJ2fXQRf3Zkf305dVhKUnByenxiYhl7fX56cnR1GRgxd3B+eWUZGDF9fHhndBk5c2h8GRAQOVBfRUxQRVhWVx9dUFtDUEtA</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/virusfigther.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Virus Predator - JulieTick Virus</Name>
+    <Recog>M3xwAPweI27+Ov2CYRogX3AATnUgbgA2Inr/phMgv8hm+k/v9+BOc0H6/1ZKqP/kZwYgaP/kTpBB+v9GUij/4GEsQfoANCF4ACAAQiHIACAgPAAACCAiev9oTq7/NEqAZgpB+v+wIcgAgE5ATnVB+gBOLUj+Ok51SOfAxix4AARB+v+mIC4ALgyAAAfsPmcIscBnBCFA/zwtSAAuQe4AIkJAchfQWFHJ//xGQDCAYb5hAAFuTN9jA075AAAAAGFGZj4MKQACAB1mNmE0YQAA7mtiLwETfAAPAB1hJCIfSqkAIGZQYQAAghN8AAMAHUH6ApAjSAAoI3r+xAAkUij74U75AAAAACBpABQgaAAKDFB0cmYgLwkgaQAUQ/oAGkqpAC5mBiNo/+QALiFJ/+QiX0qpACxOdWHOZigMKQADAB1nCAwpAAsAHWYYICkAJLC6/mxlDmFmawphDkH6/iRSKP/hTvkAAAAALwpB+v4URfoCEDA8AP8k2FHI//xCqAE6QqgBgkKoAeQxfGEkAB7TqAA0k6gAOFJoADJTaAA6JGkAKCApACSwuv4UZQQgOv4OU4AU2FHI//wkX051SOcgOEKBSfr9vCBpACgmSEHoAAxF+v26NDwAJbUIVsr//Gc4DKsAB+wAABJmBghBAABgKAyrcyBieQAUZgYIQQAQYBgMqwAH9+AAQGYKNCsAMrRsADJlBAhBAB9KgUzfHAROdUv6/V4MLQAG/+BlIgwtAAL/4WUaMC0AMkpAZxICAAADZgwMLQBg/+JnBlJt/+JOdUJt/+IQOQDf8AMCAAAPZu47fAAG//AbfAAB//IrbgCs/+xD+gBELUkArGA8O3yAgACaQfoAjitIAKAwLv/wHXAA+v/y40g7cADuAKY7fAACAKQ7fABAAKg7fIIBAJYIeQABAL/gAU51Tfr8xkv5AN/wADt8AQAAljt8AIAAnFMu//JmKlNu//Bmojt8AIAAmjt8AAEAljt8gQAAlip4AAQrbv/sAKwIeQABAL/gAU51AAAm9zqEHUIXPhn6AA==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>VirusStomper V2 [decoded]</Name>
+    <Recog>Ym9vdGluZyA9IG1lbnUAOBxWaXJ1cyBWZWN0b3JzIEFyZSBDbGVhciEA/zgcIFZpcnVzIFZlY3RvcnMgQ29ycnU=</Recog>
+    <Class>u</Class>
+    <Notes>Decoded version of VirusStomper v2 [non-functional]</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>VKill v1.0 Virus</Name>
+    <Recog>Rfr+viNKACgkX0KpACwzfAADABxhAP86SOfAwGG+TNcDA06u/iZKgGAA/0Rh6mayKCkAIBYpAB5KgGcYQh1TgGb6I0QAIBNDAB5CKQAfTq7+hmCOR/r+arWLZvIMmkRPUwFn6gyaQ0hXIWcwR+sACLVLZ2gMkgA+VmlnGrBicBK3SlbI//xmBmEA/15gTkn6AdlwAGAMSfoBtWAESfoBm3ABYRBhYmcuYQD/PmcWSfoB02DuQqkAJDN8AAkAHGEA/1hOdUn6AV1KgGcESfoBPnD/YTRgBkqAZwD/aCI6/xq0gWUCJAGwnSr8wCAPGSr6/dhH+v3acCUa21HI//xyMpSBIAI=</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link: https://www.vht-dk.dk/amiga/desc/txt/vkill1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Warhawk Menue Loader</Name>
+    <Recog>Tq7+ODN8AAkAHEKpACROrv44M/yBIADf8JZOuQA=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Warhawk VHT2 Virus</Name>
+    <Recog>Z3JhcGhpY3MubGlicmFyeQBkb3MubGlicmFyeQAAAOAABQDiAAABgAAAAQASAACSADgAlADQAI4cgQCQ9MEBCAACAJYAIACWgQBWaXJ1cyBIZWxwIFRlYW0gQ2FuYWRhICYgRGVubWFyay4gQm9vdCBQcm90ZWN0b3IgdjEuMDIuIFRISVMgQk9PVEJMT0NLIElTIE5PVCBBIFZJUlVTLiBWaXNpdCB1cyBhdDogd3d3LnZodC5kay4gU3VwcG9ydCB1cyB3aXRoIG5ldyB2aXJ1cyBhbmQgdHJvag==</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/warhawk-vht2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Warhawk Virus</Name>
+    <Recog>Z3JhcGhpY3MubGlicmFyeQBkb3MubGlicmFyeQAAAOAABQDiAAABgAAAAQASAACSADgAlADQAI4cgQCQ9MEBCAACAJYAIACWgQBXQVJIQVdLIFNBWVMgOiBLSUxMSU5HIFlPVVIgRElTS1MgV0lUSCBPVVIgVklSVVMgSVMgQSBXT05ERVJGVUwgVEhJTkcgISBDT05UQUNUIA==</Recog>
+    <Class>v</Class>
+    <Notes>https://www.vht-dk.dk/amiga/desc/txt/warhawk-org.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Zenith Cracked Bootblock</Name>
+    <Recog>ICAgICAgX19fX19fL1wgX19fL1xfX19fX19fX18vXCAgX19fXzovICBcX19fX18gX19fX19fOl9fICAgICAgICAgICAgLlwgICAgXyAgXFxfICAgXyAgICAgXyAgXyBcfCAgICB8ICAvXF8gXyAgXFxfICAgIHwgIFwgICAgICAgICAgICBcXCAgX3wgICBcLyAgIHxfXy9cL3xcLyBcIFwgICAgfFwvICB8Xy8gICBcfCAgICB8ICAgXC4gICAgICAgICAgLi9cLyBfX19fL18gICBfXykgIFx8ICAgIFwgXF8gIHwgICAgfC8gICAgIFwgICAgXyAgICBcXC4gICAgICAuLy8gICAgfCAgICAgfCAgXC8gICAgXCAgICB8XCAgICB8ICAgIHxcICAgICAvICAgIHwgICAgLy8vICAgICAgXFxcX19fX19fX19fIHxfX19fX19fX19cX19ffCBcICBffF9fX198IFxfX18vfF9fX198ICAgLyAgICAgICAgICB+fn5+fn5+fn5+flx8fn5+fn5+fn5+fn5+fn5+flwvfn5+fn5+fn5+W1NLL00xMl18X19fL34gICAgICAgICAgICA=</Recog>
+    <Class>gs</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Turk 1.3 Virus [decoded]</Name>
+    <Recog>TnVpbnR1aXRpb24ubGlicmFyeQAUMjIgICAgQW1pZ2EgRmFpbHVyZS4uLiBDYXVzZTogVFVSSyBWSVJVUyBWZXJzaW9uIDEuMyEAAA==</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Laureline Male Virus [decoded]</Name>
+    <Recog>0g5UaGUgTGF1cmVsaW5lIFZpcnVzIFYxLjAAAQDyHkNvZGUgYnkgQ2F0IExvcmQAAQDKLFJlcG9ydDogMzAuMDUuOTMAAQDKPFNleDogTWFsZQABAMpETnVtYmVyIG9mIGNvcHk6IDAwMDIAAQDKTExhdXJlbGluZSBNYWxlIEZvdW5kOiAwMDAwAAEAylRMYXVyZWxpbmUgRmVtYWxlIEZvdW5kOiAwMDAwAAEAylxHaXJsIE1ha2VkOiAwMDAwAAEAymREaXNrIEZvdW5kOiAwMDAyAAEAymxEb3MgQm9vdCBGb3VuZDog</Recog>
+    <Class>v</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Turtlesmasher loader</Name>
+    <Recog>AAAAAAAAAAAAACBUaGUgYXV0aG9yIG9mIHRoaXMgc29mdHdhcmUgdXNlZCBUdXJ0bGVzbWFzaGVyLiBDb2RlZCBieSBIaW0gJiBNci5Dcm9vayBv</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Technoforce Boot'em 1.0 [fixed by Byte-Master]</Name>
+    <Recog>BEjn//5B+gDQIIlJ+gHoS/oA5CA8AAAEAHICTq7/OkH6AMAggCJUIBVOrv80YTxKlGbyM/yD8ADf8JYgegG4TpBJ+gGyS/oAriJcIB1nBk6u/y5g9Ezff/9D+gCOTq7/oCBAIGgAFnAATnVH+gBuIFNF+gBsPBIiXCodSkZnDhLYU0ZThWb0Jog0hk51IHoAUjw8AgBI5//+QfoASiAQBoAAAAIAIIAiegAuI0AALCN6ADAAKDN8AAIAHCN8AAACAAAkTq7+OEzff/9gsjP8Dw8A3/GAYPYAAAAAAAAAAAAAAAAAAAAAAgBkb3MubGlicmFy</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Technoforce Boot'em 1.0</Name>
+    <Recog>BEjn//5B+gDQIIlJ+gHoS/oA5CA8AAAEAEKBTq7/OkH6AMAggCJUIBVOrv80YTxKlGbyM/yD8ADf8JYgegG4TpBJ+gGyS/oAriJcIB1nBk6u/y5g9Ezff/9D+gCOTq7/oCBAIGgAFnAATnVH+gBuIFNF+gBsPBIiXCodSkZnDhLYU0ZThWb0Jog0hk51IHoAUjw8AgBI5//+QfoASiAQBoAAAAIAIIAiegAuI0AALCN6ADAAKDN8AAIAHCN8AAACAAAkTq7+OEzff/9gsjP8Dw8A3/GAYPYAAAAAAAAAAAAAAAAAAAAAAgBkb3MubGlicmFy</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Technoforce Boot'em 1.1</Name>
+    <Recog>BEjn//5B+gDUIIlJ+gHsS/oA6CA8AAAEACI8AAAAAk6u/zpB+gDAIIAiVCAVTq7/NGE8SpRm8jP8g/AA3/CWIHoBuE6QSfoBskv6AK4iXCAdZwZOrv8uYPRM33//Q/oAjk6u/6AgQCBoABZwAE51R/oAbiBTRfoAbDwSIlwqHUpGZw4S2FNGU4Vm9CaINIZOdSB6AFI8PAIASOf//kH6AEogEAaAAAACACCAInoALiNAACwjegAwACgzfAACABwjfAAAAgAAJE6u/jhM33//YLIz/A8PAN/xgGD2AAAAAAAAAAAAAAAAAAAAAAIAZG9zLmxp</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>True</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Black and White [element detection]</Name>
+    <Recog>AN/wmkH5AAQAAD48AGRCmFHP//wseQAAAARD+gHiTq7+aCxAQ/kABFAATq7/OkH6AbwjyAAEUARB+gHVQ/oBuiKIQ/kABFAAIDwAAAABTq7+nkP5AARQACA8AAABbCI8AAAABk6u/xBD+QAEUABF+gGIIFIgPAAAAAFOrv/ECDkABgC/4AFnAABMDDkAAQDf8AZmAP/qYQAATkH5AAQBkDA8AMfl4FHI//xB+gFQBlAAAQxQAAlmAP/GQlBB+gE6BpAAAAABIlAMEQAAZwD/amAA/4Az/MAAAN/wmiPuACYA3/CATnVB+QAEYAAg/ADgAAQg/ADiAAAg/AEAEgAgPCAh//4kPAAh//5hAABoIPz/3//+JDwrIf/+IDwAIf/+YQAAWiP8AARgAADf8IBB+QDf8AAxfJRxAI4xfJzhAJAxfAAkAQQxfAAoAJIxfADYAJRCaAECQqgBCEH6AFBD+gCMNBA+PAAeMOgAAlHP//owgk51Q/oANkX6AHKwgmcAACoyPAGAODwBgkhESEE4EUZEMhkgwCDBIMQGgAEAAACzymcA/9BgAP/UTnUP/w7uDd0NzAzMC7sKqgmZCYgIiAd3BmYFVQU=</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Blue [element detection]</Name>
+    <Recog>AN/wmkH5AAQAAD48AGRCmFHP//wseQAAAARD+gHiTq7+aCxAQ/kABFAATq7/OkH6AbwjyAAEUARB+gHVQ/oBuiKIQ/kABFAAIDwAAAABTq7+nkP5AARQACA8AAABbCI8AAAABk6u/xBD+QAEUABF+gGIIFIgPAAAAAFOrv/ECDkABgC/4AFnAABMDDkAAQDf8AZmAP/qYQAATkH5AAQBkDA8AMfl4FHI//xB+gFQBlAAAQxQAAlmAP/GQlBB+gE6BpAAAAABIlAMEQAAZwD/amAA/4Az/MAAAN/wmiPuACYA3/CATnVB+QAEYAAg/ADgAAQg/ADiAAAg/AEAEgAgPCAh//4kPAAh//5hAABoIPz/3//+JDwrIf/+IDwAIf/+YQAAWiP8AARgAADf8IBB+QDf8AAxfJRxAI4xfJzhAJAxfAAkAQQxfAAoAJIxfADYAJRCaAECQqgBCEH6AFBD+gCMNBA+PAAeMOgAAlHP//owgk51Q/oANkX6AHKwgmcAACoyPAGAODwBgkhESEE4EUZEMhkgwCDBIMQGgAEAAACzymcA/9BgAP/UTnUADwAOAA0ADAAMAAsACgAJAAgACAAHAAYABQAE</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Cyan [element detection]</Name>
+    <Recog>AN/wmkH5AAQAAD48AGRCmFHP//wseQAAAARD+gHiTq7+aCxAQ/kABFAATq7/OkH6AbwjyAAEUARB+gHVQ/oBuiKIQ/kABFAAIDwAAAABTq7+nkP5AARQACA8AAABbCI8AAAABk6u/xBD+QAEUABF+gGIIFIgPAAAAAFOrv/ECDkABgC/4AFnAABMDDkAAQDf8AZmAP/qYQAATkH5AAQBkDA8AMfl4FHI//xB+gFQBlAAAQxQAAlmAP/GQlBB+gE6BpAAAAABIlAMEQAAZwD/amAA/4Az/MAAAN/wmiPuACYA3/CATnVB+QAEYAAg/ADgAAQg/ADiAAAg/AEAEgAgPCAh//4kPAAh//5hAABoIPz/3//+JDwrIf/+IDwAIf/+YQAAWiP8AARgAADf8IBB+QDf8AAxfJRxAI4xfJzhAJAxfAAkAQQxfAAoAJIxfADYAJRCaAECQqgBCEH6AFBD+gCMNBA+PAAeMOgAAlHP//owgk51Q/oANkX6AHKwgmcAACoyPAGAODwBgkhESEE4EUZEMhkgwCDBIMQGgAEAAACzymcA/9BgAP/UTnUA3wDOAM0AvQC8AKsAmgCZAIkAiAB3AGYAVQBV</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Germany [element detection]</Name>
+    <Recog>AN/wmkH5AAQAAD48AGRCmFHP//wseQAAAARD+gHiTq7+aCxAQ/kABFAATq7/OkH6AbwjyAAEUARB+gHVQ/oBuiKIQ/kABFAAIDwAAAABTq7+nkP5AARQACA8AAABbCI8AAAABk6u/xBD+QAEUABF+gGIIFIgPAAAAAFOrv/ECDkABgC/4AFnAABMDDkAAQDf8AZmAP/qYQAATkH5AAQBkDA8AMfl4FHI//xB+gFQBlAAAQxQAAlmAP/GQlBB+gE6BpAAAAABIlAMEQAAZwD/amAA/4Az/MAAAN/wmiPuACYA3/CATnVB+QAEYAAg/ADgAAQg/ADiAAAg/AEAEgAgPCAh//4kPAAh//5hAABoIPz/3//+JDwrIf/+IDwAIf/+YQAAWiP8AARgAADf8IBB+QDf8AAxfJRxAI4xfJzhAJAxfAAkAQQxfAAoAJIxfADYAJRCaAECQqgBCEH6AFBD+gCMNBA+PAAeMOgAAlHP//owgk51Q/oANkX6AHKwgmcAACoyPAGAODwBgkhESEE4EUZEMhkgwCDBIMQGgAEAAACzymcA/9BgAP/UTnUAAAAAAAAAAAAAAAAAAAAAAAAAAA/wD/AP8A/w</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Green [element detection]</Name>
+    <Recog>3/CaQfkABAAAPjwAZEKYUc///Cx5AAAABEP6AeJOrv5oLEBD+QAEUABOrv86QfoBvCPIAARQBEH6AdVD+gG6IohD+QAEUAAgPAAAAAFOrv6eQ/kABFAAIDwAAAFsIjwAAAAGTq7/EEP5AARQAEX6AYggUiA8AAAAAU6u/8QIOQAGAL/gAWcAAEwMOQABAN/wBmYA/+phAABOQfkABAGQMDwAx+XgUcj//EH6AVAGUAABDFAACWYA/8ZCUEH6AToGkAAAAAEiUAwRAABnAP9qYAD/gDP8wAAA3/CaI+4AJgDf8IBOdUH5AARgACD8AOAABCD8AOIAACD8AQASACA8ICH//iQ8ACH//mEAAGgg/P/f//4kPCsh//4gPAAh//5hAABaI/wABGAAAN/wgEH5AN/wADF8lHEAjjF8nOEAkDF8ACQBBDF8ACgAkjF8ANgAlEJoAQJCqAEIQfoAUEP6AIw0ED48AB4w6AACUc//+jCCTnVD+gA2RfoAcrCCZwAAKjI8AYA4PAGCSERIQTgRRkQyGSDAIMEgxAaAAQAAALPKZwD/0GAA/9ROdQDwAeAC0APQA8AEsASwBaAFkAWABYAFcAVgBVA=</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Holland [element detection]</Name>
+    <Recog>3/CaQfkABAAAPjwAZEKYUc///Cx5AAAABEP6AeJOrv5oLEBD+QAEUABOrv86QfoBvCPIAARQBEH6AdVD+gG6IohD+QAEUAAgPAAAAAFOrv6eQ/kABFAAIDwAAAFsIjwAAAAGTq7/EEP5AARQAEX6AYggUiA8AAAAAU6u/8QIOQAGAL/gAWcAAEwMOQABAN/wBmYA/+phAABOQfkABAGQMDwAx+XgUcj//EH6AVAGUAABDFAACWYA/8ZCUEH6AToGkAAAAAEiUAwRAABnAP9qYAD/gDP8wAAA3/CaI+4AJgDf8IBOdUH5AARgACD8AOAABCD8AOIAACD8AQASACA8ICH//iQ8ACH//mEAAGgg/P/f//4kPCsh//4gPAAh//5hAABaI/wABGAAAN/wgEH5AN/wADF8lHEAjjF8nOEAkDF8ACQBBDF8ACgAkjF8ANgAlEJoAQJCqAEIQfoAUEP6AIw0ED48AB4w6AACUc//+jCCTnVD+gA2RfoAcrCCZwAAKjI8AYA4PAGCSERIQTgRRkQyGSDAIMEgxAaAAQAAALPKZwD/0GAA/9ROdQAPAA8ADwAPAA8ADwAPAA8ADwAPD/8P/w//D/8=</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Normal [element detection]</Name>
+    <Recog>3/CaQfkABAAAPjwAZEKYUc///Cx5AAAABEP6AeJOrv5oLEBD+QAEUABOrv86QfoBvCPIAARQBEH6AdVD+gG6IohD+QAEUAAgPAAAAAFOrv6eQ/kABFAAIDwAAAFsIjwAAAAGTq7/EEP5AARQAEX6AYggUiA8AAAAAU6u/8QIOQAGAL/gAWcAAEwMOQABAN/wBmYA/+phAABOQfkABAGQMDwAx+XgUcj//EH6AVAGUAABDFAACWYA/8ZCUEH6AToGkAAAAAEiUAwRAABnAP9qYAD/gDP8wAAA3/CaI+4AJgDf8IBOdUH5AARgACD8AOAABCD8AOIAACD8AQASACA8ICH//iQ8ACH//mEAAGgg/P/f//4kPCsh//4gPAAh//5hAABaI/wABGAAAN/wgEH5AN/wADF8lHEAjjF8nOEAkDF8ACQBBDF8ACgAkjF8ANgAlEJoAQJCqAEIQfoAUEP6AIw0ED48AB4w6AACUc//+jCCTnVD+gA2RfoAcrCCZwAAKjI8AYA4PAGCSERIQTgRRkQyGSDAIMEgxAaAAQAAALPKZwD/0GAA/9ROdQ8ADyAPQA9gD4APoA/AD+AO8AzwCvAI8AbwBA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Purple [element detection]</Name>
+    <Recog>3/CaQfkABAAAPjwAZEKYUc///Cx5AAAABEP6AeJOrv5oLEBD+QAEUABOrv86QfoBvCPIAARQBEH6AdVD+gG6IohD+QAEUAAgPAAAAAFOrv6eQ/kABFAAIDwAAAFsIjwAAAAGTq7/EEP5AARQAEX6AYggUiA8AAAAAU6u/8QIOQAGAL/gAWcAAEwMOQABAN/wBmYA/+phAABOQfkABAGQMDwAx+XgUcj//EH6AVAGUAABDFAACWYA/8ZCUEH6AToGkAAAAAEiUAwRAABnAP9qYAD/gDP8wAAA3/CaI+4AJgDf8IBOdUH5AARgACD8AOAABCD8AOIAACD8AQASACA8ICH//iQ8ACH//mEAAGgg/P/f//4kPCsh//4gPAAh//5hAABaI/wABGAAAN/wgEH5AN/wADF8lHEAjjF8nOEAkDF8ACQBBDF8ACgAkjF8ANgAlEJoAQJCqAEIQfoAUEP6AIw0ED48AB4w6AACUc//+jCCTnVD+gA2RfoAcrCCZwAAKjI8AYA4PAGCSERIQTgRRkQyGSDAIMEgxAaAAQAAALPKZwD/0GAA/9ROdQ8PDg4NDQwMDAwLCwoKCQkICAgIBwcGBgUFBA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Red [element detection]</Name>
+    <Recog>3/CaQfkABAAAPjwAZEKYUc///Cx5AAAABEP6AeJOrv5oLEBD+QAEUABOrv86QfoBvCPIAARQBEH6AdVD+gG6IohD+QAEUAAgPAAAAAFOrv6eQ/kABFAAIDwAAAFsIjwAAAAGTq7/EEP5AARQAEX6AYggUiA8AAAAAU6u/8QIOQAGAL/gAWcAAEwMOQABAN/wBmYA/+phAABOQfkABAGQMDwAx+XgUcj//EH6AVAGUAABDFAACWYA/8ZCUEH6AToGkAAAAAEiUAwRAABnAP9qYAD/gDP8wAAA3/CaI+4AJgDf8IBOdUH5AARgACD8AOAABCD8AOIAACD8AQASACA8ICH//iQ8ACH//mEAAGgg/P/f//4kPCsh//4gPAAh//5hAABaI/wABGAAAN/wgEH5AN/wADF8lHEAjjF8nOEAkDF8ACQBBDF8ACgAkjF8ANgAlEJoAQJCqAEIQfoAUEP6AIw0ED48AB4w6AACUc//+jCCTnVD+gA2RfoAcrCCZwAAKjI8AYA4PAGCSERIQTgRRkQyGSDAIMEgxAaAAQAAALPKZwD/0GAA/9ROdQ8ADgANAAwADAALAAoACQAIAAgABwAGAAUABA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy III - Normal [Element Detection - type 2]</Name>
+    <Recog>3/CaQfkABAAAPjwAZEKYUc///Cx5AAAABEP6AeJOrv5oLEBD+QAEUABOrv86QfoBvCPIAARQBEH6AdVD+gG6IohD+QAEUAAgPAAAAAFOrv6eQ/kABFAAIDwAAAFsIjwAAAAGTq7/EEP5AARQAEX6AYggUiA8AAAAAU6u/8QIOQAGAL/gAWcAAEwMOQABAN/wBmYA/+phAABOQfkABAGQMDwAx+XgUcj//EH6AVAGUAABDFAACWYA/8ZCUEH6AToGkAAAAAEiUAwRAABnAP9qYAD/gDP8wAAA3/CaI+4AJgDf8IBOdUH5AARgACD8AOAABCD8AOIAACD8AQASACA8ICH//iQ8ACH//mEAAGgg/P/f//4kPCsh//4gPAAh//5hAABaI/wABGAAAN/wgEH5AN/wADF8lHEAjjF8nOEAkDF8ACQBBDF8ACgAkjF8ANgAlEJoAQJCqAEIQfoAUEP6AIw0ED48AB4w6AACUc//+jCCTnVD+gA2RfoAcrCCZwAAKjI8AYA4PAGCSERIQTgRRkQyGSDAIMEgxAaABwAAALPKZwD/0GAA/9ROdQAAAAEAAgADAAQABQAGAAcACAAJAAoACwAMAA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy IV - Green [element detection]</Name>
+    <Recog>LHgABE6u/zpKgGcAAtoiDSpAK0EAECqAK0AABCtAAAgrQAAMBpUAAAAoBq0AAAQQAAQGrQAAMhAACAatAAIG0AAMQ/oC5CNtAAwACEP6Ag4zbQAEAAQzbQAGAAo7eQDf8AIAFDP8g4AA3/CWM/wAIADf8JYz/EAAAN/wmmEAAW4seQAAAARD+gKsTq7+aCxAIlVOrv86QfoCkCJVI0gABEH6AqRCUEH6AqRD+gKcIogiVSA8AAAAAU6u/p4iVUKAIjwAAAAGTq7/ECJVRfoCeiBSIDwAAAABTq7/xAg5AAYAv+ABZwAAwDA5AN/wBEhAMDkA3/AG4IACQAH/sHwA42YA/9ogbQAE0fwAABtQIm0ADCA8AAAAB+XZZAAAHgBoAA///gBoAA8ALABoAA8AWgBoAA8AiGAAABoCaP/w//4CaP/wACwCaP/wAFoCaP/wAIjR/AAAALhRyP++IkggPAAAAAMgSSI8AAAC3waBAAAAAOXgUcn//FHI/+pB+gHIBlAAAQxQAAlmAP9SQlBB+gG4BpAAAAABIlAMEQAAZwD/AGAA/xgz/MAAAN/wmjP8f/8A3/CWIDz/////Ucj//iPuACYA3/CAAG2AAAAUM+0AFADf8JYiTSptABAgPAACBvgseAAETq7/Lk51IG0ACCw8AAAAH2EAAGQqCAaFAAAADDD8AIIwxUhFMPwAgDDFIPz////+Uc7/3jFtAAj/+jFtAAr/9iPtAAgA3/CAQfkA3/AAMXwscQCOMXws4QCQMXwAJAEEMXwAKACSMXwA2ACUQmgBAkKoAQhOdSD8AOAAAyD8AOJayCD8AQASACA8ICH//iQ8ACH//mEAADQg/P/f//4kPCsh//4gPAAh//5hAAAmR/oAUkP6AI40Kf/+PjwAHzMp//xRz//6NoJOdUP6ADZF+gBysIJnAAAqMjwBgDg8AYJIREhBOBFGRDIZIMAgwSDEBoABAAAAs8pnAP/QYAD/1E518PAA8ADgANAAwACwAKAAkACAAHAAYABQAEAAMAAg8BDwEAAg</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy IV - Blue [element detection]</Name>
+    <Recog>eAAETq7/OkqAZwAC2iINKkArQQAQKoArQAAEK0AACCtAAAwGlQAAACgGrQAABBAABAatAAAyEAAIBq0AAgbQAAxD+gLkI20ADAAIQ/oCDjNtAAQABDNtAAYACjt5AN/wAgAUM/yDgADf8JYz/AAgAN/wljP8QAAA3/CaYQABbix5AAAABEP6AqxOrv5oLEAiVU6u/zpB+gKQIlUjSAAEQfoCpEJQQfoCpEP6ApwiiCJVIDwAAAABTq7+niJVQoAiPAAAAAZOrv8QIlVF+gJ6IFIgPAAAAAFOrv/ECDkABgC/4AFnAADAMDkA3/AESEAwOQDf8AbggAJAAf+wfADjZgD/2iBtAATR/AAAG1AibQAMIDwAAAAH5dlkAAAeAGgAD//+AGgADwAsAGgADwBaAGgADwCIYAAAGgJo//D//gJo//AALAJo//AAWgJo//AAiNH8AAAAuFHI/74iSCA8AAAAAyBJIjwAAALfBoEAAAAA5eBRyf/8Ucj/6kH6AcgGUAABDFAACWYA/1JCUEH6AbgGkAAAAAEiUAwRAABnAP8AYAD/GDP8wAAA3/CaM/x//wDf8JYgPP////9RyP/+I+4AJgDf8IAAbYAAABQz7QAUAN/wliJNKm0AECA8AAIG+Cx4AAROrv8uTnUgbQAILDwAAAAfYQAAZCoIBoUAAAAMMPwAgjDFSEUw/ACAMMUg/P////5Rzv/eMW0ACP/6MW0ACv/2I+0ACADf8IBB+QDf8AAxfCxxAI4xfCzhAJAxfAAkAQQxfAAoAJIxfADYAJRCaAECQqgBCE51IPwA4AADIPwA4lrIIPwBABIAIDwgIf/+JDwAIf/+YQAANCD8/9///iQ8KyH//iA8ACH//mEAACZH+gBSQ/oAjjQp//4+PAAfMyn//FHP//o2gk51Q/oANkX6AHKwgmcAACoyPAGAODwBgkhESEE4EUZEMhkgwCDBIMQGgAEAAACzymcA/9BgAP/UTnXwDwAPAA4ADQAMAAsACgAJAAgABwAGAAUABAADAALwAfABAA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>BootBoy IV - Red [element detection]</Name>
+    <Recog>LHgABE6u/zpKgGcAAtoiDSpAK0EAECqAK0AABCtAAAgrQAAMBpUAAAAoBq0AAAQQAAQGrQAAMhAACAatAAIG0AAMQ/oC5CNtAAwACEP6Ag4zbQAEAAQzbQAGAAo7eQDf8AIAFDP8g4AA3/CWM/wAIADf8JYz/EAAAN/wmmEAAW4seQAAAARD+gKsTq7+aCxAIlVOrv86QfoCkCJVI0gABEH6AqRCUEH6AqRD+gKcIogiVSA8AAAAAU6u/p4iVUKAIjwAAAAGTq7/ECJVRfoCeiBSIDwAAAABTq7/xAg5AAYAv+ABZwAAwDA5AN/wBEhAMDkA3/AG4IACQAH/sHwA42YA/9ogbQAE0fwAABtQIm0ADCA8AAAAB+XZZAAAHgBoAA///gBoAA8ALABoAA8AWgBoAA8AiGAAABoCaP/w//4CaP/wACwCaP/wAFoCaP/wAIjR/AAAALhRyP++IkggPAAAAAMgSSI8AAAC3waBAAAAAOXgUcn//FHI/+pB+gHIBlAAAQxQAAlmAP9SQlBB+gG4BpAAAAABIlAMEQAAZwD/AGAA/xgz/MAAAN/wmjP8f/8A3/CWIDz/////Ucj//iPuACYA3/CAAG2AAAAUM+0AFADf8JYiTSptABAgPAACBvgseAAETq7/Lk51IG0ACCw8AAAAH2EAAGQqCAaFAAAADDD8AIIwxUhFMPwAgDDFIPz////+Uc7/3jFtAAj/+jFtAAr/9iPtAAgA3/CAQfkA3/AAMXwscQCOMXws4QCQMXwAJAEEMXwAKACSMXwA2ACUQmgBAkKoAQhOdSD8AOAAAyD8AOJayCD8AQASACA8ICH//iQ8ACH//mEAADQg/P/f//4kPCsh//4gPAAh//5hAAAmR/oAUkP6AI40Kf/+PjwAHzMp//xRz//6NoJOdUP6ADZF+gBysIJnAAAqMjwBgDg8AYJIREhBOBFGRDIZIMAgwSDEBoABAAAAs8pnAP/QYAD/1E51/wAPAA4ADQAMAAsACgAJAAgABwAGAAUABAADAAIA8QDxAAIA</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>CLI-Manager Message Bootblock</Name>
+    <Recog>QAAA3/CaIG4BekP6AlBOrv7sLEBD7RAATq7/OkH6AjIrSBAEQfoCUytIFAJCLRQACDkABgC/4AFnAABkDDkAAwDf8AZi6k66AIxB7QGwPjwA1+XgUc///AYtAAEUAAwtAAoUAGbKG3wAARAcO3wBcBAkO3wABhAmIG0UAkPtEABwAU6u/8RD7RQCUpEkUUoSZgAACEH6AeMiiE76/5Az/MAAAN/wmiPuACYA3/CAIk0gPAAA4AAseAAETq7/Lkzff/5D+gGpTq7/oCBAIGgAFkKATnVCbRQOQe0RACJIIPwAjoBpIPwAkIjZIPwAkgAkIPwAlADUIPwA4AAHIPwA4gAAIPwBABIAIPwBAgAAIPwBBAAAIPwBCAACIPwBgAAAIPwBggiPPC0UBj4tFAhCQLB8AP9mAAAIIPz/D//+QkE0BtR8AB6wRmUAABSwQmQAAA42AJZGTroA4uFLgkM0B9R8AB6wR2UAABSwQmQAAA42AJZHTroAxOlLgkOybRQOZwAAJjtBFA44AMi8AAAA/+FMiDwAD0hEiHz//iDEKDwBgAAAOAEgxFJAsHwBOGaAIPz////+I8kA3/CAM/wAAADf8IhB+QDf8AAwLRQKawAAHNFtFAYMbQCgFAZjAAAKRG0UClVtFAZO+gAY0W0UBgxtAEIUBmQAAApEbRQKVG0UBjAtFAxrAA==</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Q-T Fast RAM &amp; Drives Off boot [element detection]</Name>
+    <Recog>RG8gTk9UIGluc3RhbGwgISAgIFRoaXMgQm9vdGJsb2NrIHR1cm5zIG9mZiBleHRlcm5hbCBkcml2ZXMgJiBSYW0gRXhwYW5zaW9ucyAhIFEtVAAA</Recog>
+    <Class>u</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Black Monks Boot Intro [general detection]</Name>
+    <Recog>QphVQ2b6QfoC+HwQTewQBEP6Amh4FCAZch8IQwAfUo4DAGcyCC0ADv+qZvg7fAAqAAgrfP/+ACoADCt8/wAAAP/sK0j/+CtO//ArTv/8K0P/6Dq8BUJRyf/CTe4EMFWEarRN7lCQREZrpkXUJQQ6PAGCUEE1GTUFVEVTQWb2mkZSRGoYMDyoHUJiJTz//gECNQCQfAgAU0Zm7mDWJRlVAGr6K0oAKE3sACp0ByRLcgcFMmAAZwID1kXqAMBRyf/yUo5TAmrmSgNmBBwZV8McGVNGatZIQ5fLsi3/rmb6A2z/NgNs/zoDbP8+REdSRD8EQ+z/x3AKyHwAPxQyQABqAlgC5AJc</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Red Sector Bootintro [element detection]</Name>
+    <Recog>9MEAkEH5AAegACD8AOAABSD8AOKQACD8AQASACD8AYAAACD8AYIAAEH5AAegAC1IADJB+QAHAgAwPAABMjwBcDQ8ANxOrv56I/wABY5iAAcCCEP5AAcAAE6u/zoj/AAHAgAABwAETq7/0EH5AAegFD48AK8qPCwJ//4gBTw8AA8gwCD8AYAAAAaAAA4AAFHO//AGhQEAAABRz//gLjwAAAAKSfoBqiDcUc///Ev6Acg+PAAjQ/kABwAAQoBCgUKCQoMQHQZAAAwSHRQdBkIADBYdTq7+zlHP/9xB+gFGQ/oBkj48ABQzGFHP//xB+gEcIXkAAABsAAJB+gCKI8gAAABsPjwAFUH5AAegGkv6ARQxVf/4ODwAByJNPDwADzCZUIhRzv/6Ucz/8FSNUc//5kH6APBD+gDuMDwAJjIQMNlRyP/8MwEMOQBAAN/wBmP2CDkABgC/4AFmqEH6ALAj0AAAAGxD+gCuIrwgZG9zTN9//0P6AKFOrv+gIEAgaAAWQoBOdUjn//5D+QAHAAAwPAABQkFCQjY8AMY4PAFfOjwAzk6u/nRB+gFeBBAAAWY+ELwACUH6AVEKEAABQ/kABwAAM3wBQAAkM3wAzQAmRfoAUVISDBIAuGYCQhJB+gEq0Or//yA8AAAAAU6u/8RD+QAHoAZB+gERShBnBgZRAC5gBARRAC5M33//Tvn/////Z3JhcGhpY3MubGlicmFyeQD/AAUABgAHAAgACQAKAAsADAANAA4ADwUPBg8HDwgPCQ8KDwsPDA8NDw4PDw/cCf/+AOKwWAGACq/eCf/+AYIP/wGACG/2Cf/+AYAEL/gJ//4BgAAAS1BuWmlVc2RLX25pS2lVeGlpc3h4VYJzfVCbWn1um3h9X5FpoFC+WqBQqnigbr54uVXDcxmCN4wZkTKbFKAyqhSHHpYtljelPIdGpUGCX4xBoF+qQZFVm2SHbqVpgoeMaaCHqoyCqoylh6+quYLSjLmg0qq0h76lzYfXpdyC+ozckfqb9Yf/ltyR5qr1m/+qAQBDSFJZUw==</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Viruscope Bootprotector v1.0</Name>
+    <Recog>VmlydXNjb3BlIEJvb3Rwcm90ZWN0b3IgVjEuMABI5//+YQA=</Recog>
+    <Class>u</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Headwave Gurumaker 1.0</Name>
+    <Recog>eAAEQ/oAGk6u/6BKgGcAAAwgQCBoABZwAE51cP9g+mRvcy5saWJyYXJ5ACx4AARD+gA8Tq7+aCxAZwAAMAA5AAIAv+ABIDwAAAAAIjwAAAAwQfoALE6u/6YCOQD9AL/gASJOLHgABE6u/mJOdWludHU=</Recog>
+    <Class>bom</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>IntroMaker v1.0 Boot</Name>
+    <Recog>SU5UUk9NQUtFUiBWMS4wIEJvb3RibG9jayAtIERvbid0IHJlbW92ZSAhISEAAA==</Recog>
+    <Class>i</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Voyager 2 Virus</Name>
+    <Recog>AsFB+v0uHDr/7L0YUcv//GAA/SA=</Recog>
+    <Class>v</Class>
+    <Notes>Non-functional. Decoded version. Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bytevoyager2.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Byte Voyager 1 Virus</Name>
+    <Recog>PAAAAy9B+vzEEjr/8LMYUcj//E51AA==</Recog>
+    <Class>v</Class>
+    <Notes>Virus Help Denmark link - https://www.vht-dk.dk/amiga/desc/txt/bytevoyager1.htm</Notes>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Arcenix Boot-Writer v1.02</Name>
+    <Recog>VGhpcyB3YXMgaW5zdGFsbGVkIHdpdGggQVJDRU5JWCBCT09ULVdSSVRFUiBWMS4wMiBieSBMT0cuIA==</Recog>
+    <Class>bl</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>The Amiga tool installed [element detection]</Name>
+    <Recog>+mRvcy5saWJyYXJ5AFRoZSBBbWlnYSBUb29sVGltZTogNA==</Recog>
+    <Class>s</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+  <Bootblock>
+    <Name>Alta 1991 Disk menu</Name>
+    <Recog>RGlza21lbnUgYnkgQWx0YSAxOTkxICA=</Recog>
+    <Class>bm</Class>
+    <KS>KS1.3</KS>
+    <Bootable>True</Bootable>
+    <Data>False</Data>
+    <CRC>---</CRC>
+  </Bootblock>
+</SBBootblocks>

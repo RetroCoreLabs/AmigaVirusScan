@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- amigavirusscan-cli: the command-line program. Scans Amiga floppy images for boot block viruses
+       and repairs them. Everything it knows comes from AmigaVirusScan.Core, the same code the
+       window program uses, so the two cannot disagree about a disk. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>amigavirusscan-cli</AssemblyName>
+    <RootNamespace>AmigaVirusScan.Cli</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- The same icon as the window program. -->
+    <ApplicationIcon>..\AmigaVirusScan.Desktop\Assets\AmigaVirusScan.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- A publish makes ONE .exe with everything in it, the .NET runtime included, so it runs on a
+       PC that has no .NET installed. Publish with:
+         dotnet publish AmigaVirusScan.Cli -c Release -r win-x64 -o publish -nodeReuse:false -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AmigaVirusScan.Core\AmigaVirusScan.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AmigaVirusScan.Cli.Tests" />
+  </ItemGroup>
+
+</Project>
