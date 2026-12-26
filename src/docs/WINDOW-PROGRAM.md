@@ -1,0 +1,92 @@
+# The window program
+
+`AmigaVirusScan.exe` opens a window of its own. Drop Amiga disk images on it, see at once which ones
+are infected, look into their boot blocks, and repair them. For scripts, use the
+[command-line program](COMMAND-LINE.md).
+
+The window with five example images:
+
+![The window: a list of disk images with their verdicts, and a report on the selected one.](images/readme/window-light.png)
+
+## Your first disk
+
+1. Start `AmigaVirusScan.exe`. There is nothing to install.
+2. Drop a disk image or a folder anywhere on the window, or press `Add files...`.
+3. Look at the *Verdict* column. Red is a virus, amber is suspicious, green is clean.
+4. Select a disk. The lower half shows why it got its verdict, what its boot code does, and a hex
+   dump. The text can be selected and copied.
+5. To clean the selected disk, press `Repair...`.
+
+Scanning never changes a file. A repair always asks first.
+
+## The side panel
+
+One row for each verdict, with the number of disks. Click a row to see only those disks;
+*All disks* shows everything again. The View menu makes the panel narrow or hides it.
+
+## Repairing
+
+The question before a repair:
+
+![The question before a repair, with the buttons Install standard boot block, Remove boot code and Cancel.](images/readme/repair-question.png)
+
+| Choice | What happens |
+|---|---|
+| *Install standard boot block* | the disk gets Commodore's standard boot block and starts AmigaDOS as a normal disk does |
+| *Remove boot code* | the disk no longer starts by itself; its files stay readable |
+| *Cancel* | nothing |
+
+`Repair all infected...` gives every disk with a virus or suspicious boot code the standard boot
+block, after one question that names the disks.
+
+The old boot block is saved beside the image as `<name>.bootblock.bak`. To put it back, or to use
+the boot block of a clean copy, choose *Repair > Write boot block from file*. *Repair > Save boot
+block to file* makes such a file from the selected disk.
+
+## Menus and keys
+
+| Menu item | Key | What it does |
+|---|---|---|
+| File > Add files | `Ctrl+O` | adds disk images to the list and scans them |
+| File > Add folder | `Ctrl+Shift+O` | adds every disk image in a folder |
+| File > Scan again | `F5` | reads every file in the list again |
+| File > Remove from list | `Delete` | takes the selected disk off the list; the file is not changed |
+| File > Clear list | | empties the list; no file is changed |
+| File > Settings | `Ctrl+,` | opens the Settings tab |
+| Repair > Repair this disk | `Ctrl+R` | replaces the boot block of the selected disk |
+| Repair > Repair all infected disks | | replaces the boot block of every infected disk |
+| Repair > Write boot block from file | | writes a saved boot block onto the selected disk |
+| Repair > Save boot block to file | | saves the selected disk's boot block |
+| View > Side panel | | open, narrow strip or hidden |
+| Help > About | | version and credits |
+
+## Settings
+
+![The Settings tab, open at its Repair section.](images/readme/settings.png)
+
+| Section | What is there |
+|---|---|
+| Appearance | colour theme, light or dark; applies at once |
+| Scanning | look in sub-folders when a folder is added |
+| Repair | save the old boot block before a repair |
+| Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan` |
+| About | version and credits |
+
+## Control by other programs (MCP)
+
+While the window is open, other programs on the same computer can drive it through an MCP server
+(Model Context Protocol) at `http://127.0.0.1:5723/mcp`. It starts and stops with the window, and
+its address is shown at the bottom right. If another program has the port, a red strip says so and
+the server stays off.
+
+Every menu item is one tool, for example `ui_scan_add`, `ui_repair_start` and `ui_state`. The tools
+act on the same window you see. A repair started this way shows its question on screen like any
+other, and nothing is changed until it is answered: by you, or by the other program with
+`ui_dialog_answer`.
+
+The server listens on this computer only and has no login, so any program running here can use it.
+
+## What it does not do
+
+It looks at boot blocks only, not at viruses inside program files. Compressed images (`.adz`,
+`.adf.gz`) are scanned but not repaired; unpack them first.
