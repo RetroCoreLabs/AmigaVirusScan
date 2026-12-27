@@ -1,4 +1,4 @@
-# How AmigaVirusScan detects and repairs boot block viruses
+# How AmigaVirusScan detects and repairs viruses
 
 This is the technical description: which bytes are read, what is computed from them, in which
 order the checks run, and exactly what a repair writes. Everything here is implemented in the
@@ -20,8 +20,9 @@ Contents
 9. [Worked example: the SCA virus](#9-worked-example-the-sca-virus)
 10. [Damage outside the boot block: Lamer Exterminator](#10-damage-outside-the-boot-block-lamer-exterminator)
 11. [Repair](#11-repair)
-12. [What the tool does not do](#12-what-the-tool-does-not-do)
-13. [Sources](#13-sources)
+12. [Viruses in files](#12-viruses-in-files)
+13. [What the tool does not do](#13-what-the-tool-does-not-do)
+14. [Sources](#14-sources)
 
 ## 1. The boot block
 
@@ -486,17 +487,109 @@ After a repair the programs scan the file again and show the new verdict.
 By default only boot blocks with the verdict *Virus* or *Suspicious* are replaced. A boot block
 that is merely unknown is most likely a game's own loader, and replacing it would break the disk.
 
-## 12. What the tool does not do
+## 12. Viruses in files
 
-- It looks at the boot block only. Viruses that hide inside program files (link viruses, file
-  viruses) are not looked for.
-- It does not emulate the code. A boot block that hides its behaviour by scrambling itself is
+A virus in a file is found by `xvs.library`, the library that Amiga virus killers call for the same
+job. It is Amiga machine code, 68 KB, and AmigaVirusScan runs it as it is. No virus signature
+for files is in AmigaVirusScan itself.
+
+### 12.1 Getting the library
+
+`XvsPackage` downloads `util/virus/xvslibrary.lha` (version 33.49, 103,129 bytes) from Aminet and
+accepts it only when its SHA-256 is
+
+```text
+7642b238e8df256e3519a909682f43b607e61df383e04766b660b773713b2c0a
+```
+
+The archive is kept complete and unchanged in the data folder. RetroIO's LhA reader takes the
+library out of it in memory at each start.
+
+### 12.2 Reading the disk
+
+RetroIO reads the floppy or hard disk, opened for reading only.
+
+- A file is read as a **floppy** when it is at most 84 cylinders of high density (1,892,352 bytes), is
+  not called `.hdf`, and does not start with `RDSK`, the mark of a hard disk's partition table. The
+  usual size, 901,120 bytes, is not required: floppies copied with 81 or 82 cylinders exist, and
+  images with a stray byte at the end.
+- Anything else is tried as a **hard disk**: with a partition table, or one partition filling the file.
+
+`FileScanner` goes through every folder. Links are skipped, as the file they lead to is met by its own
+name. A file that cannot be read is written down with the reason, and the rest is still checked.
+
+### 12.3 Running the library
+
+`AmigaMachine` is a 68020 processor with 64 MB of memory and a small part of AmigaOS. There is no
+Kickstart ROM.
+
+1. The program file is loaded as AmigaDOS does it: the code goes to `$20000`, and each address
+   named in the file's list of relocations is corrected by that much.
+2. The library's start routine is run. It asks exec to build its jump table (`MakeLibrary`).
+3. The library's own self test is called (`xvsSelfTest`, offset -30). If it does not pass, the library
+   is not used.
+4. For each file, the content is laid in memory and `xvsCheckFile` (offset -96) is called. It answers
+   with a kind and a name.
+
+On an Amiga, a system call is a jump to an address just below a library's base. Here nothing is
+loaded below `$20000`, so an instruction address down there means a system call. `AmigaMachine`
+carries it out and continues at the return address on the stack. These are provided:
+
+| Library | Calls |
+|---|---|
+| exec | `MakeLibrary`, `AddLibrary`, `OpenLibrary`, `OldOpenLibrary`, `CloseLibrary`, `FindResident`, `FindName`, `FindTask`, `AllocMem`, `FreeMem`, `AddTail`, `Forbid`, `Permit`, `OpenDevice`, `CloseDevice`, `SendIO`, `CacheClearU`, `CacheClearE` |
+| others | can be opened, but have no calls |
+
+Any other call stops the run with an error that names it. So do an illegal instruction, an address
+outside the memory, and a run of more than 400 million instructions. The file is then listed as not
+checked, and the library is started afresh for the next one.
+
+The answer of `xvsCheckFile`:
+
+| Kind | Meaning | Counted as |
+|---|---|---|
+| 1 | empty | no virus |
+| 2 | data | no virus |
+| 3 | program | no virus |
+| 4 | data virus: in a file that is not a program | **virus** |
+| 5 | file virus: the whole program is the virus, or a trojan | **virus** |
+| 6 | link virus: attached to a program | **virus** |
+
+### 12.4 The library and the boot block
+
+The library knows boot block viruses too. It is asked about every boot block that section 5 did not
+call a virus. Its answer is printed as a remark and does not change the verdict, because it also names
+boot blocks of virus killers, for example those of the System-Z Virus Protector.
+
+### 12.5 Measured
+
+- The library lists 883 names: 379 boot block, 382 file, 107 link and 15 data viruses.
+- The harmless EICAR test file is reported, from a floppy image as well.
+- A collection of 1,219 floppy images: 857 have an AmigaDOS file system, with 34,196 files that could
+  be read. 134 more could not: their blocks are damaged, or do not fit the size of the file. It
+  took ten seconds. Ten files on five disks were named: Saddam (five times, posing as
+  `l/Disk-Validator`), Butonic (four times, as a file with an invisible name) and BGS9 (once).
+- How many infected files are missed has not been measured. That needs a collection of files known to
+  be infected.
+
+## 13. What the tool does not do
+
+- It does not repair infected files.
+- It does not unpack packed files (LhA, LZX, DMS, PowerPacker), so a virus inside one is not found.
+  The report says how many packed files there were.
+- It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).
+- It does not emulate the boot code. A boot block that hides its behaviour by scrambling itself is
   only caught when the database knows it.
 - It does not read extended ADF files (raw track images) or DMS archives.
 - It does not rebuild a game's original boot code after a virus has overwritten it.
 
-## 13. Sources
+## 14. Sources
 
+- `xvs.library` 33.49 by Georg Wittmann, Alex van Niel and Jan Erik Olausen,
+  <https://aminet.net/package/util/virus/xvslibrary>: its developer files give the call offsets and
+  structures. Freeware for non-commercial use; nothing from it is included here.
+- Amiga system headers `dos/doshunks.h` and `exec/resident.h`, and the function list of
+  exec.library: the program file layout and the system calls of section 12.
 - AmigaOS documentation wiki, "Amiga Floppy Boot Process and Physical Layout": the boot block
   header, the entry point at offset 12, the checksum rule.
 - WinUAE source, `disk.cpp`: the tables `bootblock_ofs` and `bootblock_ffs` (the two standard

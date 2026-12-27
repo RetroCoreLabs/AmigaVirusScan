@@ -5,24 +5,44 @@ From nothing to the first cleaned disk image.
 ## 1. Get the programs
 
 Finished programs are on the [Releases page](https://github.com/RetroCoreLabs/AmigaVirusScan/releases)
-once a release has been published. Until then, build them; it takes one command for each.
+once a release has been published. Until then, build them.
 
 You need the .NET 11 SDK. Check with `dotnet --version`.
 
 ```powershell
+git clone https://github.com/RetroCoreLabs/RetroFrame.git
+git clone https://github.com/RetroCoreLabs/RetroIO.git
+git clone https://github.com/RetroCoreLabs/RetroCore.git
 git clone https://github.com/RetroCoreLabs/AmigaVirusScan.git
-cd AmigaVirusScan/src
-dotnet publish AmigaVirusScan.Cli -c Release -r win-x64 -o publish -nodeReuse:false
+.\AmigaVirusScan\src\eng\pack-siblings.ps1 -From . -Output feed
+dotnet nuget update source local --source "$PWD\feed" --configfile AmigaVirusScan\src\nuget.config
+cd AmigaVirusScan\src
+.\build.ps1
 ```
 
-The program is now `src/publish/amigavirusscan-cli.exe`, one file that runs on any 64-bit Windows
-PC. Copy it wherever you like.
+The three other repositories hold parts that both programs use; the script packs them into a folder
+where the build finds them.
 
-The window program is built the same way, with `AmigaVirusScan.Desktop` in place of
-`AmigaVirusScan.Cli`. It needs the RetroFrame packages first; see
-[CONTRIBUTING](../../.github/CONTRIBUTING.md#the-window-program-needs-retroframe).
+`src/publish` now holds `AmigaVirusScan.exe`, the window, and `amigavirusscan-cli.exe`, for the
+terminal. Each is one file that runs on any 64-bit Windows PC. Copy them wherever you like.
 
-## 2. Check your disks
+## 2. Get the virus library
+
+The check of boot blocks is built in. To have the files on the disks checked too, the programs need
+`xvs.library`, the virus library that Amiga virus killers use. It is downloaded once, 103 KB, from
+Aminet.
+
+**In the window:** answer *Download* when it asks at the first start.
+
+**In a terminal:**
+
+```powershell
+.\amigavirusscan-cli.exe library download
+```
+
+Both programs use the same copy. Without it, only boot blocks are checked, and the programs say so.
+
+## 3. Check your disks
 
 **In a terminal:**
 
@@ -35,18 +55,21 @@ Scanning never changes a file.
 
 **In the window:** start `AmigaVirusScan.exe` drop the folder on it, and press `Scan`.
 
-![The window after scanning a folder with five example disk images. Two need repair.](images/readme/window-light.png)
+![The window after scanning a folder with six example disk images. Two need repair and one has infected files.](images/readme/window-light.png)
 
-## 3. Read the result
+## 4. Read the result
 
 | Verdict | What to do |
 |---|---|
 | **Clean**, **Not bootable**, **Known** | Nothing. |
 | **Unknown** | Usually a game's or demo's own loader. Leave it, unless you have a reason not to. |
 | **Suspicious** | Read what the boot code does before you repair. Old virus killers also look like this. |
-| **Virus** | Repair it. |
+| **Virus** | In the boot block: repair it. In files: see below. |
 
-## 4. Clean a disk
+**Infected files** are listed with their names. The programs do not repair them. Take the disk out of
+use, or replace the files from a clean copy.
+
+## 5. Clean a boot block
 
 **In a terminal**, first ask what would happen, then do it:
 
@@ -62,7 +85,7 @@ Scanning never changes a file.
 Only the first 1024 bytes of the image change. The old ones are saved beside it, as
 `Utilities 3.adf.bootblock.bak`.
 
-## 5. If a game no longer starts
+## 6. If a game no longer starts
 
 Many games kept their own loader in the boot block. The virus wrote itself over that loader, so it
 was already gone before the repair. Take the boot block from a clean copy of the same disk:

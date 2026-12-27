@@ -1,15 +1,16 @@
 # The command-line program
 
 `amigavirusscan-cli.exe` runs inside a terminal window or a script. It checks one disk image or whole
-folders, repairs infected ones, and tells a script the result through its exit code. For looking
+folders, repairs infected boot blocks, and tells a script the result through its exit code. For looking
 through disks by hand, the [window program](WINDOW-PROGRAM.md) is easier.
 
 ```text
-amigavirusscan-cli scan <file or folder>... [-r] [-v] [-p] [--json]
+amigavirusscan-cli scan <file or folder>... [-r] [-v] [-p] [--boot-only] [--json]
 amigavirusscan-cli info <file>
 amigavirusscan-cli repair <file or folder>... [--install auto|1x|2x | --clear | --from <file>]
                                               [--flags 0..7] [--no-backup] [--force] [--dry-run] [-r]
 amigavirusscan-cli extract <file> <output file>
+amigavirusscan-cli library [download | --viruses]
 amigavirusscan-cli database [--viruses | --all]
 amigavirusscan-cli version
 amigavirusscan-cli help
@@ -17,17 +18,20 @@ amigavirusscan-cli help
 
 ## scan
 
-Judges the boot block of each image. Nothing is changed.
+Judges the boot block and the files of each image. Nothing is changed. Files are checked with the
+Amiga virus library, which [`library download`](#library) gets once; without it only boot blocks are
+checked.
 
 | Option | What it does |
 |---|---|
 | `-r`, `--recursive` | also looks in sub-folders |
 | `-v`, `--verbose` | shows checksum, disk type and code findings for every image |
 | `-p`, `--problems-only` | prints only images with a virus, suspicious code or damage |
+| `--boot-only` | checks boot blocks, not files |
 | `--json` | prints the results as JSON |
 
 A named file is scanned whatever its extension. In a folder, files ending in `.adf`, `.adz`,
-`.afd` and `.adf.gz` are scanned.
+`.afd`, `.adf.gz` and `.hdf` are scanned.
 
 A folder with five example images:
 
@@ -52,6 +56,21 @@ CLEAN        Amiga\Workbench.adf
 
 5 image(s): 1 virus, 1 suspicious, 1 unknown boot code, 0 known harmless, 1 clean, 1 not bootable, 0 could not be read.
 ```
+
+An infected file is listed under its disk, with its size and the virus:
+
+```text
+VIRUS        Amiga\Games 7.adf
+             2 infected files (Butonic 3.00 and others). Boot block: Unknown boot code
+  Files       : 57 files checked, 2 files have a virus
+  INFECTED    : /\A0\A0\A0 (2,916 bytes): Butonic 3.00, the whole program is a virus or trojan
+  INFECTED    : /l/Disk-Validator (1,848 bytes): Saddam 1, the whole program is a virus or trojan
+```
+
+A character that cannot be seen is written as a backslash and its code. The Butonic virus hides
+behind a name of three such characters.
+
+A hard disk gets `VIRUS`, `NO VIRUS` or `NOT CHECKED`, as it has no floppy boot block.
 
 With `--json`, each image is one object in a list:
 
@@ -81,7 +100,8 @@ Prints everything about one image, with a hex dump of its boot block.
 
 ## repair
 
-Replaces the boot block of images with the verdict *Virus* or *Suspicious*.
+Replaces the boot block of floppy images when it is a virus or suspicious. Infected files are not
+repaired, and hard disk images are left alone.
 
 | Option | What it does |
 |---|---|
@@ -113,6 +133,16 @@ REPAIRED     Utilities 3.adf
 
 Saves the 1024-byte boot block of an image to a file.
 
+## library
+
+Says whether the Amiga virus library is there and how many viruses it knows. `library download` gets it
+from aminet.net (103 KB) and keeps it unchanged in the program's data folder, by default
+`%USERPROFILE%\AmigaVirusScan`; the window program uses the same copy. `library --viruses` lists the
+names it knows.
+
+It is `xvs.library` by Georg Wittmann, Alex van Niel and Jan Erik Olausen, free for non-commercial
+use: <https://aminet.net/package/util/virus/xvslibrary>.
+
 ## database
 
 Says what the built-in list of known boot blocks holds. `--viruses` lists the names of the viruses,
@@ -138,10 +168,12 @@ if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 | Setting | Option | Environment variable |
 |---|---|---|
 | Look in sub-folders | `-r`, `--recursive` | `AMIGAVIRUSSCAN_RECURSIVE=1` |
+| Check boot blocks only | `--boot-only` | `AMIGAVIRUSSCAN_BOOT_ONLY=1` |
+| Folder of the virus library | | `AMIGAVIRUSSCAN_VIRUS_LIBRARY` |
 | Do not save the old boot block | `--no-backup` | `AMIGAVIRUSSCAN_NO_BACKUP=1` |
 
 ## What it does not do
 
-It looks at boot blocks only, not at viruses inside program files. It does not repair compressed
+It does not repair infected files, and does not look inside packed ones. It does not repair compressed
 images. What a repair can and cannot bring back is in
 [How detection and repair work](DETECTION-AND-REPAIR.md#what-a-repair-gives-back-and-what-it-cannot).

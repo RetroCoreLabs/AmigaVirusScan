@@ -4,14 +4,14 @@
 
 # AmigaVirusScan
 
-**AmigaVirusScan is a pair of Windows programs that find and remove boot block viruses in disk images of old Amiga floppies.**
+**AmigaVirusScan is a pair of Windows programs that find viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and remove boot block viruses.**
 
 [![build](https://github.com/RetroCoreLabs/AmigaVirusScan/actions/workflows/build.yml/badge.svg)](https://github.com/RetroCoreLabs/AmigaVirusScan/actions/workflows/build.yml)
 [![release](https://img.shields.io/github/v/release/RetroCoreLabs/AmigaVirusScan)](https://github.com/RetroCoreLabs/AmigaVirusScan/releases)
 [![licence](https://img.shields.io/github/license/RetroCoreLabs/AmigaVirusScan)](LICENSE)
 [![downloads](https://img.shields.io/github/downloads/RetroCoreLabs/AmigaVirusScan/total)](https://github.com/RetroCoreLabs/AmigaVirusScan/releases)
 
-[Programs](#the-programs) · [Quick start](#quick-start) · [Verdicts](#what-it-tells-you) · [Repair](#what-a-repair-does) · [About Amiga boot block viruses](#about-amiga-boot-block-viruses)
+[Programs](#the-programs) · [Quick start](#quick-start) · [Verdicts](#what-it-tells-you) · [Repair](#what-a-repair-does) · [Checking files](#checking-files) · [About Amiga viruses](#about-amiga-viruses)
 
 [Get started](src/docs/GET-STARTED.md) · [Releases](https://github.com/RetroCoreLabs/AmigaVirusScan/releases) · [Documentation site](https://retrocorelabs.github.io/AmigaVirusScan/) · [Source on GitHub](https://github.com/RetroCoreLabs/AmigaVirusScan)
 
@@ -19,7 +19,7 @@
 
 | Program | What it is | Where it runs | Guide |
 |---|---|---|---|
-| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict, look at the boot block, repair | Windows, 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
+| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair | Windows, 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
 | [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan-cli.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
 
 Both use the same scanning code, so they always agree about a disk. Each is a single `.exe` with
@@ -27,11 +27,11 @@ everything inside, the list of known boot blocks included.
 
 ### The window program
 
-AmigaVirusScan with five example images: one infected, one suspicious, and three with nothing to repair.
+AmigaVirusScan with six example images: one with an infected boot block, one with infected files, one suspicious.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="src/docs/images/readme/window-dark.png">
-  <img alt="The AmigaVirusScan window. A list shows five disk images with their verdicts; below it is a report on the selected disk with its checksum, what its boot code does, and a hex dump." src="src/docs/images/readme/window-light.png">
+  <img alt="The AmigaVirusScan window. A list shows six disk images with their verdicts; below it is a report on the selected disk with its checksum, what its boot code does, and a hex dump." src="src/docs/images/readme/window-light.png">
 </picture>
 
 ### The command-line program
@@ -54,12 +54,16 @@ nobody noticed. When such a floppy is copied into a disk image, the virus is cop
 the image in an emulator, or write it back to a real floppy, and the virus is running again and
 writes itself onto the next disk it can reach.
 
+Other viruses sit in the files: attached to a program, or posing as one. Those are found on floppies
+and hard disks alike, and a look at the boot block does not show them.
+
 The classic virus killers run on the Amiga itself, one disk at a time. AmigaVirusScan reads the
 images on a PC, a whole collection at once, without starting any of them.
 
 ## What you can use it for
 
-- **Check a whole collection** - point it at a folder of `.adf` files and get one verdict for each disk.
+- **Check a whole collection** - point it at a folder of `.adf` and `.hdf` files and get one verdict for each disk.
+- **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
 - **Clean an infected image** - the virus is replaced by Commodore's standard boot block. The old one is saved first.
 - **See what a boot block is** - 3,078 boot blocks are known by name: viruses, game loaders, intros, utilities.
 - **Judge an unknown boot block** - the machine code is searched for the two things a boot block virus does: survive a reset, and write to disks.
@@ -77,7 +81,22 @@ Each image gets one verdict:
 | **Known** | A boot block known by name that is not a virus: a game loader, an intro, a utility. |
 | **Unknown** | Boot code that is not known and does not behave like a virus. Most likely a game or demo loader. |
 | **Suspicious** | Boot code that is not known, and that both arranges to survive a reset and can change disks. |
-| **Virus** | A boot block known by name as a virus. |
+| **Virus** | A virus known by name, in the boot block or in a file on the disk. |
+
+A hard disk has no floppy boot block. It gets **Virus**, **No virus** or **Not checked**.
+
+## Checking files
+
+The boot block check is built in. Checking files needs one more thing: `xvs.library`, the Amiga virus
+library by Georg Wittmann, Alex van Niel and Jan Erik Olausen. It knows 883 viruses. It is their work
+and not part of this program, so the program downloads it from
+[Aminet](https://aminet.net/package/util/virus/xvslibrary) when you say yes: the window asks at the
+first start, the command-line program does it with `library download` (103 KB, once).
+
+The library is Amiga machine code. It runs unchanged on an emulated 68020 processor inside
+AmigaVirusScan, where it can reach nothing on your PC. [How that works](src/docs/DETECTION-AND-REPAIR.md#12-viruses-in-files).
+
+Infected files are reported, not repaired: replace them from a clean copy.
 
 ## What a repair does
 
@@ -99,7 +118,11 @@ Version 0.1.0. No release has been published yet; [Quick start](#quick-start) bu
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
   Reader. On its own, without the list of names, it flags 61% of the 383 viruses among them and
   2.9% of the 3,003 other known boot blocks.
-- 122 automatic tests: 77 for the scanner, 15 for the command line, 30 for the window.
+- A collection of 1,219 floppy images with 34,196 readable files is checked in about ten seconds. Ten
+  infected files were found on five of the disks.
+- No infected hard disk image has been available to try it on. Hard disks are tested with images made
+  by the tests.
+- 162 automatic tests: 105 for the scanner, 23 for the command line, 34 for the window.
 
 ## How this code was written
 
@@ -113,16 +136,22 @@ To run the finished programs: 64-bit Windows, nothing else. To build them:
 | # | Requirement | Needed for | How to check |
 |---|---|---|---|
 | P1 | .NET SDK 11.0.101 or a later 11.0 version (`src/global.json`) | building everything | `dotnet --version` |
-| P2 | The [RetroFrame](https://github.com/RetroCoreLabs/RetroFrame) packages | the window program only; [how to make them](.github/CONTRIBUTING.md#the-window-program-needs-retroframe) | `dotnet restore` finds `RetroFrame.Avalonia` |
+| P2 | The packages of [RetroFrame](https://github.com/RetroCoreLabs/RetroFrame), [RetroIO](https://github.com/RetroCoreLabs/RetroIO) and [RetroCore](https://github.com/RetroCoreLabs/RetroCore) | building everything; [how to make them](.github/CONTRIBUTING.md#packages-from-three-other-repositories) | `dotnet restore` in `src` ends without an error |
 
 ## Quick start
 
-The command-line program needs only the .NET SDK. This builds it and checks a folder of disk images:
+With the .NET SDK installed, this builds both programs and checks a folder of disk images:
 
 ```powershell
+git clone https://github.com/RetroCoreLabs/RetroFrame.git
+git clone https://github.com/RetroCoreLabs/RetroIO.git
+git clone https://github.com/RetroCoreLabs/RetroCore.git
 git clone https://github.com/RetroCoreLabs/AmigaVirusScan.git
-cd AmigaVirusScan/src
-dotnet publish AmigaVirusScan.Cli -c Release -r win-x64 -o publish -nodeReuse:false
+.\AmigaVirusScan\src\eng\pack-siblings.ps1 -From . -Output feed
+dotnet nuget update source local --source "$PWD\feed" --configfile AmigaVirusScan\src\nuget.config
+cd AmigaVirusScan\src
+.\build.ps1
+.\publish\amigavirusscan-cli.exe library download
 .\publish\amigavirusscan-cli.exe scan "$HOME\Documents\Amiga" -r
 ```
 
@@ -131,8 +160,8 @@ the window program.
 
 ## Building from source
 
-Everything is under `src/`; run `dotnet` from there. The window program needs the RetroFrame
-packages first (P2 above).
+Everything is under `src/`; run `dotnet` from there. The packages of the three other repositories
+come first (P2 above).
 
 ```powershell
 cd src
@@ -146,13 +175,14 @@ and the releases run the same script. `.\build.ps1 -SkipTests` leaves the tests 
 Three tests run the scanner over a collection of real boot blocks: the 3,564 sample files of
 Amiga Bootblock Reader, which include live viruses and are not part of this repository. They
 run when the environment variable `AMIGAVIRUSSCAN_TEST_DATA` names the folder that holds the
-`*.abb` files, and skip themselves otherwise.
+`*.abb` files, and skip themselves otherwise. In the same way, `AMIGAVIRUSSCAN_VIRUS_LIBRARY` names
+a folder with the downloaded `xvslibrary.lha` for the tests that run the real library.
 
 ## Repository layout
 
 | Folder | What is in it |
 |---|---|
-| `src/AmigaVirusScan.Core` | the engine: image reader, checksum, database, code analysis, repair |
+| `src/AmigaVirusScan.Core` | the engine: image reader, checksum, database, code analysis, repair, and the check of files with the Amiga virus library |
 | `src/AmigaVirusScan.Cli` | the command-line program |
 | `src/AmigaVirusScan.Desktop` | the window program (Avalonia, on the shared RetroFrame package) |
 | `src/tests` | NUnit tests, one project for each of the three above |
@@ -162,14 +192,16 @@ run when the environment variable `AMIGAVIRUSSCAN_TEST_DATA` names the folder th
 
 ## Current limitations
 
-- **Boot blocks only.** Viruses that attach themselves to program files are not looked for.
+- **Infected files are named, not repaired.**
+- **Packed files** (`.lha`, `.lzx`, `.dms`, PowerPacker) are not unpacked, so a virus inside one is not found.
+- **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.
 - **Extended ADF files** (raw track data) are refused: their first 1024 bytes are not the boot block.
 - **A new virus can be missed.** The check for unknown code finds 61% of the known viruses when it
   has to do without their names. *Unknown* does not mean *safe*.
 - **Windows only.** No other system has been tested.
 
-## About Amiga boot block viruses
+## About Amiga viruses
 
 The Commodore Amiga was a home computer sold from 1985 to the mid-1990s, and nearly all its
 software came on 3.5-inch floppies. When a floppy is put in at start-up, the Amiga reads the first
@@ -177,6 +209,10 @@ software came on 3.5-inch floppies. When a floppy is put in at start-up, the Ami
 stays in memory when the user presses reset, and writes itself over the boot block of every
 writable disk it gets to see. The SCA virus of 1987 is the best-known early one, and hundreds
 followed.
+
+Viruses in files came soon after. Some attach themselves to a program and run each time it is
+started; some replace a program or hide as one, often with a name nobody can see. These spread on
+hard disks too.
 
 More on the individual viruses: Virus Help Team Denmark, <https://www.vht-dk.dk/amiga/>.
 
@@ -212,6 +248,11 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md). Security problems go through
 
 - The list of known boot blocks is the database of **Amiga Bootblock Reader 6.0** by Jason and
   Jordan Smith, <https://github.com/jasonthesmith79/AmigaBootBlockReader>. It is their work.
+- Files are checked by **xvs.library** 33.49 by Georg Wittmann, Alex van Niel and Jan Erik Olausen,
+  <https://aminet.net/package/util/virus/xvslibrary>. It is free for non-commercial use, is downloaded
+  by the user and is not part of this repository or its releases.
+- [RetroIO](https://github.com/RetroCoreLabs/RetroIO) reads the Amiga file systems, and
+  [RetroCore](https://github.com/RetroCoreLabs/RetroCore) emulates the 68020 processor.
 - The descriptions of individual viruses that the database links to are by Virus Help Team
   Denmark, <https://www.vht-dk.dk/amiga/>.
 

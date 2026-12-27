@@ -8,7 +8,7 @@ like, and what will get a change sent back.
 | # | Requirement | How to check |
 |---|---|---|
 | 1 | The .NET SDK named in `src/global.json` | `dotnet --version` |
-| 2 | For the window program and its tests: the RetroFrame packages | see the next section |
+| 2 | The packages of RetroFrame, RetroIO and RetroCore | see the next section |
 | 3 | For the documentation checks: Python 3 | `python --version` |
 
 ```powershell
@@ -20,24 +20,23 @@ It builds, runs the tests and makes each program as one `.exe` with everything e
 `src/publish`. GitHub runs the same script on every push and for every release. While you work on
 the code, `dotnet build` and `dotnet test` do as usual.
 
-The scanner and the command-line program build without RetroFrame:
+### Packages from three other repositories
 
-```powershell
-cd src
-dotnet test tests/AmigaVirusScan.Core.Tests -c Release -nodeReuse:false
-dotnet test tests/AmigaVirusScan.Cli.Tests -c Release -nodeReuse:false
-```
+| Repository | What is used |
+|---|---|
+| [RetroFrame](https://github.com/RetroCoreLabs/RetroFrame) | the frame, themes and dialogs of the window; the data folder |
+| [RetroIO](https://github.com/RetroCoreLabs/RetroIO) | reading Amiga floppies, hard disks and LhA archives |
+| [RetroCore](https://github.com/RetroCoreLabs/RetroCore) | the emulated 68020 processor that runs the Amiga virus library |
 
-### The window program needs RetroFrame
-
-The frame, themes and dialogs of the window come from
-[RetroFrame](https://github.com/RetroCoreLabs/RetroFrame), as NuGet packages of version
-`0.1.0-local.*`. They are not on nuget.org, so make them once, in a folder of your choice:
+They come as NuGet packages of version `0.1.0-local.*`, which are not on nuget.org. Make them once,
+in a folder of your choice:
 
 ```powershell
 # in a folder that holds the AmigaVirusScan clone
 git clone https://github.com/RetroCoreLabs/RetroFrame.git
-dotnet pack RetroFrame/src/RetroFrame.slnx -c Release -nodeReuse:false -o feed -p:VersionSuffix=local.1
+git clone https://github.com/RetroCoreLabs/RetroIO.git
+git clone https://github.com/RetroCoreLabs/RetroCore.git
+AmigaVirusScan/src/eng/pack-siblings.ps1 -From . -Output feed
 dotnet nuget update source local --source "$PWD/feed" --configfile AmigaVirusScan/src/nuget.config
 ```
 
@@ -67,6 +66,9 @@ control server offers the same commands as tools, so a new action is reachable b
 No infected disk image and no virus boot block goes into the repository, not even as a test file.
 Tests build their boot blocks from a few hand-written instructions (`TestBlocks.cs`). The tests over
 real boot blocks read a folder outside the repository, named by `AMIGAVIRUSSCAN_TEST_DATA`.
+
+The Amiga virus library does not go in either: it may only be passed on as its authors allow. The
+tests that run it read the folder named by `AMIGAVIRUSSCAN_VIRUS_LIBRARY`.
 
 ### The database files
 

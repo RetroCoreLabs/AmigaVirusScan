@@ -24,10 +24,13 @@ same advisory.
 
 ## What is in scope
 
- - **Reading files we did not make.** Both programs read disk images (`.adf`), unpack gzip images
-   (`.adz`, `.adf.gz`) and read boot block files. The scanner only looks at the machine code in
-   them; it never runs it. A file that crashes a program, uses up the memory, or gets its code to
-   run is a security problem.
+ - **Reading files we did not make.** Both programs read disk images (`.adf`, `.hdf`) and the files on
+   them, unpack gzip images (`.adz`, `.adf.gz`) and read boot block files. The machine code in them
+   is only looked at, never run. A file that crashes a program, uses up the memory, or gets its code
+   to run is a security problem.
+ - **The Amiga virus library.** It is downloaded from aminet.net over HTTPS and is refused unless its
+   SHA-256 is the one written in the program. It runs on an emulated processor with 64 MB of memory
+   of its own and no way to files or network. A way out of that is in scope.
  - **Writing.** A repair writes the first 1024 bytes of the named image, and a backup beside it.
    Anything that makes it write to another place or another file is in scope.
  - **The control server in the window program.** It listens on `127.0.0.1:5723`, on the same

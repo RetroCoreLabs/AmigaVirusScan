@@ -1,10 +1,10 @@
 # The window program
 
-`AmigaVirusScan.exe` opens a window of its own. Drop Amiga disk images on it, press Scan to see which
-ones are infected, look into their boot blocks, and repair them. For scripts, use the
+`AmigaVirusScan.exe` opens a window of its own. Drop Amiga floppy and hard disk images on it, press
+Scan to see which ones are infected and in which files, look into their boot blocks, and repair them. For scripts, use the
 [command-line program](COMMAND-LINE.md).
 
-The window with five example images:
+The window with six example images:
 
 ![The window: a list of disk images with their verdicts, and a report on the selected one.](images/readme/window-light.png)
 
@@ -14,12 +14,34 @@ The window with five example images:
 2. Drop a disk image or a folder anywhere on the window, or press `Add files...`.
    The disks are listed as *NOT SCANNED*; nothing is checked yet.
 3. Press `Scan`.
-4. Look at the *Verdict* column. Red is a virus, amber is suspicious, green is clean.
+4. Look at the *Verdict* column. Red is a virus, amber is suspicious, green is clean. *Files* says how
+   many files were checked and how many of them are infected.
 5. Select a disk. The lower half shows why it got its verdict, what its boot code does, and a hex
    dump. The text can be selected and copied.
 6. To clean the selected disk, press `Repair...`.
 
 Scanning never changes a file. A repair always asks first.
+
+## Checking the files on a disk
+
+At the first start the window asks whether to download the Amiga virus library:
+
+![The question at the first start: download the Amiga virus library, or not now.](images/readme/library-question.png)
+
+The library is what finds viruses in files. Without it only boot blocks are checked. *File > Download
+the virus library* and *Settings > Scanning* do the same later.
+
+A disk with infected files gets the verdict *VIRUS*. Select it, and the list names each infected file
+with its virus:
+
+![A disk with two infected files is selected; the list shows their names and the virus.](images/readme/infected-files.png)
+
+- The report below also lists files that could not be read, for example on a damaged disk. Those were
+  not checked.
+- Infected files are not repaired. Replace them from a clean copy.
+- A virus inside a packed file (`.lha`, `.dms`, PowerPacker, ...) is not found.
+- A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
+  under *Files not checked* when that was not possible.
 
 ## The side panel
 
@@ -53,6 +75,7 @@ block to file* makes such a file from the selected disk.
 | File > Add folder | `Ctrl+Shift+O` | adds every disk image in a folder to the list, without scanning them |
 | File > Scan | | checks every disk in the list that is not scanned yet |
 | File > Scan again | `F5` | checks every disk in the list, also those already scanned |
+| File > Download the virus library | | gets the library that checks files, after a question |
 | File > Remove from list | `Delete` | takes the selected disk off the list; the file is not changed |
 | File > Clear list | | empties the list; no file is changed |
 | File > Settings | `Ctrl+,` | opens the Settings tab |
@@ -65,12 +88,12 @@ block to file* makes such a file from the selected disk.
 
 ## Settings
 
-![The Settings tab, open at its Repair section.](images/readme/settings.png)
+![The Settings tab, open at its Scanning section.](images/readme/settings.png)
 
 | Section | What is there |
 |---|---|
 | Appearance | colour theme; applies at once. Picking a dark theme while Windows is light (or the other way round) turns Follow Windows off |
-| Scanning | look in sub-folders when a folder is added |
+| Scanning | look in sub-folders when a folder is added; check the files on each disk; download the virus library |
 | Repair | save the old boot block before a repair |
 | Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan` |
 | About | version and credits |
@@ -91,5 +114,6 @@ The server listens on this computer only and has no login, so any program runnin
 
 ## What it does not do
 
-It looks at boot blocks only, not at viruses inside program files. Compressed images (`.adz`,
+It does not repair infected files or unpack packed ones. Hard disk partitions with another file system
+than AmigaDOS's own (PFS, SFS) are not checked. Compressed images (`.adz`,
 `.adf.gz`) are scanned but not repaired; unpack them first.

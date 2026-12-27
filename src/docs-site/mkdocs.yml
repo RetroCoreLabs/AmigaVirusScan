@@ -12,7 +12,7 @@
 #   mkdocs build --strict -f src/docs-site/build-site/mkdocs.yml -d <folder outside the checkout>
 
 site_name: AmigaVirusScan
-site_description: Finds and removes boot block viruses in disk images of old Amiga floppies
+site_description: Finds viruses in disk images of Amiga floppies and hard disks
 site_url: https://retrocorelabs.github.io/AmigaVirusScan/
 repo_url: https://github.com/RetroCoreLabs/AmigaVirusScan
 repo_name: GitHub
