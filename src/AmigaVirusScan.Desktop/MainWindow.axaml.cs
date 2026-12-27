@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -62,6 +62,7 @@ public partial class MainWindow : Window
         DiskFilter.Known,
         DiskFilter.Clean,
         DiskFilter.NotBootable,
+        DiskFilter.NotChecked,
         DiskFilter.Unreadable,
     ];
 
@@ -71,7 +72,11 @@ public partial class MainWindow : Window
     // The rows the list shows now: _rows through the side panel's filter.
     private readonly ObservableCollection<DiskRow> _shown = new();
 
-    private readonly BootBlockScanner _scanner = new();
+    private readonly BootBlockScanner _bootScanner = new();
+
+    // The Amiga virus library, started at the first scan that needs it. Used by one background job at a
+    // time: _busy keeps a second one from starting.
+    private IVirusLibrary? _library;
 
     private DiskFilter _filter = DiskFilter.All;
 
@@ -114,6 +119,14 @@ public partial class MainWindow : Window
     internal bool IsBusy => _busy;
 
     /// <summary>
+    /// Sets a virus library to use instead of the downloaded one. For the tests.
+    /// </summary>
+    internal IVirusLibrary? LibraryForTests
+    {
+        set => _library = value;
+    }
+
+    /// <summary>
     /// Gets every disk in the list, whatever the side panel shows.
     /// </summary>
     internal IReadOnlyList<DiskRow> Rows => _rows;
@@ -139,13 +152,15 @@ public partial class MainWindow : Window
         BootBlockDatabase database = BootBlockDatabase.LoadEmbedded();
         string built = BuildIdentity.Built.Length == 0 ? string.Empty : "Built " + BuildIdentity.Built + "\n";
         return AppTitle + "\n"
-            + "Finds and removes boot block viruses in Amiga floppy disk images.\n"
+            + "Finds viruses in Amiga floppy and hard disk images, and removes them from the boot block of floppies.\n"
             + "Version " + BuildIdentity.Version + "\n"
             + built
             + "Knows " + database.EntryCount.ToString("N0", CultureInfo.InvariantCulture) + " boot blocks, "
             + database.VirusCount.ToString("N0", CultureInfo.InvariantCulture) + " of them viruses.\n"
             + "The list of known boot blocks is the database of Amiga Bootblock Reader 6.0 by Jason and Jordan Smith.\n"
             + "https://github.com/jasonthesmith79/AmigaBootBlockReader\n"
+            + "Files are checked by xvs.library, by Georg Wittmann, Alex van Niel and Jan Erik Olausen. It is downloaded from Aminet and is not part of this program.\n"
+            + XvsPackage.Page + "\n"
             + "Copyright (c) 1985-2026 Ronny Hansen, RetroCore Labs. MIT licence.";
     }
 
@@ -222,11 +237,17 @@ public partial class MainWindow : Window
         counts[(int)DiskFilter.All] = _rows.Count;
         int needRepair = 0;
         int notScanned = 0;
+        int withInfectedFiles = 0;
         for (int i = 0; i < _rows.Count; i++)
         {
             if (!_rows[i].IsScanned)
             {
                 notScanned++;
+            }
+
+            if (_rows[i].HasInfectedFiles)
+            {
+                withInfectedFiles++;
             }
 
             counts[(int)_rows[i].Group]++;
@@ -304,14 +325,25 @@ public partial class MainWindow : Window
 
             // "None need repair" is only true when every disk has been looked at.
             string repairs = needRepair > 0 ? ", " + Count(needRepair, "needs repair", "need repair")
-                : notScanned == 0 ? ", none need repair" : string.Empty;
+                : notScanned == 0 && withInfectedFiles == 0 ? ", none need repair" : string.Empty;
+            if (withInfectedFiles > 0)
+            {
+                repairs += ", " + withInfectedFiles.ToString("N0", CultureInfo.InvariantCulture) + " with infected files";
+            }
+
             SubjectName.Text = disks + repairs
                 + (notScanned == 0 ? string.Empty : notScanned == _rows.Count ? ", not scanned" : ", " + notScanned.ToString("N0", CultureInfo.InvariantCulture) + " not scanned");
             Title = AppTitle + " - " + disks;
         }
 
         // Hiding the side panel must never hide a warning: this text stays in the bottom row.
-        Frame.SidePanelSummary = needRepair == 0 ? null : Count(needRepair, "disk needs repair", "disks need repair");
+        string? warning = needRepair == 0 ? null : Count(needRepair, "disk needs repair", "disks need repair");
+        if (withInfectedFiles > 0)
+        {
+            warning = (warning == null ? string.Empty : warning + ", ") + Count(withInfectedFiles, "disk has infected files", "disks have infected files");
+        }
+
+        Frame.SidePanelSummary = warning;
 
         // The coloured button is the next thing to do: scan while there are new disks, then repair.
         ScanButton.Classes.Set("accent", notScanned > 0);
@@ -336,6 +368,7 @@ public partial class MainWindow : Window
         DiskFilter.Known => "Known harmless",
         DiskFilter.Clean => "Clean",
         DiskFilter.NotBootable => "Not bootable",
+        DiskFilter.NotChecked => "Files not checked",
         _ => "Could not be read",
     };
 
@@ -349,6 +382,7 @@ public partial class MainWindow : Window
         DiskFilter.Known => LineIcons.Page,
         DiskFilter.Clean => LineIcons.Check,
         DiskFilter.NotBootable => LineIcons.Drive,
+        DiskFilter.NotChecked => LineIcons.WarningSign,
         _ => LineIcons.Close,
     };
 
@@ -366,6 +400,7 @@ public partial class MainWindow : Window
             DiskFilter.Virus => ItemStatus.Fault,
             DiskFilter.Unreadable => ItemStatus.Fault,
             DiskFilter.Suspicious => ItemStatus.Warning,
+            DiskFilter.NotChecked => ItemStatus.Warning,
             _ => ItemStatus.None,
         };
     }
@@ -384,7 +419,7 @@ public partial class MainWindow : Window
     {
         if (row == null)
         {
-            DetailHeading.Text = "Select a disk to see what is in its boot block";
+            DetailHeading.Text = "Select a disk to see what was found on it";
             DetailText.Text = string.Empty;
             return;
         }
@@ -525,7 +560,7 @@ public partial class MainWindow : Window
         {
             await work();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RepairException or AdfFormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RepairException or AdfFormatException or VirusLibraryException)
         {
             SetError(ex.Message);
         }
@@ -617,7 +652,18 @@ public partial class MainWindow : Window
         Frame.StatusText = "Scanning...";
         try
         {
-            List<DiskRow> scanned = await Task.Run(() => ScanAll(files));
+            bool checkFiles = UiSettings.Instance.CheckFiles;
+            string? problem = null;
+            List<DiskRow> scanned = await Task.Run(() =>
+            {
+                problem = checkFiles ? StartLibrary() : null;
+                return ScanAll(files, checkFiles);
+            });
+            if (problem != null)
+            {
+                SetError(problem);
+            }
+
             Merge(scanned);
             if (_filter == DiskFilter.NotScanned)
             {
@@ -628,16 +674,24 @@ public partial class MainWindow : Window
             Refresh();
 
             int needRepair = 0;
+            int withInfectedFiles = 0;
             for (int i = 0; i < scanned.Count; i++)
             {
                 if (scanned[i].NeedsRepair)
                 {
                     needRepair++;
                 }
+
+                if (scanned[i].HasInfectedFiles)
+                {
+                    withInfectedFiles++;
+                }
             }
 
             Frame.StatusText = "Scanned " + Count(scanned.Count, "disk image", "disk images") + ": "
-                + (needRepair == 0 ? "none need repair." : Count(needRepair, "needs repair.", "need repair."));
+                + (withInfectedFiles == 0 ? string.Empty : withInfectedFiles.ToString("N0", CultureInfo.InvariantCulture) + " with infected files, ")
+                + (needRepair == 0 ? "no boot block needs repair." : Count(needRepair, "boot block needs repair.", "boot blocks need repair."))
+                + (checkFiles && _library == null && problem == null ? " Only boot blocks were checked: the virus library is not downloaded (File menu)." : string.Empty);
         }
         finally
         {
@@ -647,31 +701,138 @@ public partial class MainWindow : Window
 
     // Runs on a background thread. Every file is read and scanned. A file that cannot be read
     // becomes a row that says why: one bad file never stops the rest.
-    private List<DiskRow> ScanAll(List<string> files)
+    private List<DiskRow> ScanAll(List<string> files, bool checkFiles)
     {
+        DiskScanner scanner = new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner);
         List<DiskRow> rows = new List<DiskRow>(files.Count);
         for (int i = 0; i < files.Count; i++)
         {
             string progress = "Scanning " + (i + 1).ToString(CultureInfo.InvariantCulture) + " of "
                 + files.Count.ToString(CultureInfo.InvariantCulture) + ": " + Path.GetFileName(files[i]);
-            Dispatcher.Post(() =>
+            ShowProgress(progress);
+
+            // A hard disk holds thousands of files; ten lines a second is what a person can see.
+            long last = Environment.TickCount64;
+            rows.Add(ScanOne(scanner, files[i], (file, number) =>
             {
-                if (_busy)
+                long now = Environment.TickCount64;
+                if (now - last >= 100)
                 {
-                    Frame.StatusText = progress;
+                    last = now;
+                    ShowProgress(progress + " - file " + number.ToString("N0", CultureInfo.InvariantCulture) + " " + file);
                 }
-            });
-            rows.Add(ScanOne(files[i]));
+            }));
         }
 
         return rows;
     }
 
-    private DiskRow ScanOne(string path)
+    // Called on the background thread.
+    private void ShowProgress(string text) => Dispatcher.Post(() =>
+    {
+        if (_busy)
+        {
+            Frame.StatusText = text;
+        }
+    });
+
+    // Starts the virus library when it is downloaded and not running yet. Runs on a background thread. Gives
+    // what is wrong with it, or null; the scan goes on with the boot blocks either way.
+    private string? StartLibrary()
+    {
+        if (_library != null || !XvsPackage.IsIn(AppFiles.LibraryFolder))
+        {
+            return null;
+        }
+
+        try
+        {
+            _library = XvsPackage.Open(AppFiles.LibraryFolder);
+            return null;
+        }
+        catch (Exception ex) when (ex is VirusLibraryException or IOException or UnauthorizedAccessException)
+        {
+            return "Files are not checked, only boot blocks. " + ex.Message;
+        }
+    }
+
+    /// <summary>
+    /// At the first start only: asks whether to download the Amiga virus library.
+    /// </summary>
+    internal void OfferLibrary()
+    {
+        if (!UiSettings.Instance.AskedForLibrary && !XvsPackage.IsIn(AppFiles.LibraryFolder))
+        {
+            Run(AskForLibraryAsync);
+        }
+    }
+
+    // Asks, downloads, and says how it went. The download starts only after a yes.
+    private async Task AskForLibraryAsync()
+    {
+        if (XvsPackage.IsIn(AppFiles.LibraryFolder))
+        {
+            Frame.StatusText = "The virus library is downloaded already.";
+            return;
+        }
+
+        bool yes = await Dialogs.ConfirmAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Download the Amiga virus library?",
+            Text = "With it, AmigaVirusScan checks every file on floppies and hard disks for viruses. Without it, only the boot block of floppies is checked.\n\n"
+                + "The library is xvs.library " + XvsPackage.TestedVersion + ", by Georg Wittmann, Alex van Niel and Jan Erik Olausen: the same one Amiga virus killers use. "
+                + "It is free for non-commercial use and is not part of this program. It is downloaded from aminet.net ("
+                + (XvsPackage.Size / 1000).ToString(CultureInfo.InvariantCulture) + " KB) and kept unchanged in this program's data folder.\n\n"
+                + "It can also be downloaded later: File menu, Download the virus library.",
+            Buttons = ["Download"],
+            Cancel = "Not now",
+        });
+
+        UiSettings.Instance.AskedForLibrary = true;
+        UiSettings.Instance.Save();
+        if (!yes)
+        {
+            return;
+        }
+
+        if (_busy)
+        {
+            SetError(BusyText);
+            return;
+        }
+
+        SetBusy(true);
+        Frame.StatusText = "Downloading the virus library from aminet.net...";
+        try
+        {
+            string folder = AppFiles.LibraryFolder;
+            string? problem = await Task.Run(async () =>
+            {
+                await XvsPackage.DownloadAsync(folder);
+                return StartLibrary();
+            });
+            if (problem != null)
+            {
+                SetError(problem);
+                return;
+            }
+
+            Frame.StatusText = "The virus library is ready: " + _library!.Version + ". Scan again checks the files of the disks in the list.";
+        }
+        finally
+        {
+            SetBusy(false);
+            _settingsPage?.ShowLibrary();
+        }
+    }
+
+    private static DiskRow ScanOne(DiskScanner scanner, string path, FileScanner.Progress? progress)
     {
         try
         {
-            return new DiskRow(path, _scanner.ScanFile(path));
+            return new DiskRow(path, scanner.ScanFile(path, progress));
         }
         catch (Exception ex) when (ex is AdfFormatException or IOException or UnauthorizedAccessException)
         {
@@ -725,7 +886,7 @@ public partial class MainWindow : Window
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Amiga disk images") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz"] },
+                new FilePickerFileType("Amiga disk images") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf"] },
                 FilePickerFileTypes.All,
             ],
             SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastImageFolder),
@@ -1022,7 +1183,8 @@ public partial class MainWindow : Window
         DiskRow? row = SelectedRow;
         if (row?.Result == null)
         {
-            SetError(row == null ? "Select a disk in the list first." : !row.IsScanned ? NotScannedYet(row) : row.FileName + " could not be read, so there is no boot block to save.");
+            SetError(row == null ? "Select a disk in the list first." : !row.IsScanned ? NotScannedYet(row)
+                : row.IsHardDisk ? row.FileName + " is a hard disk. Only floppies have a boot block to save." : row.FileName + " could not be read, so there is no boot block to save.");
             return;
         }
 
@@ -1067,6 +1229,12 @@ public partial class MainWindow : Window
             return false;
         }
 
+        if (row.IsHardDisk)
+        {
+            whyNot = row.FileName + " is a hard disk. Only the boot block of floppies is repaired; infected files are shown, not repaired.";
+            return false;
+        }
+
         if (row.Result == null)
         {
             whyNot = row.FileName + " could not be read, so it cannot be repaired: " + row.Error;
@@ -1095,7 +1263,8 @@ public partial class MainWindow : Window
         Frame.StatusText = "Repairing...";
         try
         {
-            RepairOutcome outcome = await Task.Run(() => RepairAll(rows, options));
+            bool checkFiles = UiSettings.Instance.CheckFiles;
+            RepairOutcome outcome = await Task.Run(() => RepairAll(rows, options, new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner)));
             Merge(outcome.Rows);
             Refresh();
 
@@ -1124,7 +1293,7 @@ public partial class MainWindow : Window
 
     // Runs on a background thread: repairs each disk and scans it again, so the list shows what
     // is in the file NOW and not what the repair meant to write.
-    private RepairOutcome RepairAll(List<DiskRow> rows, RepairOptions options)
+    private static RepairOutcome RepairAll(List<DiskRow> rows, RepairOptions options, DiskScanner scanner)
     {
         RepairOutcome outcome = new RepairOutcome();
         for (int i = 0; i < rows.Count; i++)
@@ -1141,7 +1310,7 @@ public partial class MainWindow : Window
                 outcome.Failures.Add(rows[i].FileName + " was not repaired: " + ex.Message);
             }
 
-            outcome.Rows.Add(ScanOne(path));
+            outcome.Rows.Add(ScanOne(scanner, path, null));
         }
 
         return outcome;

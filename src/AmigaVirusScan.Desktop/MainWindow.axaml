@@ -28,6 +28,8 @@
                     <Separator/>
                     <MenuItem Header="_Scan" Tag="ui.scan.start"/>
                     <MenuItem Header="Scan a_gain" Tag="ui.scan.again" InputGesture="F5"/>
+                    <MenuItem Header="_Download the virus library..." Tag="ui.library.download"/>
+                    <Separator/>
                     <MenuItem Header="_Remove from list" Tag="ui.disk.remove" InputGesture="Delete"/>
                     <MenuItem Header="_Clear list" Tag="ui.scan.clear"/>
                     <Separator/>
@@ -71,7 +73,7 @@
                     <Button Content="Scan again" Tag="ui.scan.again" ToolTip.Tip="Read every file in the list again (F5)"/>
                     <Border Classes="divider" Width="1" Margin="4,2"/>
                     <Button Name="RepairButton" Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Replace the boot block of the selected disk (Ctrl+R)"/>
-                    <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Replace the boot block of every disk with a virus or suspicious boot code"/>
+                    <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Replace the boot block of every disk with a virus or suspicious boot code in it"/>
                     <!-- Shown while disks are added, scanned or repaired. -->
                     <ProgressBar Name="BusyBar" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -79,7 +81,35 @@
                 <DataGrid Name="DiskGrid" Grid.Row="1"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                           CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
-                          GridLinesVisibility="None" HeadersVisibility="Column">
+                          GridLinesVisibility="None" HeadersVisibility="Column"
+                          RowDetailsVisibilityMode="VisibleWhenSelected">
+                    <!-- The part that opens under a row has a fixed grey of its own; see-through, it gets the
+                         list's background in every theme. -->
+                    <DataGrid.Resources>
+                        <SolidColorBrush x:Key="DataGridDetailsPresenterBackgroundBrush" Color="Transparent"/>
+                    </DataGrid.Resources>
+                    <!-- The selected disk opens and shows its infected files, each with its place on the Amiga disk. -->
+                    <DataGrid.RowDetailsTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding InfectedFiles}" IsVisible="{Binding HasInfectedFiles}" Margin="32,2,12,8" MaxHeight="160">
+                                <ItemsControl.Template>
+                                    <ControlTemplate>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+                                    </ControlTemplate>
+                                </ItemsControl.Template>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="220,*" Margin="0,1">
+                                            <TextBlock Text="{Binding Check.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding ShownPath}" Classes="mono"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </DataGrid.RowDetailsTemplate>
                     <DataGrid.Columns>
                         <DataGridTemplateColumn Header="Verdict" Width="150" MinWidth="140" SortMemberPath="VerdictWord">
                             <DataGridTemplateColumn.CellTemplate>
@@ -98,7 +128,8 @@
                         <DataGridTextColumn Header="File" Binding="{Binding FileName}" Width="200" MinWidth="140"/>
                         <!-- Every column has a smallest width. Without one the grid squeezes columns to
                              nothing in a small window; with it the list scrolls sideways instead. -->
-                        <DataGridTextColumn Header="Found" Binding="{Binding Found}" Width="2*" MinWidth="240"/>
+                        <DataGridTextColumn Header="Found" Binding="{Binding Found}" Width="2*" MinWidth="320"/>
+                        <DataGridTextColumn Header="Files" Binding="{Binding FilesText}" Width="140" MinWidth="110"/>
                         <DataGridTextColumn Header="Disk type" Binding="{Binding DiskType}" Width="190" MinWidth="190"/>
                         <DataGridTextColumn Header="Boots" Binding="{Binding Boots}" Width="84" MinWidth="84"/>
                         <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="*" MinWidth="160"/>
@@ -109,7 +140,7 @@
                 <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"
                            HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="520" IsHitTestVisible="False"
-                           Text="Drop Amiga disk images (.adf) or a folder here, or use Add files. Then press Scan."/>
+                           Text="Drop Amiga floppy (.adf) or hard disk (.hdf) images or a folder here, or use Add files. Then press Scan."/>
 
                 <GridSplitter Grid.Row="2" Height="8" ResizeDirection="Rows" Background="Transparent"/>
 
@@ -117,7 +148,7 @@
                 <Border Grid.Row="3" Classes="card" Padding="12">
                     <Grid RowDefinitions="Auto,*">
                         <TextBlock Name="DetailHeading" Grid.Row="0" Classes="section" Margin="0,0,0,8"
-                                   Text="Select a disk to see what is in its boot block"
+                                   Text="Select a disk to see what was found on it"
                                    TextTrimming="CharacterEllipsis"/>
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                             <SelectableTextBlock Name="DetailText" Classes="mono" TextWrapping="NoWrap"/>

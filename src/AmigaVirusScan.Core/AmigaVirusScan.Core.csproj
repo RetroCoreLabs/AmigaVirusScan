@@ -3,7 +3,8 @@
   <!-- AmigaVirusScan.Core: everything that knows about Amiga floppy images and boot blocks. It
        reads a disk image, names its boot block, judges it, and repairs it. Both programs (the
        command-line one and the window one) are thin shells over this library, so they cannot
-       disagree about a disk. No UI code and no package references. -->
+       disagree about a disk. No UI code. RetroIO reads the files on a disk; RetroCore's 68020 runs
+       the Amiga virus library that checks them. -->
   <PropertyGroup>
     <AssemblyName>AmigaVirusScan.Core</AssemblyName>
     <RootNamespace>AmigaVirusScan.Core</RootNamespace>
@@ -17,6 +18,12 @@
     <EmbeddedResource Include="Database\brainfile.xml" LogicalName="AmigaVirusScan.Core.Database.brainfile.xml" />
     <EmbeddedResource Include="Database\searchbrain.xml" LogicalName="AmigaVirusScan.Core.Database.searchbrain.xml" />
     <EmbeddedResource Include="Database\catlist.xml" LogicalName="AmigaVirusScan.Core.Database.catlist.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RetroCore.CPU.MC68K" />
+    <PackageReference Include="RetroCore.SystemBus" />
+    <PackageReference Include="RetroIO.Storage.Local" />
   </ItemGroup>
 
   <ItemGroup>

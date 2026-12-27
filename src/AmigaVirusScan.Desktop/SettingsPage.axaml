@@ -11,7 +11,12 @@
                           Content="When a folder is added, look in its sub-folders too"
                           IsCheckedChanged="OnTickChanged"/>
                 <TextBlock Classes="help" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"
-                           Text="In a folder, files ending in .adf, .adz, .afd and .adf.gz are scanned. A file that is added by itself is scanned whatever it is called."/>
+                           Text="In a folder, files ending in .adf, .adz, .afd, .adf.gz and .hdf are scanned. A file that is added by itself is scanned whatever it is called."/>
+                <CheckBox Name="FilesCheck"
+                          Content="Check the files on each disk too, not only its boot block"
+                          IsCheckedChanged="OnTickChanged"/>
+                <TextBlock Name="LibraryText" Classes="help" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"/>
+                <Button Name="LibraryButton" Content="Download the virus library..." HorizontalAlignment="Left"/>
             </StackPanel>
         </frame:SettingsSection>
         <frame:SettingsSection Title="Repair">

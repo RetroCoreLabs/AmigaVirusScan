@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
 using System.IO;
+using AmigaVirusScan.Core;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using RetroFrame.Avalonia.Controls;
@@ -45,7 +46,21 @@ public partial class SettingsPage : UserControl
         _populating = true;
         SubFoldersCheck.IsChecked = UiSettings.Instance.IncludeSubFolders;
         BackupCheck.IsChecked = UiSettings.Instance.KeepBackup;
+        FilesCheck.IsChecked = UiSettings.Instance.CheckFiles;
         _populating = false;
+        ShowLibrary();
+    }
+
+    /// <summary>
+    /// Shows whether the Amiga virus library is there. Called again after a download.
+    /// </summary>
+    internal void ShowLibrary()
+    {
+        bool there = XvsPackage.IsIn(AppFiles.LibraryFolder);
+        LibraryText.Text = there
+            ? "Files are checked with the Amiga virus library xvs.library " + XvsPackage.TestedVersion + ", which is downloaded."
+            : "Checking files needs the Amiga virus library xvs.library, which is not downloaded. Until it is, only boot blocks are checked.";
+        LibraryButton.IsVisible = !there;
     }
 
     /// <summary>
@@ -69,9 +84,11 @@ public partial class SettingsPage : UserControl
         UiSettings settings = UiSettings.Instance;
         bool oldSubFolders = settings.IncludeSubFolders;
         bool oldBackup = settings.KeepBackup;
+        bool oldFiles = settings.CheckFiles;
 
         settings.IncludeSubFolders = SubFoldersCheck.IsChecked == true;
         settings.KeepBackup = BackupCheck.IsChecked == true;
+        settings.CheckFiles = FilesCheck.IsChecked == true;
         try
         {
             settings.Write();
@@ -81,6 +98,7 @@ public partial class SettingsPage : UserControl
             // Not saved: the program must not run on with settings the file does not hold.
             settings.IncludeSubFolders = oldSubFolders;
             settings.KeepBackup = oldBackup;
+            settings.CheckFiles = oldFiles;
             Tab.ErrorMessage = "The settings were not saved: " + ex.Message;
             return false;
         }

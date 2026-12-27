@@ -19,6 +19,13 @@
     <PackageVersion Include="FluentIcons.Avalonia" Version="2.1.345" />
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.2.0" />
     <PackageVersion Include="RetroFrame.Avalonia" Version="0.1.0-local.*" />
+    <!-- The scanner library: the emulated 68020 that runs the Amiga virus library, and RetroIO, which
+         reads the files on Amiga floppies and hard disks. RetroFrame.Storage gives both programs the
+         same data folder. -->
+    <PackageVersion Include="RetroCore.CPU.MC68K" Version="0.1.0-local.*" />
+    <PackageVersion Include="RetroCore.SystemBus" Version="0.1.0-local.*" />
+    <PackageVersion Include="RetroFrame.Storage" Version="0.1.0-local.*" />
+    <PackageVersion Include="RetroIO.Storage.Local" Version="0.1.0-local.*" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageVersion Include="NUnit" Version="4.5.1" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.5.0" />

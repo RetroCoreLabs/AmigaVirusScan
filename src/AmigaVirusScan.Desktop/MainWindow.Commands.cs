@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -74,21 +74,27 @@ public partial class MainWindow
                 return null;
             });
         AddCommand("ui.disk.remove", "Takes the selected disk off the list. The file is not changed.", RemoveSelected, whenIdle: true);
-        AddCommand("ui.disk.report", "Gives the full text about the selected disk: verdict, reasons, what the boot code does, and a hex dump.", [], _ => ReportSelected());
+        AddCommand("ui.disk.report", "Gives the full text about the selected disk: verdict, infected files, reasons, what the boot code does, and a hex dump.", [], _ => ReportSelected());
         AddCommand(
             "ui.filter.set",
-            "Shows only the disks of one group: All, NotScanned, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.",
+            "Shows only the disks of one group: All, NotScanned, Virus, Suspicious, Unknown, Known, Clean, NotBootable, NotChecked or Unreadable.",
             ["group"],
             v =>
             {
                 if (!Enum.TryParse(v[0], true, out DiskFilter filter) || !Enum.IsDefined(filter))
                 {
-                    throw new ArgumentException("The group is All, NotScanned, Virus, Suspicious, Unknown, Known, Clean, NotBootable or Unreadable.");
+                    throw new ArgumentException("The group is All, NotScanned, Virus, Suspicious, Unknown, Known, Clean, NotBootable, NotChecked or Unreadable.");
                 }
 
                 SetFilter(filter);
                 return null;
             });
+
+        AddCommand(
+            "ui.library.download",
+            "Asks, then downloads the Amiga virus library (xvs.library) from aminet.net. With it the files on a disk are checked too, not only the boot block.",
+            () => Run(AskForLibraryAsync),
+            whenIdle: true);
 
         // Repairing. Each opens a question on screen first; none changes a file before the answer.
         AddCommand("ui.repair.start", "Asks how to replace the boot block of the selected disk, then does it.", () => Run(RepairSelectedAsync), whenIdle: true);

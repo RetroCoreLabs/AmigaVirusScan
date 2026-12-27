@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -113,7 +113,28 @@ public partial class MainWindow
                 ["verdict"] = row.VerdictWord,
                 ["found"] = row.Found,
                 ["needsRepair"] = row.NeedsRepair,
+                ["hardDisk"] = row.IsHardDisk,
             };
+            if (row.Disk != null)
+            {
+                if (row.Disk.Files == null)
+                {
+                    disk["filesNote"] = row.Disk.FilesNote;
+                }
+                else
+                {
+                    disk["filesChecked"] = row.Disk.Files.FilesChecked;
+                    disk["filesNotChecked"] = row.Disk.Files.NotChecked.Count;
+                    JsonArray infected = new JsonArray();
+                    for (int f = 0; f < row.InfectedFiles.Count; f++)
+                    {
+                        infected.Add(new JsonObject { ["path"] = row.InfectedFiles[f].Path, ["virus"] = row.InfectedFiles[f].Check.Name });
+                    }
+
+                    disk["infectedFiles"] = infected;
+                }
+            }
+
             if (row.Result != null)
             {
                 disk["diskType"] = row.Result.DiskType;
@@ -145,6 +166,7 @@ public partial class MainWindow
                 ["section"] = _settingsPage.Tab.SelectedSection,
                 ["subfolders"] = _settingsPage.SubFoldersCheck.IsChecked == true,
                 ["backup"] = _settingsPage.BackupCheck.IsChecked == true,
+                ["files"] = _settingsPage.FilesCheck.IsChecked == true,
                 ["unsavedChanges"] = _settingsPage.HasChanges,
                 ["error"] = _settingsPage.Tab.ErrorMessage,
             };
@@ -161,6 +183,7 @@ public partial class MainWindow
             ["tab"] = Tabs.SelectedKey,
             ["group"] = _filter.ToString(),
             ["selectedDisk"] = SelectedRow?.Path,
+            ["virusLibraryDownloaded"] = XvsPackage.IsIn(AppFiles.LibraryFolder),
             ["disks"] = disks,
             ["settings"] = settings,
             ["sidePanel"] = Frame.SidePanelState.ToString(),

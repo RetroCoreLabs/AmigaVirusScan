@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -13,7 +13,7 @@ using RetroFrame.Avalonia.Controls;
 namespace AmigaVirusScan.Desktop;
 
 /// <summary>
-/// What the window program remembers between runs: the theme, where the window was, and the two
+/// What the window program remembers between runs: the theme, where the window was, and the
 /// choices on the Settings page. One small JSON file, <c>ui-settings.json</c>, in the settings folder.
 /// </summary>
 internal sealed class UiSettings
@@ -78,6 +78,17 @@ internal sealed class UiSettings
     /// image as <c>name.bootblock.bak</c>.
     /// </summary>
     public bool KeepBackup { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a scan checks the files on a disk too, and not only its boot block.
+    /// </summary>
+    public bool CheckFiles { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the user has answered the first start's question about
+    /// downloading the Amiga virus library. It is asked once.
+    /// </summary>
+    public bool AskedForLibrary { get; set; }
 
     /// <summary>
     /// Gets or sets the folder the "add disk images" picker was last used in.

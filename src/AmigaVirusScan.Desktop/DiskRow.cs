@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
+using System;
+using System.Collections.Generic;
 using System.IO;
 using AmigaVirusScan.Core;
 
@@ -26,7 +28,7 @@ internal enum DiskFilter
     NotScanned,
 
     /// <summary>
-    /// Boot blocks known by name as a virus.
+    /// A virus known by name, in the boot block or in a file.
     /// </summary>
     Virus,
 
@@ -46,7 +48,7 @@ internal enum DiskFilter
     Known,
 
     /// <summary>
-    /// Commodore's standard boot block.
+    /// Floppies with Commodore's standard boot block, and hard disks without a known virus.
     /// </summary>
     Clean,
 
@@ -54,6 +56,12 @@ internal enum DiskFilter
     /// No boot code, or code the ROM will not run.
     /// </summary>
     NotBootable,
+
+    /// <summary>
+    /// Hard disks whose files could not be checked, because the virus library is not there or the partitions
+    /// cannot be read.
+    /// </summary>
+    NotChecked,
 
     /// <summary>
     /// Files that could not be read as a disk image.
@@ -95,10 +103,10 @@ internal sealed class DiskRow
     /// <param name="result">
     /// What the scanner found.
     /// </param>
-    public DiskRow(string path, ScanResult result)
+    public DiskRow(string path, DiskScanResult result)
     {
         Path = path;
-        Result = result;
+        Disk = result;
     }
 
     /// <summary>
@@ -124,7 +132,34 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets what the scanner found; null when the file is not scanned yet or could not be read.
     /// </summary>
-    public ScanResult? Result { get; }
+    public DiskScanResult? Disk { get; }
+
+    /// <summary>
+    /// Gets what the scanner found in the boot block; null for a hard disk too, which has none.
+    /// </summary>
+    public ScanResult? Result => Disk?.Boot;
+
+    /// <summary>
+    /// Gets a value indicating whether the image is a hard disk.
+    /// </summary>
+    public bool IsHardDisk => Disk is { IsHardDisk: true };
+
+    /// <summary>
+    /// Gets the infected files, shown under the row when it is selected.
+    /// </summary>
+    public IReadOnlyList<InfectedFile> InfectedFiles => Disk?.Files?.Infected ?? Array.Empty<InfectedFile>();
+
+    /// <summary>
+    /// Gets a value indicating whether there are infected files on the disk.
+    /// </summary>
+    public bool HasInfectedFiles => InfectedFiles.Count > 0;
+
+    /// <summary>
+    /// Gets how many files were checked and how many of them have a virus, for the list's Files column.
+    /// </summary>
+    public string FilesText => Disk?.Files == null ? string.Empty
+        : Disk.Files.FilesChecked.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)
+            + (HasInfectedFiles ? ", " + InfectedFiles.Count.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " infected" : string.Empty);
 
     /// <summary>
     /// Gets why the file could not be read; null when it was scanned or is still to be scanned.
@@ -134,7 +169,7 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets a value indicating whether the file was read by a scan, also when that failed.
     /// </summary>
-    public bool IsScanned => Result != null || Error != null;
+    public bool IsScanned => Disk != null || Error != null;
 
     /// <summary>
     /// Gets the file name without its folder.
@@ -149,17 +184,17 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets the verdict word, the same one the command-line program prints.
     /// </summary>
-    public string VerdictWord => !IsScanned ? NotScannedWord : Result == null ? ScanReport.UnreadableWord : ScanReport.VerdictWord(Result.Verdict);
+    public string VerdictWord => !IsScanned ? NotScannedWord : Disk == null ? ScanReport.UnreadableWord : DiskReport.VerdictWord(Disk);
 
     /// <summary>
     /// Gets what was found: the name of the boot block, or why the file could not be read.
     /// </summary>
-    public string Found => Result == null ? Error ?? string.Empty : Result.Title;
+    public string Found => Disk == null ? Error ?? string.Empty : DiskReport.Title(Disk);
 
     /// <summary>
     /// Gets the disk type from the boot block, for example <c>DOS\0 (Old File System)</c>.
     /// </summary>
-    public string DiskType => Result == null ? string.Empty : Result.DiskType;
+    public string DiskType => Result != null ? Result.DiskType : IsHardDisk ? "Hard disk" : string.Empty;
 
     /// <summary>
     /// Gets "yes" when the Kickstart ROM would run the boot code, "no" when not.
@@ -169,20 +204,20 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets a value indicating whether the verdict is a good one (green dot): clean or known harmless.
     /// </summary>
-    public bool IsGood => Result != null && Result.Verdict is ScanVerdict.Clean or ScanVerdict.KnownHarmless;
+    public bool IsGood => Group is DiskFilter.Clean or DiskFilter.Known;
 
     /// <summary>
-    /// Gets a value indicating whether the verdict needs a look (amber dot): suspicious boot code.
+    /// Gets a value indicating whether the disk needs a look (amber dot): suspicious boot code, or files that could not be checked.
     /// </summary>
-    public bool IsWarning => Result != null && Result.Verdict == ScanVerdict.Suspicious;
+    public bool IsWarning => Group is DiskFilter.Suspicious or DiskFilter.NotChecked;
 
     /// <summary>
     /// Gets a value indicating whether the verdict is bad (red dot): a virus, or a file that could not be read.
     /// </summary>
-    public bool IsFault => Error != null || Result != null && Result.Verdict == ScanVerdict.Virus;
+    public bool IsFault => Group is DiskFilter.Unreadable or DiskFilter.Virus;
 
     /// <summary>
-    /// Gets a value indicating whether a repair is called for: a virus or suspicious boot code.
+    /// Gets a value indicating whether the boot block should be repaired: a virus or suspicious boot code in it.
     /// </summary>
     public bool NeedsRepair => Result != null && Result.NeedsRepair;
 
@@ -198,14 +233,23 @@ internal sealed class DiskRow
                 return DiskFilter.NotScanned;
             }
 
-            if (Result == null)
+            if (Disk == null)
             {
                 return DiskFilter.Unreadable;
             }
 
+            if (Disk.Verdict == DiskVerdict.Virus)
+            {
+                return DiskFilter.Virus;
+            }
+
+            if (Result == null)
+            {
+                return Disk.Verdict == DiskVerdict.NotChecked ? DiskFilter.NotChecked : DiskFilter.Clean;
+            }
+
             return Result.Verdict switch
             {
-                ScanVerdict.Virus => DiskFilter.Virus,
                 ScanVerdict.Suspicious => DiskFilter.Suspicious,
                 ScanVerdict.Unknown => DiskFilter.Unknown,
                 ScanVerdict.KnownHarmless => DiskFilter.Known,
@@ -228,13 +272,13 @@ internal sealed class DiskRow
             return NotScannedWord + ": press Scan to check this disk\n" + Path + "\n";
         }
 
-        if (Result == null)
+        if (Disk == null)
         {
             return ScanReport.UnreadableWord + ": " + Error + "\n" + Path + "\n";
         }
 
         using StringWriter text = new StringWriter();
-        ScanReport.WriteFull(text, Result);
+        DiskReport.WriteFull(text, Disk);
         return text.ToString();
     }
 }

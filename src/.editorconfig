@@ -275,7 +275,7 @@ csharp_space_between_square_brackets = false
 # ----------------------------------------------------------------------------
 dotnet_diagnostic.IDE0073.severity = warning
 
-file_header_template = \nSPDX-License-Identifier: MIT\nCopyright (c) 1985-2026 Ronny Hansen\nRetroCore Labs\nAmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images\n
+file_header_template = \nSPDX-License-Identifier: MIT\nCopyright (c) 1985-2026 Ronny Hansen\nRetroCore Labs\nAmigaVirusScan - finds viruses in Amiga floppy and hard disk images\n
 
 
 # ============================================================================

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -62,11 +62,25 @@ public sealed class WindowPictures
         Picture(host.Window, folder, theme + "-empty");
 
         string? disks = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_PICTURE_DISKS");
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
         if (string.IsNullOrEmpty(disks))
         {
             host.WriteClean("clean.adf");
             host.WriteSuspicious("bad.adf");
+            host.WriteFloppyWithFiles("infected-files.adf", infected: true);
+            host.WriteHardDisk("workbench.hdf", infected: false);
             disks = host.Folder;
+        }
+
+        else
+        {
+            // For the documentation: a disk with files, one of them infected, beside the ones that are there.
+            string infected = Path.Combine(disks, "Games 7.adf");
+            if (!File.Exists(infected))
+            {
+                File.Copy(host.WriteFloppyWithFiles("Games 7.adf", infected: true), infected);
+                File.Delete(Path.Combine(host.Folder, "Games 7.adf"));
+            }
         }
 
         host.Add(disks);
@@ -74,11 +88,25 @@ public sealed class WindowPictures
         host.Scan(disks);
         Picture(host.Window, folder, theme + "-list");
 
+        for (int i = 0; i < host.Window.Rows.Count; i++)
+        {
+            if (host.Window.Rows[i].HasInfectedFiles)
+            {
+                host.Window.Commands["ui.disk.select"].Invoke([host.Window.Rows[i].Path]);
+                Picture(host.Window, folder, theme + "-infected-files");
+                break;
+            }
+        }
+
+        host.Window.RunCommand("ui.library.download");
+        Picture(host.Question(), folder, theme + "-library");
+        host.Answer("Not now");
+        host.Window.Commands["ui.disk.select"].Invoke([host.Window.Rows[0].Path]);
         host.Window.RunCommand("ui.repair.start");
         Picture(host.Question(), folder, theme + "-question");
         host.Answer("Cancel");
 
-        host.Window.RunCommand("ui.settings.open", "Repair");
+        host.Window.RunCommand("ui.settings.open", "Scanning");
         Picture(host.Window, folder, theme + "-settings");
         host.Window.RunCommand("ui.about.open");
         Picture(host.Window, folder, theme + "-about");

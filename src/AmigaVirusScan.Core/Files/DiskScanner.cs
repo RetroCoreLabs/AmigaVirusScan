@@ -1,0 +1,258 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
+//
+
+using System;
+using System.IO;
+using RetroIO.Storage.Core;
+
+namespace AmigaVirusScan.Core;
+
+/// <summary>
+/// The judgement on a whole disk: its boot block and its files together.
+/// </summary>
+public enum DiskVerdict
+{
+    /// <summary>
+    /// The files were not checked, and there is no boot block to judge. Only a hard disk gets this.
+    /// </summary>
+    NotChecked = 0,
+
+    /// <summary>
+    /// No virus. For a floppy, <see cref="DiskScanResult.Boot"/> says more about the boot block.
+    /// </summary>
+    NoVirus,
+
+    /// <summary>
+    /// The boot block is unknown and behaves like a virus.
+    /// </summary>
+    Suspicious,
+
+    /// <summary>
+    /// A virus in the boot block, in a file, or in both.
+    /// </summary>
+    Virus,
+}
+
+/// <summary>
+/// Everything found out about one disk image.
+/// </summary>
+public sealed class DiskScanResult
+{
+    internal DiskScanResult(string path, ScanResult? boot, string? secondOpinion, FileScanResult? files, string filesNote)
+    {
+        Path = path;
+        Boot = boot;
+        SecondOpinion = secondOpinion;
+        Files = files;
+        FilesNote = filesNote;
+    }
+
+    /// <summary>
+    /// The image file.
+    /// </summary>
+    public string Path { get; }
+
+    /// <summary>
+    /// The boot block of a floppy; <see langword="null"/> for a hard disk.
+    /// </summary>
+    public ScanResult? Boot { get; }
+
+    /// <summary>
+    /// The name the Amiga virus library gives the boot block when it calls it a virus and our own check
+    /// does not; otherwise <see langword="null"/>. It does not change the verdict: the library also calls
+    /// boot blocks viruses that are virus killers.
+    /// </summary>
+    public string? SecondOpinion { get; }
+
+    /// <summary>
+    /// What was found in the files; <see langword="null"/> when they were not checked.
+    /// </summary>
+    public FileScanResult? Files { get; }
+
+    /// <summary>
+    /// Why the files were not checked; empty when they were.
+    /// </summary>
+    public string FilesNote { get; }
+
+    /// <summary>
+    /// <see langword="true"/> for a hard disk image.
+    /// </summary>
+    public bool IsHardDisk => Boot is null;
+
+    /// <summary>
+    /// How many files have a virus.
+    /// </summary>
+    public int InfectedFiles => Files?.Infected.Count ?? 0;
+
+    /// <summary>
+    /// The judgement on the whole disk.
+    /// </summary>
+    public DiskVerdict Verdict
+    {
+        get
+        {
+            if (InfectedFiles > 0 || Boot?.Verdict == ScanVerdict.Virus)
+            {
+                return DiskVerdict.Virus;
+            }
+
+            if (Boot is not null)
+            {
+                return Boot.Verdict == ScanVerdict.Suspicious ? DiskVerdict.Suspicious : DiskVerdict.NoVirus;
+            }
+
+            return Files is null || Files.FilesChecked == 0 && Files.NotChecked.Count > 0 ? DiskVerdict.NotChecked : DiskVerdict.NoVirus;
+        }
+    }
+
+    /// <summary>
+    /// <see langword="true"/> when the boot block should be replaced. An infected file is reported and not
+    /// repaired.
+    /// </summary>
+    public bool NeedsBootRepair => Boot?.NeedsRepair == true;
+}
+
+/// <summary>
+/// Scans whole disk images: the boot block of a floppy, and the files of floppies and hard disks.
+/// </summary>
+/// <remarks>
+/// One object must be used by one thread at a time.
+/// </remarks>
+public sealed class DiskScanner
+{
+    /// <summary>
+    /// Why the files of a disk were not checked when there is no virus library.
+    /// </summary>
+    public const string NoLibraryNote = "Files were not checked: that needs the Amiga virus library, which is not downloaded.";
+
+    /// <summary>
+    /// Why the files of a disk were not checked when it was not asked for.
+    /// </summary>
+    public const string SwitchedOffNote = "Files were not checked: checking files is switched off.";
+
+    private readonly BootBlockScanner _boot;
+    private readonly IVirusLibrary? _library;
+    private readonly bool _checkFiles;
+
+    /// <summary>
+    /// Creates a scanner.
+    /// </summary>
+    /// <param name="library">
+    /// The Amiga virus library; <see langword="null"/> when it is not there. Boot blocks are checked
+    /// without it.
+    /// </param>
+    /// <param name="checkFiles">
+    /// <see langword="false"/> to look at boot blocks only.
+    /// </param>
+    /// <param name="boot">
+    /// The boot block scanner to use; <see langword="null"/> for a new one with the built-in list.
+    /// </param>
+    public DiskScanner(IVirusLibrary? library, bool checkFiles = true, BootBlockScanner? boot = null)
+    {
+        _library = library;
+        _checkFiles = checkFiles;
+        _boot = boot ?? new BootBlockScanner();
+    }
+
+    /// <summary>
+    /// Scans one image.
+    /// </summary>
+    /// <param name="path">
+    /// The image file. <see cref="AmigaDisk.CanBeFloppy"/> says whether it is read as a floppy or a hard disk.
+    /// </param>
+    /// <param name="progress">
+    /// Told about each file on the disk; may be <see langword="null"/>.
+    /// </param>
+    /// <returns>
+    /// What was found.
+    /// </returns>
+    /// <exception cref="AdfFormatException">
+    /// The file is not an Amiga disk image this tool reads.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The file could not be read.
+    /// </exception>
+    public DiskScanResult ScanFile(string path, FileScanner.Progress? progress = null)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        if (!AmigaDisk.CanBeFloppy(path))
+        {
+            using IFileSystemDriver? disk = AmigaDisk.OpenHardDisk(path);
+            if (disk is not null)
+            {
+                FileScanResult? files = CheckFiles(disk, progress, out string note);
+                return new DiskScanResult(path, null, null, files, note);
+            }
+
+            if (path.EndsWith(".hdf", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AdfFormatException("This hard disk image has no Amiga partition table and no AmigaDOS file system that can be read.");
+            }
+        }
+
+        return Scan(AdfImage.Load(path), progress);
+    }
+
+    /// <summary>
+    /// Scans a floppy image that is already loaded.
+    /// </summary>
+    /// <param name="image">
+    /// The floppy.
+    /// </param>
+    /// <param name="progress">
+    /// Told about each file on the disk; may be <see langword="null"/>.
+    /// </param>
+    /// <returns>
+    /// What was found.
+    /// </returns>
+    public DiskScanResult Scan(AdfImage image, FileScanner.Progress? progress = null)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+
+        ScanResult boot = _boot.Scan(image);
+        string? secondOpinion = null;
+        if (_library is not null && boot.Verdict != ScanVerdict.Virus)
+        {
+            try
+            {
+                BootCheck check = _library.CheckBootBlock(image.BootBlockBytes);
+                secondOpinion = check.IsVirus ? check.Name : null;
+            }
+            catch (VirusLibraryException)
+            {
+                // Our own check has judged the block already. This one only adds a remark, and there is none.
+            }
+        }
+
+        if (_library is null || !_checkFiles)
+        {
+            return new DiskScanResult(image.Path, boot, secondOpinion, null, _checkFiles ? NoLibraryNote : SwitchedOffNote);
+        }
+
+        using IFileSystemDriver? disk = AmigaDisk.OpenFloppy(image, out string whyNot);
+        if (disk is null)
+        {
+            return new DiskScanResult(image.Path, boot, secondOpinion, null, whyNot);
+        }
+
+        FileScanResult? files = CheckFiles(disk, progress, out string note);
+        return new DiskScanResult(image.Path, boot, secondOpinion, files, note);
+    }
+
+    private FileScanResult? CheckFiles(IFileSystemDriver disk, FileScanner.Progress? progress, out string note)
+    {
+        if (!_checkFiles || _library is null)
+        {
+            note = _checkFiles ? NoLibraryNote : SwitchedOffNote;
+            return null;
+        }
+
+        note = string.Empty;
+        return FileScanner.Scan(disk, _library, progress);
+    }
+}

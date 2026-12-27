@@ -1,0 +1,253 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
+//
+
+using System;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace AmigaVirusScan.Core;
+
+/// <summary>
+/// Turns a <see cref="DiskScanResult"/> into the text a person reads.
+/// </summary>
+/// <remarks>
+/// Used by the command-line program and the window program, so both say the same in the same words.
+/// The boot block part comes from <see cref="ScanReport"/>.
+/// </remarks>
+public static class DiskReport
+{
+    /// <summary>
+    /// The word for a hard disk without a virus. A hard disk has no floppy boot block, so the boot block
+    /// words do not fit it.
+    /// </summary>
+    public const string NoVirusWord = "NO VIRUS";
+
+    /// <summary>
+    /// The word for a hard disk whose files were not checked.
+    /// </summary>
+    public const string NotCheckedWord = "NOT CHECKED";
+
+    private const string Indent = "  ";
+
+    // More than this would push everything else off the screen. The window and --json give them all.
+    private const int MostNotChecked = 20;
+
+    /// <summary>
+    /// Gives the word shown in front of a disk.
+    /// </summary>
+    /// <param name="result">
+    /// The result.
+    /// </param>
+    /// <returns>
+    /// <c>VIRUS</c> when there is one anywhere on the disk; otherwise the boot block's word for a floppy, and
+    /// <see cref="NoVirusWord"/> or <see cref="NotCheckedWord"/> for a hard disk.
+    /// </returns>
+    public static string VerdictWord(DiskScanResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.Verdict == DiskVerdict.Virus)
+        {
+            return ScanReport.VerdictWord(ScanVerdict.Virus);
+        }
+
+        return result.Boot is not null
+            ? ScanReport.VerdictWord(result.Boot.Verdict)
+            : result.Verdict == DiskVerdict.NotChecked ? NotCheckedWord : NoVirusWord;
+    }
+
+    /// <summary>
+    /// Says in one line what was found.
+    /// </summary>
+    /// <param name="result">
+    /// The result.
+    /// </param>
+    /// <returns>
+    /// For example <c>2 infected files (Saddam Hussein). Boot block: Standard boot block (Kickstart 1.x)</c>.
+    /// </returns>
+    public static string Title(DiskScanResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        string files = string.Empty;
+        if (result.InfectedFiles > 0)
+        {
+            files = Count(result.InfectedFiles, "infected file", "infected files") + " (" + result.Files!.Infected[0].Check.Name
+                + (HasSeveralNames(result.Files) ? " and others" : string.Empty) + ")";
+        }
+
+        if (result.Boot is not null)
+        {
+            return files.Length == 0 ? result.Boot.Title : files + ". Boot block: " + result.Boot.Title;
+        }
+
+        if (files.Length > 0)
+        {
+            return files;
+        }
+
+        return result.Files is null
+            ? "Hard disk"
+            : "Hard disk, no virus found in " + Count(result.Files.FilesChecked, "file", "files")
+                + (result.Files.NotChecked.Count == 0 ? string.Empty : "; NOT everything could be checked");
+    }
+
+    /// <summary>
+    /// Writes what was found in the files: each infected file, what could not be checked, and how many files
+    /// were looked at.
+    /// </summary>
+    /// <param name="output">
+    /// Where to write.
+    /// </param>
+    /// <param name="result">
+    /// The result to describe.
+    /// </param>
+    public static void WriteFiles(TextWriter output, DiskScanResult result)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(result);
+
+        if (result.SecondOpinion is not null)
+        {
+            output.WriteLine(Indent + "Remark      : the Amiga virus library calls this boot block \"" + result.SecondOpinion + "\"");
+        }
+
+        if (result.Files is null)
+        {
+            output.WriteLine(Indent + "Files       : " + result.FilesNote);
+            return;
+        }
+
+        FileScanResult files = result.Files;
+        output.WriteLine(Indent + "Files       : " + Count(files.FilesChecked, "file", "files") + " checked, "
+            + (files.Infected.Count == 0 ? "no virus found" : Count(files.Infected.Count, "file has", "files have") + " a virus")
+            + (files.NotChecked.Count == 0 ? string.Empty : ", " + files.NotChecked.Count.ToString("N0", CultureInfo.InvariantCulture) + " not checked"));
+
+        for (int i = 0; i < files.Infected.Count; i++)
+        {
+            InfectedFile file = files.Infected[i];
+            output.WriteLine(Indent + "INFECTED    : " + file.ShownPath + " (" + file.Size.ToString("N0", CultureInfo.InvariantCulture) + " bytes): "
+                + file.Check.Name + ", " + KindWord(file.Check.Kind));
+        }
+
+        int shown = Math.Min(files.NotChecked.Count, MostNotChecked);
+        for (int i = 0; i < shown; i++)
+        {
+            output.WriteLine(Indent + "Not checked : " + Visible(files.NotChecked[i]));
+        }
+
+        if (shown < files.NotChecked.Count)
+        {
+            output.WriteLine(Indent + "Not checked : ... and " + (files.NotChecked.Count - shown).ToString("N0", CultureInfo.InvariantCulture) + " more");
+        }
+
+        if (files.Packed > 0)
+        {
+            output.WriteLine(Indent + "Note        : " + Count(files.Packed, "file is packed", "files are packed")
+                + " (LhA, LZX, PowerPacker, ...). A virus inside a packed file is not found.");
+        }
+    }
+
+    /// <summary>
+    /// Writes everything about one disk: the verdict, the files, and for a floppy the boot block with a hex dump.
+    /// </summary>
+    /// <param name="output">
+    /// Where to write.
+    /// </param>
+    /// <param name="result">
+    /// The result to describe.
+    /// </param>
+    public static void WriteFull(TextWriter output, DiskScanResult result)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(result);
+
+        output.WriteLine(VerdictWord(result) + ": " + Title(result));
+        output.WriteLine(result.Path);
+        output.WriteLine();
+        WriteFiles(output, result);
+        if (result.Boot is not null)
+        {
+            ScanReport.WriteDetail(output, result.Boot, verbose: true);
+            ScanReport.WriteTextsAndDump(output, result.Boot);
+        }
+    }
+
+    /// <summary>
+    /// Writes the invisible characters of a text as codes, for example <c>\A0</c>.
+    /// </summary>
+    /// <remarks>
+    /// The Butonic virus calls its file three times the character $A0, which prints as nothing. And a name
+    /// on a disk may hold control characters, which must not reach the terminal: $9B starts a command there.
+    /// </remarks>
+    /// <param name="text">
+    /// A text with names from an Amiga disk in it.
+    /// </param>
+    /// <returns>
+    /// The same text with every control character and every $A0 as a backslash and two hexadecimal digits.
+    /// </returns>
+    public static string Visible(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        StringBuilder? shown = null;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            bool invisible = char.IsControl(c) || c == '\u00A0';
+            if (invisible && shown is null)
+            {
+                shown = new StringBuilder(text, 0, i, text.Length + 16);
+            }
+
+            if (invisible)
+            {
+                shown!.Append('\\').Append(((int)c).ToString("X2", CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                shown?.Append(c);
+            }
+        }
+
+        return shown?.ToString() ?? text;
+    }
+
+    /// <summary>
+    /// Says in words how a file is infected.
+    /// </summary>
+    /// <param name="kind">
+    /// What the library answered.
+    /// </param>
+    /// <returns>
+    /// A short phrase.
+    /// </returns>
+    public static string KindWord(AmigaFileKind kind) => kind switch
+    {
+        AmigaFileKind.LinkVirus => "a virus attached to this program",
+        AmigaFileKind.FileVirus => "the whole program is a virus or trojan",
+        AmigaFileKind.DataVirus => "a virus in a file that is not a program",
+        AmigaFileKind.Program => "a program",
+        AmigaFileKind.Data => "not a program",
+        AmigaFileKind.Empty => "empty",
+        _ => "unknown",
+    };
+
+    private static bool HasSeveralNames(FileScanResult files)
+    {
+        for (int i = 1; i < files.Infected.Count; i++)
+        {
+            if (files.Infected[i].Check.Name != files.Infected[0].Check.Name)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string Count(int number, string one, string many)
+        => number.ToString("N0", CultureInfo.InvariantCulture) + " " + (number == 1 ? one : many);
+}

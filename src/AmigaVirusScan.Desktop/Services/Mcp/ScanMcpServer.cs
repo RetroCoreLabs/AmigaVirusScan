@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -85,7 +85,7 @@ internal sealed class ScanMcpServer : IAsyncDisposable
             {
                 options.ServerInfo = new Implementation { Name = "AmigaVirusScan", Version = BuildIdentity.Version };
                 options.ServerInstructions =
-                    "AmigaVirusScan finds and removes boot block viruses in Amiga floppy disk images (ADF files). Every tool does " +
+                    "AmigaVirusScan finds viruses in Amiga floppy (ADF) and hard disk (HDF) images, and removes boot block viruses from floppies. Every tool does " +
                     "what a menu item, button or key does in the open window. Read ui_state first: it lists the disks and their " +
                     "verdicts. Add images with ui_scan_add. A repair asks a question on screen: read it in ui_state and answer it " +
                     "with ui_dialog_answer. Until it is answered the other commands are refused, as they are for the person at " +

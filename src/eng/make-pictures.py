@@ -7,6 +7,8 @@ Needs Windows, the .NET SDK and Pillow (pip install pillow). Nothing appears on 
 pictures come from the test WindowPictures, which draws the window in memory. This script
 
   1. makes a folder of example disk images: one ordinary disk and one for most of the verdicts.
+     (The test adds a disk with files on it, two of them "infected": they hold a word that the
+     stand-in virus library of the tests calls a virus.)
      The "infected" one is NOT a live virus. It holds only the run of bytes by which the database
      recognises the SCA virus, with no code that could start;
   2. shows that folder under a free drive letter while the test runs, because the window prints
@@ -37,6 +39,8 @@ WANTED = {
     "RetroDark-list": "window-dark.png",
     "Light-question": "repair-question.png",
     "Light-settings": "settings.png",
+    "Light-infected-files": "infected-files.png",
+    "Light-library": "library-question.png",
 }
 
 

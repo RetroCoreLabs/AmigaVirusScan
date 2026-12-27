@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -13,6 +13,8 @@ using AmigaVirusScan.Core;
 using Avalonia.Threading;
 using NUnit.Framework;
 using RetroFrame.Avalonia.Controls;
+using RetroIO.Storage.Core;
+using RetroIO.Storage.Local.Drivers;
 
 namespace AmigaVirusScan.Desktop.Tests;
 
@@ -69,6 +71,47 @@ internal sealed class WindowHost : IDisposable
     public string WriteSuspicious(string name) => WriteDisk(name, SuspiciousBlock());
 
     public string WriteClean(string name) => WriteDisk(name, StandardBootBlocks.Build(StandardBootKind.Kickstart1x, 0));
+
+    /// <summary>
+    /// Writes a floppy with files on it: two clean ones and, when asked, two with the word the test library
+    /// calls a virus.
+    /// </summary>
+    public string WriteFloppyWithFiles(string name, bool infected)
+        => WriteFiles(name, new AmigaFloppyDriver(), new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()), infected);
+
+    /// <summary>
+    /// Writes a small hard disk with the same files.
+    /// </summary>
+    public string WriteHardDisk(string name, bool infected)
+    {
+        AmigaHardDiskDriverProvider provider = new AmigaHardDiskDriverProvider();
+        return WriteFiles(name, new AmigaHardDiskDriver(), provider.CreateBlank(provider.BlankLayouts[0].Id, new Dictionary<string, string>()), infected);
+    }
+
+    private string WriteFiles(string name, IFileSystemDriver disk, byte[] blank, bool infected)
+    {
+        using MemoryStream stream = new MemoryStream();
+        stream.Write(blank);
+        stream.Position = 0;
+        using (disk)
+        {
+            disk.Mount(stream, readOnly: false);
+            DirectoryEntry[] top = disk.ListDirectory("/");
+            string root = top.Length > 0 && top[0].Metadata.IsDirectory ? "/" + top[0].Name : string.Empty;
+            disk.CreateDirectory(root + "/C");
+            disk.WriteFile(root + "/C/List", "fine"u8.ToArray());
+            disk.WriteFile(root + "/ReadMe", "fine"u8.ToArray());
+            if (infected)
+            {
+                disk.WriteFile(root + "/C/Dir", "BAD"u8.ToArray());
+                disk.WriteFile(root + "/C/Copy", "BAD too"u8.ToArray());
+            }
+        }
+
+        string path = Path.Combine(Folder, name);
+        File.WriteAllBytes(path, stream.ToArray());
+        return path;
+    }
 
     /// <summary>
     /// Adds files or folders to the window and waits until they are in the list.
@@ -135,6 +178,19 @@ internal sealed class WindowHost : IDisposable
         Window.Close();
         Dispatcher.UIThread.RunJobs();
         Directory.Delete(Folder, recursive: true);
+    }
+
+    // Calls every file with the word BAD in it a virus.
+    internal sealed class WordLibrary : IVirusLibrary
+    {
+        public string Version => "words";
+
+        public int LargestFile => 1_000_000;
+
+        public FileCheck CheckFile(ReadOnlySpan<byte> content)
+            => content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+
+        public BootCheck CheckBootBlock(ReadOnlySpan<byte> block) => new BootCheck(false, "Unknown");
     }
 
     private static byte[] Bootable(byte[] code)

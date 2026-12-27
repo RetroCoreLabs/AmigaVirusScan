@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -23,9 +23,9 @@ public static class ImageFiles
 {
     /// <summary>
     /// The file name endings taken as disk images in a folder. <c>.afd</c> is a common misspelling
-    /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images.
+    /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images; <c>.hdf</c> is a hard disk.
     /// </summary>
-    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz"];
+    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz", ".hdf"];
 
     /// <summary>
     /// Tells whether a file name ends like a disk image.
@@ -34,7 +34,7 @@ public static class ImageFiles
     /// The file name or path.
     /// </param>
     /// <returns>
-    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c> and <c>.adf.gz</c>, in any letter case.
+    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c>, <c>.adf.gz</c> and <c>.hdf</c>, in any letter case.
     /// </returns>
     public static bool HasImageEnding(string path)
     {

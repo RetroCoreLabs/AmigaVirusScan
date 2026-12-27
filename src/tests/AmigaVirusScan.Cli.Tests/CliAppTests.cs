@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using AmigaVirusScan.Core;
 using NUnit.Framework;
+using RetroIO.Storage.Local.Drivers;
 
 namespace AmigaVirusScan.Cli.Tests;
 
@@ -222,6 +224,135 @@ public sealed class CliAppTests
         Assert.That(exit, Is.EqualTo(CliApp.ExitClean));
         Assert.That(_out.ToString(), Does.Contain("3,078"));
         Assert.That(_out.ToString(), Does.Contain("352"));
+    }
+
+    [Test]
+    public void Scan_names_each_infected_file_with_its_place_on_the_disk()
+    {
+        string path = WriteFloppyWithFile("disk.adf", "/Tool", "BAD"u8.ToArray());
+
+        int exit = RunWithLibrary("scan", path);
+
+        Assert.That(exit, Is.EqualTo(CliApp.ExitFound));
+        Assert.That(_out.ToString(), Does.StartWith("VIRUS"));
+        Assert.That(_out.ToString(), Does.Contain("INFECTED    : /Tool (3 bytes): Example Virus"));
+        Assert.That(_out.ToString(), Does.Contain("1 infected file(s)"));
+    }
+
+    [Test]
+    public void Json_has_the_verdict_of_the_disk_and_that_of_the_boot_block()
+    {
+        string path = WriteFloppyWithFile("disk.adf", "/Tool", "BAD"u8.ToArray());
+
+        RunWithLibrary("scan", path, "--json");
+
+        using JsonDocument document = JsonDocument.Parse(_out.ToString());
+        JsonElement disk = document.RootElement[0];
+        Assert.That(disk.GetProperty("verdict").GetString(), Is.EqualTo("Virus"));
+        Assert.That(disk.GetProperty("bootVerdict").GetString(), Is.Not.EqualTo("Virus"));
+        Assert.That(disk.GetProperty("needsRepair").GetBoolean(), Is.False);
+        Assert.That(disk.GetProperty("infectedFiles")[0].GetProperty("path").GetString(), Is.EqualTo("/Tool"));
+    }
+
+    [Test]
+    public void Boot_only_reads_no_file()
+    {
+        string path = WriteFloppyWithFile("disk.adf", "/Tool", "BAD"u8.ToArray());
+
+        Assert.That(RunWithLibrary("scan", path, "--boot-only"), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_error.ToString(), Is.Empty);
+    }
+
+    [Test]
+    public void Without_the_library_the_scan_says_how_to_get_it()
+    {
+        string path = WriteDisk("clean.adf", StandardBootBlocks.Build(StandardBootKind.Kickstart1x, 0));
+
+        Assert.That(Run("scan", path), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_error.ToString(), Does.Contain("library download"));
+    }
+
+    [Test]
+    public void A_library_file_that_is_not_the_tested_one_is_an_error_and_boot_blocks_are_still_checked()
+    {
+        string library = Path.Combine(_folder, "library");
+        Directory.CreateDirectory(library);
+        File.WriteAllText(Path.Combine(library, XvsPackage.FileName), "something else");
+        string path = WriteDisk("bad.adf", SuspiciousBlock());
+
+        int exit = new CliApp(_out, _error, useColour: false, library).Run(["scan", path]);
+
+        Assert.That(exit, Is.EqualTo(CliApp.ExitError));
+        Assert.That(_error.ToString(), Does.Contain("33.49"));
+        Assert.That(_out.ToString(), Does.Contain("SUSPICIOUS"));
+    }
+
+    [Test]
+    public void Library_without_a_download_says_so()
+    {
+        int exit = new CliApp(_out, _error, useColour: false, _folder).Run(["library"]);
+
+        Assert.That(exit, Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_out.ToString(), Does.Contain("not downloaded"));
+    }
+
+    [Test]
+    public void Repair_leaves_a_hard_disk_alone()
+    {
+        string path = Path.Combine(_folder, "disk.hdf");
+        File.WriteAllBytes(path, new byte[1000]);
+
+        Assert.That(Run("repair", path, "--force"), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_out.ToString(), Does.Contain("LEFT ALONE"));
+    }
+
+    // Only with the real library: AMIGAVIRUSSCAN_VIRUS_LIBRARY names a folder with xvslibrary.lha.
+    [Test]
+    public void The_real_library_finds_the_harmless_test_virus_on_a_floppy()
+    {
+        string? library = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_VIRUS_LIBRARY");
+        if (string.IsNullOrEmpty(library))
+        {
+            Assert.Ignore("Set AMIGAVIRUSSCAN_VIRUS_LIBRARY to a folder with " + XvsPackage.FileName + " to run this test.");
+        }
+
+        // The harmless test file of the antivirus industry, in parts so that this source file is not one.
+        byte[] eicar = System.Text.Encoding.ASCII.GetBytes("X5O!P%@AP[4\\PZX54(P^)7CC)7}" + "$EICAR-STANDARD-" + "ANTIVIRUS-TEST-FILE!$H+H*");
+        string path = WriteFloppyWithFile("disk.adf", "/Test", eicar);
+
+        int exit = new CliApp(_out, _error, useColour: false, library).Run(["scan", path]);
+
+        Assert.That(exit, Is.EqualTo(CliApp.ExitFound));
+        Assert.That(_out.ToString(), Does.Contain("EICAR AV-Testfile"));
+    }
+
+    private int RunWithLibrary(params string[] args)
+        => new CliApp(_out, _error, useColour: false) { LibraryForTests = new WordLibrary() }.Run(args);
+
+    private string WriteFloppyWithFile(string name, string file, byte[] content)
+    {
+        using MemoryStream stream = new();
+        stream.Write(new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()));
+        stream.Position = 0;
+        using AmigaFloppyDriver disk = new();
+        disk.Mount(stream, readOnly: false);
+        disk.WriteFile(file, content);
+        string path = Path.Combine(_folder, name);
+        File.WriteAllBytes(path, stream.ToArray());
+        return path;
+    }
+
+    // Calls every file with the word BAD in it a virus.
+    private sealed class WordLibrary : IVirusLibrary
+    {
+        public string Version => "words";
+
+        public int LargestFile => 1_000_000;
+
+        public FileCheck CheckFile(ReadOnlySpan<byte> content)
+            => content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+
+        public BootCheck CheckBootBlock(ReadOnlySpan<byte> block) => new BootCheck(false, "Unknown");
     }
 
     private int Run(params string[] args) => new CliApp(_out, _error, useColour: false).Run(args);

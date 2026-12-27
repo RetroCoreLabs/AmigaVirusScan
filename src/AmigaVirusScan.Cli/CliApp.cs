@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -31,7 +32,7 @@ public sealed class CliApp
     public const int ExitClean = 0;
 
     /// <summary>
-    /// Exit code: at least one virus or suspicious boot block was found (and not repaired).
+    /// Exit code: at least one virus (in a boot block or a file) or suspicious boot block was found.
     /// </summary>
     public const int ExitFound = 1;
 
@@ -50,9 +51,21 @@ public sealed class CliApp
     /// </summary>
     public const string NoBackupVariable = "AMIGAVIRUSSCAN_NO_BACKUP";
 
+    /// <summary>
+    /// Environment variable: set to 1 to check boot blocks and no files, like <c>--boot-only</c>.
+    /// </summary>
+    public const string BootOnlyVariable = "AMIGAVIRUSSCAN_BOOT_ONLY";
+
+    /// <summary>
+    /// Environment variable: the folder the Amiga virus library is kept in, instead of the one in the data folder.
+    /// </summary>
+    public const string LibraryVariable = "AMIGAVIRUSSCAN_VIRUS_LIBRARY";
+
     private readonly TextWriter _out;
     private readonly TextWriter _error;
     private readonly bool _useColour;
+    private readonly string? _libraryFolder;
+    private readonly HttpClient? _client;
 
     /// <summary>
     /// Creates the program with the writers its output goes to.
@@ -67,14 +80,27 @@ public sealed class CliApp
     /// <see langword="true"/> to colour the verdicts. Only right when <paramref name="output"/> is
     /// the real console.
     /// </param>
-    public CliApp(TextWriter output, TextWriter error, bool useColour)
+    /// <param name="libraryFolder">
+    /// Where the Amiga virus library is kept; <see langword="null"/> when there is no such place.
+    /// </param>
+    /// <param name="client">
+    /// What downloads the library; <see langword="null"/> for a normal one.
+    /// </param>
+    public CliApp(TextWriter output, TextWriter error, bool useColour, string? libraryFolder = null, HttpClient? client = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
         _out = output;
         _error = error;
         _useColour = useColour;
+        _libraryFolder = libraryFolder;
+        _client = client;
     }
+
+    /// <summary>
+    /// A virus library to use instead of the downloaded one. For the tests.
+    /// </summary>
+    internal IVirusLibrary? LibraryForTests { get; set; }
 
     /// <summary>
     /// Runs one command.
@@ -110,6 +136,8 @@ public sealed class CliApp
                     return Extract(rest);
                 case "database":
                     return Database(rest);
+                case "library":
+                    return Library(rest);
                 case "version":
                 case "--version":
                     PrintVersion();
@@ -145,6 +173,7 @@ public sealed class CliApp
         bool verbose = false;
         bool json = false;
         bool problemsOnly = false;
+        bool checkFiles = !IsSwitchedOn(BootOnlyVariable);
         List<string> targets = [];
 
         for (int i = 0; i < args.Length; i++)
@@ -166,6 +195,9 @@ public sealed class CliApp
                 case "-p":
                     problemsOnly = true;
                     break;
+                case "--boot-only":
+                    checkFiles = false;
+                    break;
                 default:
                     RejectUnknownOption(args[i]);
                     targets.Add(args[i]);
@@ -179,10 +211,13 @@ public sealed class CliApp
         }
 
         List<string> files = CollectFiles(targets, recursive, out bool missing);
-        BootBlockScanner scanner = new();
+        DiskScanner scanner = new(OpenLibrary(checkFiles, out bool libraryBroken), checkFiles);
 
         int found = 0;
-        int failed = missing ? 1 : 0;
+        int failed = missing || libraryBroken ? 1 : 0;
+        int hardDisks = 0;
+        int infectedFiles = 0;
+        int virusDisks = 0;
         int[] perVerdict = new int[Enum.GetValues<ScanVerdict>().Length];
 
         Utf8JsonWriter? writer = null;
@@ -196,7 +231,7 @@ public sealed class CliApp
 
         for (int i = 0; i < files.Count; i++)
         {
-            ScanResult result;
+            DiskScanResult result;
             try
             {
                 result = scanner.ScanFile(files[i]);
@@ -221,8 +256,22 @@ public sealed class CliApp
                 continue;
             }
 
-            perVerdict[(int)result.Verdict]++;
-            if (result.NeedsRepair)
+            // An image counts once: under its virus, or else under its boot block's verdict.
+            infectedFiles += result.InfectedFiles;
+            if (result.Verdict == DiskVerdict.Virus)
+            {
+                virusDisks++;
+            }
+            else if (result.Boot is not null)
+            {
+                perVerdict[(int)result.Boot.Verdict]++;
+            }
+            else
+            {
+                hardDisks++;
+            }
+
+            if (result.Verdict is DiskVerdict.Virus or DiskVerdict.Suspicious)
             {
                 found++;
             }
@@ -233,7 +282,9 @@ public sealed class CliApp
                 continue;
             }
 
-            bool problem = result.NeedsRepair || result.LamerDamagedBlocks.Count > 0;
+            bool problem = result.Verdict is DiskVerdict.Virus or DiskVerdict.Suspicious
+                || result.Boot?.LamerDamagedBlocks.Count > 0
+                || result.Files?.NotChecked.Count > 0;
             if (problemsOnly && !problem)
             {
                 continue;
@@ -259,15 +310,17 @@ public sealed class CliApp
             _out.WriteLine();
             _out.WriteLine(string.Format(
                 CultureInfo.InvariantCulture,
-                "{0} image(s): {1} virus, {2} suspicious, {3} unknown boot code, {4} known harmless, {5} clean, {6} not bootable, {7} could not be read.",
+                "{0} image(s): {1} virus, {2} suspicious, {3} unknown boot code, {4} known harmless, {5} clean, {6} not bootable, {7} could not be read.{8}{9}",
                 files.Count,
-                perVerdict[(int)ScanVerdict.Virus],
+                virusDisks,
                 perVerdict[(int)ScanVerdict.Suspicious],
                 perVerdict[(int)ScanVerdict.Unknown],
                 perVerdict[(int)ScanVerdict.KnownHarmless],
                 perVerdict[(int)ScanVerdict.Clean],
                 perVerdict[(int)ScanVerdict.NotBootable],
-                failed));
+                failed,
+                hardDisks == 0 ? string.Empty : " " + hardDisks.ToString(CultureInfo.InvariantCulture) + " hard disk(s) without a known virus or not checked.",
+                infectedFiles == 0 ? string.Empty : " " + infectedFiles.ToString(CultureInfo.InvariantCulture) + " infected file(s) on the disks."));
         }
 
         if (failed > 0)
@@ -294,10 +347,12 @@ public sealed class CliApp
 
         RejectUnknownOption(args[0]);
 
-        ScanResult result;
+        bool checkFiles = !IsSwitchedOn(BootOnlyVariable);
+        DiskScanResult result;
+        IVirusLibrary? library = OpenLibrary(checkFiles, out bool libraryBroken);
         try
         {
-            result = new BootBlockScanner().ScanFile(args[0]);
+            result = new DiskScanner(library, checkFiles).ScanFile(args[0]);
         }
         catch (Exception error) when (error is AdfFormatException or IOException or UnauthorizedAccessException)
         {
@@ -308,8 +363,17 @@ public sealed class CliApp
         PrintResultLine(result);
         PrintResultDetail(result, verbose: true);
 
-        ScanReport.WriteTextsAndDump(_out, result);
-        return result.NeedsRepair ? ExitFound : ExitClean;
+        if (result.Boot is not null)
+        {
+            ScanReport.WriteTextsAndDump(_out, result.Boot);
+        }
+
+        if (libraryBroken)
+        {
+            return ExitError;
+        }
+
+        return result.Verdict is DiskVerdict.Virus or DiskVerdict.Suspicious ? ExitFound : ExitClean;
     }
 
     // ---------------------------------------------------------------------------------------
@@ -403,6 +467,15 @@ public sealed class CliApp
 
         for (int i = 0; i < files.Count; i++)
         {
+            if (files[i].EndsWith(".hdf", StringComparison.OrdinalIgnoreCase))
+            {
+                skipped++;
+                WriteColoured("LEFT ALONE   ", ConsoleColor.DarkGray);
+                _out.WriteLine(files[i]);
+                _out.WriteLine("             A hard disk image. Only the boot block of floppies is repaired; infected files are found by scan, not repaired.");
+                continue;
+            }
+
             try
             {
                 AdfImage image = AdfImage.Load(files[i]);
@@ -557,17 +630,122 @@ public sealed class CliApp
     }
 
     // ---------------------------------------------------------------------------------------
+    // library
+    // ---------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The <c>library</c> command: say whether the Amiga virus library is there, download it, or list
+    /// what it knows.
+    /// </summary>
+    private int Library(ReadOnlySpan<string> args)
+    {
+        if (args.Length > 1 || (args.Length == 1 && args[0] is not ("download" or "--viruses")))
+        {
+            throw new UsageException("library takes download, --viruses, or nothing.");
+        }
+
+        if (_libraryFolder is null)
+        {
+            _error.WriteLine("The program's data folder is not there now (it was moved to a drive that is missing).");
+            return ExitError;
+        }
+
+        try
+        {
+            if (args.Length == 1 && args[0] == "download")
+            {
+                _out.WriteLine("Downloading " + XvsPackage.Address);
+                string path = XvsPackage.DownloadAsync(_libraryFolder, _client).GetAwaiter().GetResult();
+                _out.WriteLine("Saved, complete and unchanged, as " + path);
+            }
+            else if (!XvsPackage.IsIn(_libraryFolder))
+            {
+                _out.WriteLine("The Amiga virus library is not downloaded. Without it only boot blocks are checked, not files.");
+                _out.WriteLine("Get it with \"amigavirusscan-cli library download\" (" + (XvsPackage.Size / 1000).ToString(CultureInfo.InvariantCulture) + " KB from aminet.net).");
+                return ExitClean;
+            }
+
+            XvsLibrary library = XvsPackage.Open(_libraryFolder);
+            string[] boot = library.VirusNames(VirusListKind.Boot);
+            string[] file = library.VirusNames(VirusListKind.File);
+            string[] link = library.VirusNames(VirusListKind.Link);
+            string[] data = library.VirusNames(VirusListKind.Data);
+            if (args.Length == 1 && args[0] == "--viruses")
+            {
+                PrintNames("Attaches itself to programs", link);
+                PrintNames("Whole program is the virus or trojan", file);
+                PrintNames("In files that are not programs", data);
+                PrintNames("Boot block", boot);
+                return ExitClean;
+            }
+
+            _out.WriteLine("Amiga virus library");
+            _out.WriteLine("  Version           : " + library.Version);
+            _out.WriteLine("  Viruses in files  : " + (file.Length + link.Length + data.Length).ToString(CultureInfo.InvariantCulture)
+                + " (" + link.Length.ToString(CultureInfo.InvariantCulture) + " that attach themselves to programs)");
+            _out.WriteLine("  Boot block viruses: " + boot.Length.ToString(CultureInfo.InvariantCulture));
+            _out.WriteLine("  By                : Georg Wittmann, Alex van Niel and Jan Erik Olausen");
+            _out.WriteLine("                      " + XvsPackage.Page);
+            return ExitClean;
+        }
+        catch (Exception error) when (error is VirusLibraryException or IOException or UnauthorizedAccessException)
+        {
+            _error.WriteLine(error.Message);
+            return ExitError;
+        }
+    }
+
+    private void PrintNames(string heading, string[] names)
+    {
+        for (int i = 0; i < names.Length; i++)
+        {
+            _out.WriteLine(heading.PadRight(38) + names[i]);
+        }
+    }
+
+    // Starts the virus library for a scan. When it was never downloaded that is said once and the boot
+    // blocks are still checked. One that is there but does not start is an error.
+    private IVirusLibrary? OpenLibrary(bool wanted, out bool broken)
+    {
+        broken = false;
+        if (!wanted || LibraryForTests is not null)
+        {
+            return LibraryForTests;
+        }
+
+        if (_libraryFolder is null || !XvsPackage.IsIn(_libraryFolder))
+        {
+            _error.WriteLine("Only boot blocks are checked. Checking files needs the Amiga virus library: amigavirusscan-cli library download");
+            return null;
+        }
+
+        try
+        {
+            return XvsPackage.Open(_libraryFolder);
+        }
+        catch (Exception error) when (error is VirusLibraryException or IOException or UnauthorizedAccessException)
+        {
+            broken = true;
+            _error.WriteLine("Only boot blocks are checked. " + error.Message);
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
     // printing
     // ---------------------------------------------------------------------------------------
 
     /// <summary>
     /// Prints the one-line result: the verdict word, the file, what was found.
     /// </summary>
-    private void PrintResultLine(ScanResult result)
+    private void PrintResultLine(DiskScanResult result)
     {
-        WriteColoured(VerdictWord(result.Verdict).PadRight(13), VerdictColour(result.Verdict));
+        ConsoleColor colour = result.Verdict == DiskVerdict.Virus ? ConsoleColor.Red
+            : result.Boot is not null ? VerdictColour(result.Boot.Verdict)
+            : result.Verdict == DiskVerdict.NoVirus ? ConsoleColor.Green : ConsoleColor.Gray;
+        WriteColoured(DiskReport.VerdictWord(result).PadRight(13), colour);
         _out.WriteLine(result.Path);
-        _out.WriteLine("             " + result.Title);
+        _out.WriteLine("             " + DiskReport.Title(result));
     }
 
     /// <summary>
@@ -576,16 +754,77 @@ public sealed class CliApp
     /// <remarks>
     /// The text is made by the shared library, so the window program shows the same lines.
     /// </remarks>
-    private void PrintResultDetail(ScanResult result, bool verbose) => ScanReport.WriteDetail(_out, result, verbose);
+    private void PrintResultDetail(DiskScanResult result, bool verbose)
+    {
+        DiskReport.WriteFiles(_out, result);
+        if (result.Boot is not null)
+        {
+            ScanReport.WriteDetail(_out, result.Boot, verbose);
+        }
+    }
 
     /// <summary>
     /// Writes one scan result as a JSON object.
     /// </summary>
-    private static void WriteJson(Utf8JsonWriter writer, ScanResult result)
+    /// <remarks>
+    /// <c>verdict</c> is about the whole disk. The boot block has its own, <c>bootVerdict</c>, and a hard disk
+    /// has none of the boot block's fields.
+    /// </remarks>
+    private static void WriteJson(Utf8JsonWriter writer, DiskScanResult disk)
     {
         writer.WriteStartObject();
-        writer.WriteString("file", result.Path);
-        writer.WriteString("verdict", result.Verdict.ToString());
+        writer.WriteString("file", disk.Path);
+        writer.WriteString("verdict", disk.Verdict == DiskVerdict.Virus || disk.Boot is null ? disk.Verdict.ToString() : disk.Boot.Verdict.ToString());
+        writer.WriteBoolean("hardDisk", disk.IsHardDisk);
+        WriteJsonFiles(writer, disk);
+        if (disk.Boot is not null)
+        {
+            WriteJsonBoot(writer, disk.Boot);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void WriteJsonFiles(Utf8JsonWriter writer, DiskScanResult disk)
+    {
+        if (disk.SecondOpinion is not null)
+        {
+            writer.WriteString("virusLibraryCallsBootBlock", disk.SecondOpinion);
+        }
+
+        if (disk.Files is null)
+        {
+            writer.WriteString("filesNote", disk.FilesNote);
+            return;
+        }
+
+        writer.WriteNumber("filesChecked", disk.Files.FilesChecked);
+        writer.WriteNumber("filesPacked", disk.Files.Packed);
+        writer.WriteStartArray("infectedFiles");
+        for (int i = 0; i < disk.Files.Infected.Count; i++)
+        {
+            InfectedFile file = disk.Files.Infected[i];
+            writer.WriteStartObject();
+            writer.WriteString("path", file.Path);
+            writer.WriteNumber("bytes", file.Size);
+            writer.WriteString("virus", file.Check.Name);
+            writer.WriteString("kind", file.Check.Kind.ToString());
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteStartArray("notChecked");
+        for (int i = 0; i < disk.Files.NotChecked.Count; i++)
+        {
+            writer.WriteStringValue(disk.Files.NotChecked[i]);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static void WriteJsonBoot(Utf8JsonWriter writer, ScanResult result)
+    {
+        writer.WriteString("bootVerdict", result.Verdict.ToString());
         writer.WriteString("title", result.Title);
         writer.WriteString("explanation", result.Explanation);
         writer.WriteBoolean("needsRepair", result.NeedsRepair);
@@ -627,7 +866,6 @@ public sealed class CliApp
         }
 
         writer.WriteEndArray();
-        writer.WriteEndObject();
     }
 
     /// <summary>
@@ -788,25 +1026,32 @@ public sealed class CliApp
     {
         _out.Write(
             """
-            amigavirusscan-cli - finds and removes boot block viruses in Amiga floppy images (ADF)
+            amigavirusscan-cli - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images,
+            and removes boot block viruses from floppies
 
             USAGE
               amigavirusscan-cli scan <file or folder>... [options]
               amigavirusscan-cli info <file>
               amigavirusscan-cli repair <file or folder>... [options]
               amigavirusscan-cli extract <file> <output file>
+              amigavirusscan-cli library [download | --viruses]
               amigavirusscan-cli database [--viruses | --all]
               amigavirusscan-cli version
               amigavirusscan-cli help
 
-            SCAN - judge the boot block of each image, one result per image
+            SCAN - judge the boot block and the files of each image, one result per image
               -r, --recursive       also look in sub-folders          (or set AMIGAVIRUSSCAN_RECURSIVE=1)
               -v, --verbose         show checksum, disk type and code findings for every image
               -p, --problems-only   print only images with a virus, suspicious code or damage
+                  --boot-only       check boot blocks, not files         (or set AMIGAVIRUSSCAN_BOOT_ONLY=1)
                   --json            print the results as JSON instead of text
 
               A named file is scanned whatever its extension. In a folder, files ending in
-              .adf, .adz, .afd and .adf.gz are scanned.
+              .adf, .adz, .afd, .adf.gz and .hdf are scanned.
+
+              Files are checked with the Amiga virus library, which is downloaded once with
+              "library download". Without it only boot blocks are checked. Packed files (LhA, LZX,
+              PowerPacker, ...) are not unpacked. Infected files are reported, not repaired.
 
               Verdicts:
                 CLEAN         Commodore's standard boot block, byte for byte
@@ -814,7 +1059,9 @@ public sealed class CliApp
                 KNOWN         a boot block known by name that is not a virus (loader, intro, utility)
                 UNKNOWN       boot code that is not known and does not behave like a virus
                 SUSPICIOUS    boot code that is not known, survives a reset AND can change disks
-                VIRUS         a boot block known by name as a virus
+                VIRUS         a virus known by name, in the boot block or in a file
+                NO VIRUS      a hard disk without a known virus in its files
+                NOT CHECKED   a hard disk whose files could not be checked
 
             INFO - everything about one image, with a hex dump of its boot block
 
@@ -837,10 +1084,16 @@ public sealed class CliApp
 
             EXTRACT - save the 1024-byte boot block of an image to a file
 
+            LIBRARY - the Amiga virus library (xvs.library) that checks files
+                                         say whether it is there and what it knows
+              download                   get it from aminet.net (103 KB) and keep it in the data folder,
+                                         or in the folder AMIGAVIRUSSCAN_VIRUS_LIBRARY names
+              --viruses                  list the names it knows
+
             DATABASE - what the built-in list of known boot blocks holds
 
             EXIT CODE
-              0  no virus and no suspicious boot code found
+              0  no virus and no suspicious boot code found (files that were not checked are listed)
               1  a virus or suspicious boot code was found
               2  wrong command line, or a file could not be read or written
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -116,6 +116,9 @@ public partial class App : Application
         {
             window.Opened += (_, _) => window.AddFromCommandLine(args);
         }
+
+        // Asked once, when the window is on screen: without the library only boot blocks are checked.
+        window.Opened += (_, _) => window.OfferLibrary();
 
         // After the start-up question the lifetime is already running, so it no longer shows the main window.
         if (showNow)

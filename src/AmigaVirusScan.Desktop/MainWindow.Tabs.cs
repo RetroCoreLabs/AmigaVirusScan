@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -66,7 +66,7 @@ public partial class MainWindow
         AddCommand("ui.settings.cancel", "Throws the settings' changes away and closes their tab.", CancelSettings);
         AddCommand(
             "ui.settings.set",
-            "Changes a setting on the open Settings tab: subfolders or backup, to on or off. Nothing applies until ui_settings_save.",
+            "Changes a setting on the open Settings tab: subfolders, files (check the files on a disk too) or backup, to on or off. Nothing applies until ui_settings_save.",
             ["setting", "value"],
             SetSetting);
     }
@@ -79,6 +79,7 @@ public partial class MainWindow
             _settingsPage.Tab.SaveCommand = _commands["ui.settings.save"];
             _settingsPage.Tab.CancelCommand = _commands["ui.settings.cancel"];
             _settingsPage.Tab.ThemeChoices.PickTheme = PickTheme;
+            _settingsPage.LibraryButton.Command = _commands["ui.library.download"];
             _leaveSettings = false;
         }
 
@@ -121,7 +122,8 @@ public partial class MainWindow
         {
             "SUBFOLDERS" => _settingsPage.SubFoldersCheck,
             "BACKUP" => _settingsPage.BackupCheck,
-            _ => throw new ArgumentException("The settings are subfolders and backup."),
+            "FILES" => _settingsPage.FilesCheck,
+            _ => throw new ArgumentException("The settings are subfolders, files and backup."),
         };
         box.IsChecked = on;
         return null;

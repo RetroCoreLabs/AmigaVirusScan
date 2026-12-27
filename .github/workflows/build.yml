@@ -1,10 +1,11 @@
 # Build and test on every push and pull request, make each program as ONE .exe, and check the
 # documentation. src/build.ps1 does the building, the same script a PC and release.yml run.
 #
-# The window program uses RetroFrame (RetroFrame.Avalonia 0.1.0-local.*), which is not on nuget.org.
-# So RetroCoreLabs/RetroFrame is checked out and packed into a folder first, and the nuget.config
-# source called `local` is pointed at that folder. release.yml does the same. When the package is on
-# nuget.org, delete those steps.
+# Three RetroCore Labs repositories this program uses are not on nuget.org: RetroFrame (the window's
+# look), RetroIO (Amiga floppies and hard disks) and RetroCore (the emulated 68020). They are checked
+# out and packed into a folder first (src/eng/pack-siblings.ps1), and the nuget.config source called
+# `local` is pointed at that folder. release.yml does the same. When the packages are on nuget.org,
+# delete those steps.
 name: build
 on:
   push:
@@ -13,8 +14,10 @@ on:
 permissions:
   contents: read
 env:
-  # The RetroFrame branch, tag or commit the build uses. `main` follows whatever RetroFrame is now.
+  # The branch, tag or commit of each that the build uses. `main` follows whatever they are now.
   RETROFRAME_REF: main
+  RETROIO_REF: main
+  RETROCORE_REF: main
 jobs:
   build:
     runs-on: windows-latest
@@ -39,13 +42,21 @@ jobs:
         with:
           repository: RetroCoreLabs/RetroFrame
           ref: ${{ env.RETROFRAME_REF }}
-          path: retroframe
-      - name: Pack RetroFrame into a feed folder
+          path: siblings/RetroFrame
+      - uses: actions/checkout@v7
+        with:
+          repository: RetroCoreLabs/RetroIO
+          ref: ${{ env.RETROIO_REF }}
+          path: siblings/RetroIO
+      - uses: actions/checkout@v7
+        with:
+          repository: RetroCoreLabs/RetroCore
+          ref: ${{ env.RETROCORE_REF }}
+          path: siblings/RetroCore
+      - name: Pack RetroFrame, RetroIO and the 68020 of RetroCore into a feed folder
         shell: pwsh
         run: |
-          $stamp = Get-Date -Format 'yyyyMMddHHmmss'
-          dotnet pack retroframe/src/RetroFrame.slnx -c Release -nodeReuse:false -o feed -p:VersionSuffix="local.$stamp"
-          if ($LASTEXITCODE -ne 0) { throw 'RetroFrame pack failed' }
+          ./app/src/eng/pack-siblings.ps1 -From siblings -Output feed
           dotnet nuget update source local --source "$PWD/feed" --configfile app/src/nuget.config
       - name: Build, test, and make each program as one .exe
         shell: pwsh

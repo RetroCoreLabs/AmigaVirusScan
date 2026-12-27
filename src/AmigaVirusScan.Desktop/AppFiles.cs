@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
+using AmigaVirusScan.Core;
 using RetroFrame.Storage;
 
 namespace AmigaVirusScan.Desktop;
@@ -48,6 +49,11 @@ internal static class AppFiles
     /// Gets a value indicating whether the data folder was moved to a place that is not there now.
     /// </summary>
     internal static bool HomeMissing => Folders.State == HomeState.Missing;
+
+    /// <summary>
+    /// Gets the folder the downloaded Amiga virus library is kept in.
+    /// </summary>
+    internal static string LibraryFolder => XvsPackage.FolderIn(Folders.Home);
 
     /// <summary>
     /// Makes the folders on disk and takes them into use.

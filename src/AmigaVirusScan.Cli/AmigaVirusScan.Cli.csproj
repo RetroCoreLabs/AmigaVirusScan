@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- amigavirusscan-cli: the command-line program. Scans Amiga floppy images for boot block viruses
-       and repairs them. Everything it knows comes from AmigaVirusScan.Core, the same code the
+  <!-- amigavirusscan-cli: the command-line program. Scans Amiga floppy and hard disk images for
+       viruses in the boot block and in files, and repairs boot blocks. Everything it knows comes from AmigaVirusScan.Core, the same code the
        window program uses, so the two cannot disagree about a disk. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -21,6 +21,11 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
+
+  <!-- Says where the program's data folder is, the same one the window program uses. -->
+  <ItemGroup>
+    <PackageReference Include="RetroFrame.Storage" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AmigaVirusScan.Core\AmigaVirusScan.Core.csproj" />

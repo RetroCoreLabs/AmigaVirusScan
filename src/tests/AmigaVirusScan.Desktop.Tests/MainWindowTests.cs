@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs
-// AmigaVirusScan - finds and removes boot block viruses in Amiga floppy disk images
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
 //
 
 using System;
@@ -41,7 +41,7 @@ public sealed class MainWindowTests
         Assert.That(Verdict(host, "bad.adf"), Is.EqualTo("SUSPICIOUS"));
         Assert.That(Verdict(host, "game.adf"), Is.EqualTo("UNKNOWN"));
         Assert.That(Verdict(host, "tiny.adf"), Is.EqualTo("UNREADABLE"), "one bad file is listed and does not stop the rest");
-        Assert.That(host.Window.Frame.StatusText, Does.Contain("Scanned 4 disk images").And.Contain("1 needs repair"));
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("Scanned 4 disk images").And.Contain("1 boot block needs repair"));
     }
 
     [AvaloniaTest]
@@ -337,6 +337,87 @@ public sealed class MainWindowTests
         {
             UiSettings.Instance.KeepBackup = true;
             UiSettings.Instance.Write();
+        }
+    }
+
+    [AvaloniaTest]
+    public void Infected_files_make_the_disk_a_virus_and_are_named()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string bad = host.WriteFloppyWithFiles("bad.adf", infected: true);
+        string hard = host.WriteHardDisk("good.hdf", infected: false);
+
+        host.Scan(bad, hard);
+
+        DiskRow row = host.Window.Rows[0];
+        Assert.That(row.VerdictWord, Is.EqualTo("VIRUS"));
+        Assert.That(row.Group, Is.EqualTo(DiskFilter.Virus));
+        Assert.That(row.IsFault, Is.True);
+        Assert.That(row.FilesText, Is.EqualTo("4, 2 infected"));
+        Assert.That(row.Report(), Does.Contain("/C/Dir").And.Contain("/C/Copy").And.Contain("Example Virus"));
+        Assert.That(row.NeedsRepair, Is.False, "the boot block is fine, and files are not repaired");
+        Assert.That(host.Window.Rows[1].VerdictWord, Is.EqualTo("NO VIRUS"));
+        Assert.That(host.Window.Rows[1].IsGood, Is.True);
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("1 with infected files"));
+        Assert.That(host.Window.Frame.SidePanelSummary, Does.Contain("1 disk has infected files"));
+        Assert.That(host.Window.RunForMcp("ui_state", null), Does.Contain("Example Virus"));
+    }
+
+    [AvaloniaTest]
+    public void A_hard_disk_is_never_repaired_and_without_the_library_not_called_clean()
+    {
+        using WindowHost host = new WindowHost();
+        string hard = host.WriteHardDisk("disk.hdf", infected: true);
+        host.Scan(hard);
+
+        Assert.That(host.Window.Rows[0].VerdictWord, Is.EqualTo("NOT CHECKED"));
+        Assert.That(host.Window.Rows[0].IsWarning, Is.True);
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("Only boot blocks were checked"));
+
+        host.Window.RunCommand("ui.repair.start");
+        WindowHost.Until(() => !string.IsNullOrEmpty(host.Window.Frame.ErrorMessage), "the error");
+        Assert.That(host.Window.Frame.ErrorMessage, Does.Contain("hard disk"));
+    }
+
+    [AvaloniaTest]
+    public void Checking_files_can_be_switched_off()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        UiSettings.Instance.CheckFiles = false;
+        try
+        {
+            host.Scan(host.WriteFloppyWithFiles("bad.adf", infected: true));
+            Assert.That(host.Window.Rows[0].HasInfectedFiles, Is.False);
+            Assert.That(host.Window.Rows[0].Report(), Does.Contain("switched off"));
+        }
+        finally
+        {
+            UiSettings.Instance.CheckFiles = true;
+        }
+    }
+
+    [AvaloniaTest]
+    public void The_library_is_offered_once_and_nothing_is_downloaded_without_a_yes()
+    {
+        using WindowHost host = new WindowHost();
+        UiSettings.Instance.AskedForLibrary = false;
+        try
+        {
+            host.Window.OfferLibrary();
+            Assert.That(host.Question().Heading, Does.Contain("Amiga virus library"));
+            host.Answer("Not now");
+
+            Assert.That(XvsPackage.IsIn(AppFiles.LibraryFolder), Is.False);
+            Assert.That(UiSettings.Instance.AskedForLibrary, Is.True);
+            host.Window.OfferLibrary();
+            Assert.That(Dialogs.Open, Is.Empty, "not asked twice");
+        }
+        finally
+        {
+            // The program the tests start has opened no window of its own, so this is as it was.
+            UiSettings.Instance.AskedForLibrary = true;
         }
     }
 
