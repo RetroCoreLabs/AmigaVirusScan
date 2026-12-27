@@ -569,8 +569,13 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   be read. 134 more could not: their blocks are damaged, or do not fit the size of the file. It
   took ten seconds. Ten files on five disks were named: Saddam (five times, posing as
   `l/Disk-Validator`), Butonic (four times, as a file with an invisible name) and BGS9 (once).
-- How many infected files are missed has not been measured. That needs a collection of files known to
-  be infected.
+- A research collection of Amiga viruses, "Amiga Virus Collection Research" on archive.org
+  (`amiga_virus_collection_research.7z`), holds 2,447 files, those inside its `.lha` archives
+  included. The library named 1,214 as infected: 633 link, 324 file and 257 data viruses, under 258
+  different names. It did not stop on any file.
+- What it misses is not known as a share, because the collection does not say which of its files are
+  infected. Among those not named are clean originals and tools, but also some whose file names call
+  them trojans.
 
 ## 13. What the tool does not do
 

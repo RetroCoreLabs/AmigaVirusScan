@@ -88,7 +88,7 @@ public sealed class XvsLibraryTests
         Assert.That(viruses, Is.EqualTo(423));
     }
 
-    private static XvsLibrary Open()
+    internal static XvsLibrary Open()
     {
         string? folder = Environment.GetEnvironmentVariable(FolderVariable);
         if (string.IsNullOrEmpty(folder) || !XvsPackage.IsIn(folder))

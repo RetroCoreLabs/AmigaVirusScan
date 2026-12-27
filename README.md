@@ -120,9 +120,11 @@ Version 0.1.0. No release has been published yet; [Quick start](#quick-start) bu
   2.9% of the 3,003 other known boot blocks.
 - A collection of 1,219 floppy images with 34,196 readable files is checked in about ten seconds. Ten
   infected files were found on five of the disks.
+- In a research collection of Amiga viruses, 1,214 infected files were recognised under 258 names.
+  Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 162 automatic tests: 105 for the scanner, 23 for the command line, 34 for the window.
+- 163 automatic tests: 106 for the scanner, 23 for the command line, 34 for the window.
 
 ## How this code was written
 
@@ -176,7 +178,8 @@ Three tests run the scanner over a collection of real boot blocks: the 3,564 sam
 Amiga Bootblock Reader, which include live viruses and are not part of this repository. They
 run when the environment variable `AMIGAVIRUSSCAN_TEST_DATA` names the folder that holds the
 `*.abb` files, and skip themselves otherwise. In the same way, `AMIGAVIRUSSCAN_VIRUS_LIBRARY` names
-a folder with the downloaded `xvslibrary.lha` for the tests that run the real library.
+a folder with the downloaded `xvslibrary.lha` for the tests that run the real library, and
+`AMIGAVIRUSSCAN_FILE_SAMPLES` a folder of infected files for the one that measures it.
 
 ## Repository layout
 

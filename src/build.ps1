@@ -58,8 +58,14 @@ $programs = @(
 foreach ($p in $programs) {
     $target = Join-Path $Output $p.Exe
     if (-not (Test-Path $target)) { continue }
-    try { [IO.File]::Open($target, 'Open', 'ReadWrite', 'None').Dispose() }
-    catch { throw "$target cannot be replaced. Close the program if it is running, or use -Output for another folder. ($($_.Exception.InnerException.Message))" }
+    # Windows and the virus scanner can hold the file a moment longer than the program ran: try for 5 seconds.
+    for ($try = 1; ; $try++) {
+        try { [IO.File]::Open($target, 'Open', 'ReadWrite', 'None').Dispose(); break }
+        catch {
+            if ($try -lt 50) { Start-Sleep -Milliseconds 100; continue }
+            throw "$target cannot be replaced. Close the program if it is running, or use -Output for another folder. ($($_.Exception.InnerException.Message))"
+        }
+    }
 }
 
 # nodeReuse:false on every call: without it build processes stay behind and hold the .dll files
