@@ -153,9 +153,9 @@ internal sealed class WindowHost : IDisposable
     /// <summary>
     /// Lets the window work until a condition holds; fails after 30 seconds.
     /// </summary>
-    public static void Until(Func<bool> condition, string what)
+    public static void Until(Func<bool> condition, string what, int seconds = 30)
     {
-        DateTime end = DateTime.UtcNow.AddSeconds(30);
+        DateTime end = DateTime.UtcNow.AddSeconds(seconds);
         Dispatcher.UIThread.RunJobs();
         while (!condition())
         {

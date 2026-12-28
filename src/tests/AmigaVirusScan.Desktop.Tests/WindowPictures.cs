@@ -98,6 +98,17 @@ public sealed class WindowPictures
             }
         }
 
+        for (int i = 0; i < host.Window.Rows.Count; i++)
+        {
+            if (host.Window.Rows[i].HasInfectedFiles)
+            {
+                host.Window.Commands["ui.directory.select"].Invoke([host.Window.Rows[i].Path + "/C/Dir"]);
+                Picture(host.Window, folder, theme + "-directory");
+                host.Window.RunCommand("ui.filter.set", "All");
+                break;
+            }
+        }
+
         host.Window.RunCommand("ui.library.download");
         Picture(host.Question(), folder, theme + "-library");
         host.Answer("Not now");

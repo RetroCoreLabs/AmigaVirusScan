@@ -6,6 +6,7 @@
 //
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -109,6 +110,86 @@ public sealed class DiskScannerTests
         Assert.That(files.NotChecked, Has.Count.EqualTo(1));
         Assert.That(files.NotChecked[0], Does.StartWith("/Broken: "));
         Assert.That(files.Infected[0].Path, Is.EqualTo("/Good"));
+    }
+
+    // What the Saddam virus does to a data block: IRAK in front, the rest combined with the block's place on the disk.
+    [Test]
+    public void A_file_scrambled_by_the_Saddam_virus_is_checked_and_named_as_such()
+    {
+        byte[] image = Floppy(disk =>
+        {
+            disk.WriteFile("/Icon", "FINDMEHERE and a BAD thing"u8.ToArray());
+            disk.WriteFile("/Plain", "fine"u8.ToArray());
+        });
+        Scramble(image, "FINDMEHERE"u8);
+        string path = Save("disk.adf", image);
+
+        FileScanResult files = new DiskScanner(new WordLibrary()).ScanFile(path).Files!;
+
+        Assert.That(files.NotChecked, Is.Empty);
+        Assert.That(files.FilesChecked, Is.EqualTo(2));
+        Assert.That(files.Scrambled, Is.EqualTo(1));
+        Assert.That(files.Infected[0].Path, Is.EqualTo("/Icon"), "a virus inside the scrambled file is found");
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(image), "the image is not written to");
+
+        using StringWriter text = new();
+        DiskReport.WriteFiles(text, new DiskScanner(new WordLibrary()).ScanFile(path));
+        Assert.That(text.ToString(), Does.Contain("scrambled by the Saddam virus").And.Contain("Scrambled   : /Icon"));
+    }
+
+    [Test]
+    public void A_scrambled_block_that_does_not_come_out_right_is_still_damaged()
+    {
+        byte[] image = Floppy(disk => disk.WriteFile("/Icon", "FINDMEHERE"u8.ToArray()));
+        int block = Scramble(image, "FINDMEHERE"u8);
+        image[block + 100] ^= 1;
+
+        FileScanResult files = new DiskScanner(new WordLibrary()).ScanFile(Save("disk.adf", image)).Files!;
+
+        Assert.That(files.Scrambled, Is.Zero);
+        Assert.That(files.NotChecked, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Every_file_gets_a_result_of_its_own()
+    {
+        byte[] image = Floppy(disk =>
+        {
+            disk.CreateDirectory("/C");
+            disk.WriteFile("/C/Dir", "BAD"u8.ToArray());
+            disk.WriteFile("/Pack", "PP20 packed"u8.ToArray());
+            disk.WriteFile("/ReadMe", "hello"u8.ToArray());
+            disk.WriteFile("/Broken", "FINDMEHERE"u8.ToArray());
+        });
+        image[image.AsSpan().IndexOf("FINDMEHERE"u8)] ^= 0xFF;
+
+        IReadOnlyList<ScannedFile> all = new DiskScanner(new WordLibrary()).ScanFile(Save("disk.adf", image)).Files!.All;
+
+        List<string> lines = [];
+        for (int i = 0; i < all.Count; i++)
+        {
+            lines.Add(all[i].Path + " " + all[i].Size + " " + all[i].State);
+        }
+
+        Assert.That(lines, Is.EquivalentTo(new[] { "/C/Dir 3 Infected", "/Pack 11 Packed", "/ReadMe 5 NoVirus", "/Broken 10 NotChecked" }));
+    }
+
+    [Test]
+    public void A_folder_that_cannot_be_read_does_not_lose_the_others()
+    {
+        Save("b.adf", [1]);
+        Directory.CreateDirectory(Path.Combine(_folder, "Sub"));
+        File.WriteAllBytes(Path.Combine(_folder, "Sub", "a.adz"), [1]);
+        File.WriteAllBytes(Path.Combine(_folder, "Sub", "readme.txt"), [1]);
+        List<string> files = [];
+        List<string> notRead = [];
+
+        ImageFiles.AddFromFolder(Path.Combine(_folder, "Gone"), true, files, notRead);
+        ImageFiles.AddFromFolder(_folder, true, files, notRead);
+
+        Assert.That(files, Is.EqualTo(new[] { Path.Combine(_folder, "b.adf"), Path.Combine(_folder, "Sub", "a.adz") }));
+        Assert.That(notRead, Has.Count.EqualTo(1));
+        Assert.That(notRead[0], Does.Contain("Gone"));
     }
 
     [Test]
@@ -246,6 +327,21 @@ public sealed class DiskScannerTests
         => Assert.That(() => XvsPackage.Open(_folder), Throws.TypeOf<VirusLibraryException>().With.Message.Contains("not downloaded"));
 
     // -------------------------------------------------------------------------------- helpers
+
+    // Scrambles the block that holds a text, and gives its place.
+    private static int Scramble(byte[] image, ReadOnlySpan<byte> text)
+    {
+        int block = image.AsSpan().IndexOf(text) / 512 * 512;
+        Assert.That(BinaryPrimitives.ReadUInt32BigEndian(image.AsSpan(block)), Is.EqualTo(8), "a data block of the Old File System");
+        "IRAK"u8.CopyTo(image.AsSpan(block));
+        for (int i = 4; i < 512; i += 4)
+        {
+            Span<byte> word = image.AsSpan(block + i, 4);
+            BinaryPrimitives.WriteUInt32BigEndian(word, BinaryPrimitives.ReadUInt32BigEndian(word) ^ (uint)block);
+        }
+
+        return block;
+    }
 
     private delegate void Fill(IFileSystemDriver disk);
 

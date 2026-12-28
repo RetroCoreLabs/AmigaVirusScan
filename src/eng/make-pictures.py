@@ -42,6 +42,7 @@ WANTED = {
     "Light-question": "repair-question.png",
     "Light-settings": "settings.png",
     "Light-infected-files": "infected-files.png",
+    "Light-directory": "directory.png",
     "Light-library": "library-question.png",
     "WorkbenchBlue-infected-files": "window-workbench.png",
 }

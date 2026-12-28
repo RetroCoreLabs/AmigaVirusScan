@@ -284,7 +284,8 @@ public sealed class CliApp
 
             bool problem = result.Verdict is DiskVerdict.Virus or DiskVerdict.Suspicious
                 || result.Boot?.LamerDamagedBlocks.Count > 0
-                || result.Files?.NotChecked.Count > 0;
+                || result.Files?.NotChecked.Count > 0
+                || result.Files?.Scrambled > 0;
             if (problemsOnly && !problem)
             {
                 continue;
@@ -813,6 +814,16 @@ public sealed class CliApp
         }
 
         writer.WriteEndArray();
+        writer.WriteStartArray("scrambledBySaddam");
+        for (int i = 0; i < disk.Files.All.Count; i++)
+        {
+            if (disk.Files.All[i].IsScrambled)
+            {
+                writer.WriteStringValue(disk.Files.All[i].Path);
+            }
+        }
+
+        writer.WriteEndArray();
         writer.WriteStartArray("notChecked");
         for (int i = 0; i < disk.Files.NotChecked.Count; i++)
         {
@@ -925,7 +936,13 @@ public sealed class CliApp
             }
             else if (Directory.Exists(target))
             {
-                ImageFiles.AddFromFolder(target, recursive, files);
+                List<string> notRead = [];
+                ImageFiles.AddFromFolder(target, recursive, files, notRead);
+                for (int n = 0; n < notRead.Count; n++)
+                {
+                    missing = true;
+                    _error.WriteLine("Not read: " + notRead[n]);
+                }
             }
             else
             {

@@ -139,7 +139,7 @@ public partial class MainWindow : Window
     /// <summary>
     /// Gets the selected disk, or null.
     /// </summary>
-    internal DiskRow? SelectedRow => DiskGrid.SelectedItem as DiskRow;
+    internal DiskRow? SelectedRow => _showTree ? SelectedNode?.Disk : DiskGrid.SelectedItem as DiskRow;
 
     /// <summary>
     /// Builds the text of the About section: one fact per line.
@@ -284,7 +284,16 @@ public partial class MainWindow : Window
 
         DiskGrid.SelectedItem = again;
         _filling = false;
-        ShowDetail(again);
+        DiskGrid.IsVisible = !_showTree;
+        DirectoryTree.IsVisible = _showTree;
+        if (_showTree)
+        {
+            RefreshTree();
+        }
+        else
+        {
+            ShowDetail(again);
+        }
 
         // The side panel: one row per verdict with its count. The menu reads its rows when it is
         // given new ones, so a new panel is built each time.
@@ -302,16 +311,28 @@ public partial class MainWindow : Window
                 Key = filter.ToString(),
                 Icon = FilterIcon(filter),
                 Indent = 1,
-                IsSelected = filter == _filter,
+                IsSelected = !_showTree && filter == _filter,
                 Status = FilterStatus(filter, count),
                 Command = _commands["ui.filter.set"],
                 CommandParameter = filter.ToString(),
             };
             navRows.Children.Add(item);
+            if (filter == DiskFilter.All)
+            {
+                navRows.Children.Add(new SideNavItem
+                {
+                    Text = "Directory",
+                    Key = DirectoryKey,
+                    Icon = LineIcons.Volumes,
+                    Indent = 1,
+                    IsSelected = _showTree,
+                    Command = _commands["ui.directory.show"],
+                });
+            }
         }
 
         Side.Rows = navRows;
-        Frame.SelectedNavKey = _filter.ToString();
+        Frame.SelectedNavKey = _showTree ? DirectoryKey : _filter.ToString();
 
         // Title row and window title say what is being worked on.
         if (_rows.Count == 0)
@@ -430,8 +451,16 @@ public partial class MainWindow : Window
 
     private void SetFilter(DiskFilter filter)
     {
+        DiskRow? selected = SelectedRow;
+        bool fromTree = _showTree;
+        _showTree = false;
         _filter = filter;
         Refresh();
+        if (fromTree && selected != null && _shown.Contains(selected))
+        {
+            // The disk that was selected in the tree stays selected in the list.
+            SelectRow(selected);
+        }
     }
 
     private DiskRow? FindRow(string pathOrName)
@@ -464,6 +493,12 @@ public partial class MainWindow : Window
 
     private void SelectRow(DiskRow row)
     {
+        if (_showTree)
+        {
+            SelectNode(NodeAt(row.Path));
+            return;
+        }
+
         if (!_shown.Contains(row))
         {
             // The side panel's filter hides it: show all disks.
@@ -505,6 +540,12 @@ public partial class MainWindow : Window
 
     private void RemoveSelected()
     {
+        if (_showTree)
+        {
+            RemoveNode();
+            return;
+        }
+
         DiskRow? row = SelectedRow;
         if (row == null)
         {
@@ -513,6 +554,7 @@ public partial class MainWindow : Window
 
         // Only the line in the list goes; the file is not touched.
         _rows.Remove(row);
+        ForgetEmptyFolders();
         Refresh();
         Frame.StatusText = "Removed " + row.FileName + " from the list. The file is not changed.";
     }
@@ -520,6 +562,7 @@ public partial class MainWindow : Window
     private void ClearList()
     {
         _rows.Clear();
+        _added.Clear();
         Refresh();
         Frame.StatusText = "Ready";
     }
@@ -585,7 +628,9 @@ public partial class MainWindow : Window
         Frame.StatusText = "Looking for disk images...";
         try
         {
-            List<string> files = await Task.Run(() => FindFiles(targets, recursive));
+            List<string> notRead = new List<string>();
+            List<string> files = await Task.Run(() => FindFiles(targets, recursive, notRead));
+            RememberFolders(targets, files);
             HashSet<string> listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < _rows.Count; i++)
             {
@@ -614,6 +659,12 @@ public partial class MainWindow : Window
                 : added == 0
                     ? "Nothing added: already in the list."
                     : "Added " + Count(added, "disk image", "disk images") + ". Press Scan to check " + (added == 1 ? "it." : "them.");
+            if (notRead.Count > 0)
+            {
+                // What was found in the other folders is in the list; the status line still says how many.
+                Frame.ErrorMessage = "Not every folder could be read. " + notRead[0]
+                    + (notRead.Count == 1 ? string.Empty : " (and " + Count(notRead.Count - 1, "other folder", "other folders") + ")");
+            }
         }
         finally
         {
@@ -621,15 +672,39 @@ public partial class MainWindow : Window
         }
     }
 
+    // Keeps the folders things were added from: they are the top lines of the Directory tree. A file added by itself
+    // counts as its folder. A target without any disk image is not kept.
+    private void RememberFolders(List<string> targets, List<string> files)
+    {
+        HashSet<string> named = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> known = new HashSet<string>(_added, StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < targets.Count; i++)
+        {
+            string folder = named.Contains(targets[i])
+                ? Path.GetDirectoryName(targets[i]) ?? targets[i]
+                : Path.TrimEndingDirectorySeparator(targets[i]);
+            bool used = false;
+            for (int f = 0; f < files.Count && !used; f++)
+            {
+                used = DirectoryNode.IsInside(files[f], folder);
+            }
+
+            if (used && known.Add(folder))
+            {
+                _added.Add(folder);
+            }
+        }
+    }
+
     // Runs on a background thread: the files as given, and the image files of each folder.
-    private static List<string> FindFiles(List<string> targets, bool recursive)
+    private static List<string> FindFiles(List<string> targets, bool recursive, List<string> notRead)
     {
         List<string> files = new List<string>();
         for (int i = 0; i < targets.Count; i++)
         {
             if (Directory.Exists(targets[i]))
             {
-                ImageFiles.AddFromFolder(targets[i], recursive, files);
+                ImageFiles.AddFromFolder(targets[i], recursive, files, notRead);
             }
             else
             {
@@ -705,8 +780,24 @@ public partial class MainWindow : Window
     {
         DiskScanner scanner = new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner);
         List<DiskRow> rows = new List<DiskRow>(files.Count);
+        Dictionary<string, bool> reachable = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < files.Count; i++)
         {
+            // Asked once for each folder: a network share that is gone can take many seconds to say so, for every file.
+            string folder = Path.GetDirectoryName(files[i]) ?? string.Empty;
+            string root = Path.GetPathRoot(folder) ?? folder;
+            if (!reachable.TryGetValue(root, out bool there))
+            {
+                there = Directory.Exists(root);
+                reachable.Add(root, there);
+            }
+
+            if (!there)
+            {
+                rows.Add(new DiskRow(files[i], "Not connected: " + root + " cannot be reached."));
+                continue;
+            }
+
             string progress = "Scanning " + (i + 1).ToString(CultureInfo.InvariantCulture) + " of "
                 + files.Count.ToString(CultureInfo.InvariantCulture) + ": " + Path.GetFileName(files[i]);
             ShowProgress(progress);

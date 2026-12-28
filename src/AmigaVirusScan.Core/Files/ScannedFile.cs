@@ -1,0 +1,63 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
+//
+
+namespace AmigaVirusScan.Core;
+
+/// <summary>
+/// How the check of one file on a disk ended.
+/// </summary>
+public enum ScannedFileState
+{
+    /// <summary>
+    /// Checked, and no virus was found.
+    /// </summary>
+    NoVirus,
+
+    /// <summary>
+    /// Checked, and no virus was found, but the file is packed: a virus inside it is not found.
+    /// </summary>
+    Packed,
+
+    /// <summary>
+    /// It has a virus.
+    /// </summary>
+    Infected,
+
+    /// <summary>
+    /// It could not be checked.
+    /// </summary>
+    NotChecked,
+}
+
+/// <summary>
+/// One file that was met on a disk, whatever was found in it.
+/// </summary>
+/// <param name="Path">
+/// Where it is on the Amiga disk, for example <c>/DH0/C/Dir</c>.
+/// </param>
+/// <param name="Size">
+/// Its size in bytes, as the disk gives it; zero for a folder.
+/// </param>
+/// <param name="State">
+/// How the check ended.
+/// </param>
+/// <param name="Detail">
+/// The name of the virus, or why the file could not be checked; empty otherwise.
+/// </param>
+public sealed record ScannedFile(string Path, long Size, ScannedFileState State, string Detail)
+{
+    /// <summary>
+    /// <see langword="true"/> for a folder or partition that could not be read, so that its files are not known.
+    /// </summary>
+    public bool IsFolder { get; init; }
+
+    /// <summary>
+    /// <see langword="true"/> when the Saddam virus had scrambled the file. It was unscrambled in memory and
+    /// then checked; on the disk it is still scrambled.
+    /// </summary>
+    public bool IsScrambled { get; init; }
+}

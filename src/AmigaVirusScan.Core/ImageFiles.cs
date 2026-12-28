@@ -62,22 +62,45 @@ public static class ImageFiles
     /// <param name="files">
     /// The list the paths are added to.
     /// </param>
-    public static void AddFromFolder(string folder, bool recursive, List<string> files)
+    /// <param name="notRead">
+    /// Gets a line for each folder that could not be read, with the reason. The other folders are still searched:
+    /// a folder without permission, or a network share that goes away, does not lose what was found.
+    /// </param>
+    public static void AddFromFolder(string folder, bool recursive, List<string> files, List<string> notRead)
     {
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(notRead);
 
-        string[] inFolder = Directory.GetFiles(
-            folder,
-            "*",
-            recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly);
-        Array.Sort(inFolder, StringComparer.OrdinalIgnoreCase);
-        for (int f = 0; f < inFolder.Length; f++)
+        List<string> found = [];
+        Stack<string> folders = new();
+        folders.Push(folder);
+        while (folders.TryPop(out string? next))
         {
-            if (HasImageEnding(inFolder[f]))
+            try
             {
-                files.Add(inFolder[f]);
+                string[] inFolder = Directory.GetFiles(next);
+                for (int f = 0; f < inFolder.Length; f++)
+                {
+                    if (HasImageEnding(inFolder[f]))
+                    {
+                        found.Add(inFolder[f]);
+                    }
+                }
+
+                string[] below = recursive ? Directory.GetDirectories(next) : [];
+                for (int i = 0; i < below.Length; i++)
+                {
+                    folders.Push(below[i]);
+                }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                notRead.Add(next + ": " + error.Message);
             }
         }
+
+        found.Sort(StringComparer.OrdinalIgnoreCase);
+        files.AddRange(found);
     }
 }

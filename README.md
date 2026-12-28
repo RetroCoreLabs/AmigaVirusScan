@@ -38,6 +38,10 @@ A disk with infected files: each one is named, with its virus.
 
 ![A disk with two infected files is selected; the list shows their names and the virus.](src/docs/images/readme/infected-files.png)
 
+The same disks as a tree, from the folder you added down to each file on a disk:
+
+![The Directory tree: a folder, the disks in it, and one disk opened down to an infected file.](src/docs/images/readme/directory.png)
+
 A repair asks first, and says what it will change:
 
 ![The question before a repair, with the buttons Install standard boot block, Remove boot code and Cancel.](src/docs/images/readme/repair-question.png)

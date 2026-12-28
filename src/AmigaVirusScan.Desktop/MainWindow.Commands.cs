@@ -73,7 +73,7 @@ public partial class MainWindow
                 SelectRow(FindRow(v[0]!) ?? throw new ArgumentException("There is no disk " + v[0] + " in the list."));
                 return null;
             });
-        AddCommand("ui.disk.remove", "Takes the selected disk off the list. The file is not changed.", RemoveSelected, whenIdle: true);
+        AddCommand("ui.disk.remove", "Takes the selected disk off the list, or every disk below the folder that is selected in the Directory tree. No file is changed.", RemoveSelected, whenIdle: true);
         AddCommand("ui.disk.report", "Gives the full text about the selected disk: verdict, infected files, reasons, what the boot code does, and a hex dump.", [], _ => ReportSelected());
         AddCommand(
             "ui.filter.set",
@@ -188,6 +188,8 @@ public partial class MainWindow
             ["button"],
             v => AnswerDialog(v[0]!));
 
+        SetUpDirectory();
+        GiveCommands(DirectoryMenu.Items);
         Frame.SettingsCommand = _commands["ui.settings.open"];
         Frame.DismissErrorCommand = _commands["ui.error.dismiss"];
         Frame.ThemePicker.Choices.PickTheme = PickTheme;

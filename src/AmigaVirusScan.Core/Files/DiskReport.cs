@@ -133,6 +133,13 @@ public static class DiskReport
                 + file.Check.Name + ", " + KindWord(file.Check.Kind));
         }
 
+        if (files.Scrambled > 0)
+        {
+            output.WriteLine(Indent + "Scrambled   : " + Count(files.Scrambled, "file is", "files are")
+                + " scrambled by the Saddam virus and cannot be read on an Amiga without it. Unscrambled in memory and checked; the disk is not changed.");
+            WriteScrambled(output, files);
+        }
+
         int shown = Math.Min(files.NotChecked.Count, MostNotChecked);
         for (int i = 0; i < shown; i++)
         {
@@ -234,6 +241,24 @@ public static class DiskReport
         AmigaFileKind.Empty => "empty",
         _ => "unknown",
     };
+
+    private static void WriteScrambled(TextWriter output, FileScanResult files)
+    {
+        int shown = 0;
+        for (int i = 0; i < files.All.Count && shown < MostNotChecked; i++)
+        {
+            if (files.All[i].IsScrambled)
+            {
+                output.WriteLine(Indent + "Scrambled   : " + Visible(files.All[i].Path));
+                shown++;
+            }
+        }
+
+        if (shown < files.Scrambled)
+        {
+            output.WriteLine(Indent + "Scrambled   : ... and " + (files.Scrambled - shown).ToString("N0", CultureInfo.InvariantCulture) + " more");
+        }
+    }
 
     private static bool HasSeveralNames(FileScanResult files)
     {

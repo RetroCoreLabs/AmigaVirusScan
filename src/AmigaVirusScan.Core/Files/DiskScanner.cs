@@ -185,7 +185,7 @@ public sealed class DiskScanner
             using IFileSystemDriver? disk = AmigaDisk.OpenHardDisk(path);
             if (disk is not null)
             {
-                FileScanResult? files = CheckFiles(disk, progress, out string note);
+                FileScanResult? files = CheckFiles(disk, null, progress, out string note);
                 return new DiskScanResult(path, null, null, files, note);
             }
 
@@ -240,11 +240,12 @@ public sealed class DiskScanner
             return new DiskScanResult(image.Path, boot, secondOpinion, null, whyNot);
         }
 
-        FileScanResult? files = CheckFiles(disk, progress, out string note);
+        using IFileSystemDriver? unscrambled = AmigaDisk.OpenUnscrambled(image);
+        FileScanResult? files = CheckFiles(disk, unscrambled, progress, out string note);
         return new DiskScanResult(image.Path, boot, secondOpinion, files, note);
     }
 
-    private FileScanResult? CheckFiles(IFileSystemDriver disk, FileScanner.Progress? progress, out string note)
+    private FileScanResult? CheckFiles(IFileSystemDriver disk, IFileSystemDriver? unscrambled, FileScanner.Progress? progress, out string note)
     {
         if (!_checkFiles || _library is null)
         {
@@ -253,6 +254,6 @@ public sealed class DiskScanner
         }
 
         note = string.Empty;
-        return FileScanner.Scan(disk, _library, progress);
+        return FileScanner.Scan(disk, _library, progress, unscrambled);
     }
 }

@@ -48,7 +48,18 @@ public readonly record struct InfectedFile(string Path, long Size, FileCheck Che
 /// <param name="Packed">
 /// How many of the checked files are packed. A virus inside a packed file is not found.
 /// </param>
-public sealed record FileScanResult(int FilesChecked, IReadOnlyList<InfectedFile> Infected, IReadOnlyList<string> NotChecked, int Packed);
+public sealed record FileScanResult(int FilesChecked, IReadOnlyList<InfectedFile> Infected, IReadOnlyList<string> NotChecked, int Packed)
+{
+    /// <summary>
+    /// Every file that was met, in the order met, and the folders that could not be read.
+    /// </summary>
+    public IReadOnlyList<ScannedFile> All { get; init; } = [];
+
+    /// <summary>
+    /// How many of the checked files the Saddam virus had scrambled.
+    /// </summary>
+    public int Scrambled { get; init; }
+}
 
 /// <summary>
 /// Checks every file on an Amiga disk.
@@ -86,16 +97,22 @@ public static class FileScanner
     /// <param name="progress">
     /// Told about each file; may be <see langword="null"/>.
     /// </param>
+    /// <param name="unscrambled">
+    /// The same disk with the blocks unscrambled that the Saddam virus had scrambled; <see langword="null"/> when
+    /// there are none. A file that cannot be read from <paramref name="disk"/> is read from here.
+    /// </param>
     /// <returns>
     /// What was found.
     /// </returns>
-    public static FileScanResult Scan(IFileSystemDriver disk, IVirusLibrary library, Progress? progress = null)
+    public static FileScanResult Scan(IFileSystemDriver disk, IVirusLibrary library, Progress? progress = null, IFileSystemDriver? unscrambled = null)
     {
         ArgumentNullException.ThrowIfNull(disk);
         ArgumentNullException.ThrowIfNull(library);
 
         List<InfectedFile> infected = [];
         List<string> notChecked = [];
+        List<ScannedFile> all = [];
+        int scrambled = 0;
         int files = 0;
         int packed = 0;
 
@@ -112,6 +129,7 @@ public static class FileScanner
             catch (Exception error) when (IsDiskError(error))
             {
                 notChecked.Add(folder.Path + ": " + error.Message);
+                all.Add(new ScannedFile(folder.Path, 0, ScannedFileState.NotChecked, error.Message) { IsFolder = true });
                 continue;
             }
 
@@ -130,7 +148,9 @@ public static class FileScanner
                 {
                     if (folder.Depth >= DeepestFolder)
                     {
-                        notChecked.Add(path + ": the folders go deeper than " + DeepestFolder + " levels; the disk is damaged");
+                        string why = "the folders go deeper than " + DeepestFolder + " levels; the disk is damaged";
+                        notChecked.Add(path + ": " + why);
+                        all.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true });
                     }
                     else
                     {
@@ -144,7 +164,9 @@ public static class FileScanner
                 // folder. Its bytes are not a file and must not be judged as one.
                 if (entry.HasProperty("PartitionNumber"))
                 {
-                    notChecked.Add(path + ": this partition has a file system that cannot be read (" + entry.FileType + ")");
+                    string why = "this partition has a file system that cannot be read (" + entry.FileType + ")";
+                    notChecked.Add(path + ": " + why);
+                    all.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true });
                     continue;
                 }
 
@@ -153,30 +175,78 @@ public static class FileScanner
                 {
                     if (entry.Size > library.LargestFile)
                     {
-                        notChecked.Add(path + ": too large to check (" + entry.Size.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " bytes)");
+                        string why = "too large to check (" + entry.Size.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " bytes)";
+                        notChecked.Add(path + ": " + why);
+                        all.Add(new ScannedFile(path, (long)entry.Size, ScannedFileState.NotChecked, why));
                         continue;
                     }
 
-                    byte[] content = disk.ReadFile(path);
+                    byte[] content = ReadFile(disk, unscrambled, path, out bool wasScrambled);
                     FileCheck check = library.CheckFile(content);
                     files++;
+                    if (wasScrambled)
+                    {
+                        scrambled++;
+                    }
+
+                    ScannedFileState state = ScannedFileState.NoVirus;
                     if (check.IsVirus)
                     {
+                        state = ScannedFileState.Infected;
                         infected.Add(new InfectedFile(path, content.Length, check));
                     }
                     else if (IsPacked(content))
                     {
+                        state = ScannedFileState.Packed;
                         packed++;
                     }
+
+                    all.Add(new ScannedFile(path, content.Length, state, check.IsVirus ? check.Name : string.Empty) { IsScrambled = wasScrambled });
                 }
                 catch (Exception error) when (IsDiskError(error) || error is VirusLibraryException)
                 {
                     notChecked.Add(path + ": " + error.Message);
+                    all.Add(new ScannedFile(path, (long)entry.Size, ScannedFileState.NotChecked, error.Message));
                 }
             }
         }
 
-        return new FileScanResult(files, infected, notChecked, packed);
+        return new FileScanResult(files, infected, notChecked, packed) { All = all, Scrambled = scrambled };
+    }
+
+    // A file with scrambled blocks cannot be read from the disk itself: the reader refuses blocks whose type or
+    // checksum is wrong. When it can be read from the unscrambled copy, the virus was the reason; when not, the
+    // first error stands.
+    private static byte[] ReadFile(IFileSystemDriver disk, IFileSystemDriver? unscrambled, string path, out bool wasScrambled)
+    {
+        wasScrambled = false;
+        try
+        {
+            return disk.ReadFile(path);
+        }
+        catch (InvalidDataException) when (unscrambled is not null)
+        {
+            byte[]? content = TryRead(unscrambled, path);
+            if (content is null)
+            {
+                throw;
+            }
+
+            wasScrambled = true;
+            return content;
+        }
+    }
+
+    private static byte[]? TryRead(IFileSystemDriver disk, string path)
+    {
+        try
+        {
+            return disk.ReadFile(path);
+        }
+        catch (Exception error) when (IsDiskError(error))
+        {
+            return null;
+        }
     }
 
     // InvalidDataException (damage on the disk) is not an IOException.

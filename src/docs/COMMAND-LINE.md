@@ -67,6 +67,10 @@ VIRUS        Amiga\Games 7.adf
   INFECTED    : /l/Disk-Validator (1,848 bytes): Saddam 1, the whole program is a virus or trojan
 ```
 
+The Saddam virus also scrambles other files on the disk, so that an Amiga without the virus cannot
+read them. Those are listed with `Scrambled`. They are unscrambled in memory and checked like the rest;
+the disk is not changed. With `--json` their names are in `scrambledBySaddam`.
+
 A character that cannot be seen is written as a backslash and its code. The Butonic virus hides
 behind a name of three such characters.
 

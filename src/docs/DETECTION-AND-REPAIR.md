@@ -518,6 +518,19 @@ RetroIO reads the floppy or hard disk, opened for reading only.
 `FileScanner` goes through every folder. Links are skipped, as the file they lead to is met by its own
 name. A file that cannot be read is written down with the reason, and the rest is still checked.
 
+**Files scrambled by the Saddam virus.** While this virus is active it scrambles data blocks of the Old
+File System and unscrambles them when a program reads them. Without the virus the blocks look
+damaged. In a scrambled block:
+
+- the first long word, normally 8, is the text `IRAK`;
+- every other long word is combined by exclusive or with the place of the block on the disk in
+  bytes: the block number times 512.
+
+The checksum inside the block is that of the original. `SaddamScrambling` undoes the steps in a
+copy in memory and keeps a block only when all its long words then add up to 0, as they do in every
+good block. A file that cannot be read from the disk is then read from that copy, checked, and
+reported as scrambled. This is done for floppies, not for hard disk images.
+
 ### 12.3 Running the library
 
 `AmigaMachine` is a 68020 processor with 64 MB of memory and a small part of AmigaOS. There is no
@@ -569,6 +582,8 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   be read. 134 more could not: their blocks are damaged, or do not fit the size of the file. It
   took ten seconds. Ten files on five disks were named: Saddam (five times, posing as
   `l/Disk-Validator`), Butonic (four times, as a file with an invisible name) and BGS9 (once).
+- In another collection, nine floppies with the Saddam virus held 115 scrambled files. All of them came
+  out right after unscrambling, and no further virus was in them.
 - A research collection of Amiga viruses, "Amiga Virus Collection Research" on archive.org
   (`amiga_virus_collection_research.7z`), holds 2,447 files, those inside its `.lha` archives
   included. The library named 1,214 as infected: 633 link, 324 file and 257 data viruses, under 258

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:AmigaVirusScan.Desktop"
         xmlns:frame="using:RetroFrame.Avalonia.Controls"
         x:Class="AmigaVirusScan.Desktop.MainWindow"
         Title="AmigaVirusScan"
@@ -45,6 +46,9 @@
                     <MenuItem Header="_Save boot block to file..." Tag="ui.bootblock.save"/>
                 </MenuItem>
                 <MenuItem Header="_View">
+                    <MenuItem Header="Disk _list" Tag="ui.filter.set" CommandParameter="All"/>
+                    <MenuItem Header="_Directory" Tag="ui.directory.show"/>
+                    <Separator/>
                     <MenuItem Header="_Side panel">
                         <MenuItem Header="_Open" Tag="ui.sidepanel.set" CommandParameter="open"/>
                         <MenuItem Header="_Narrow strip" Tag="ui.sidepanel.set" CommandParameter="narrow"/>
@@ -135,6 +139,53 @@
                         <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="*" MinWidth="160"/>
                     </DataGrid.Columns>
                 </DataGrid>
+
+                <!-- The same disks as a tree: the folders they were added from, the disks, and the files on them.
+                     Shown in place of the list when Directory is picked in the side panel. -->
+                <TreeView Name="DirectoryTree" Grid.Row="1" IsVisible="False" SelectionMode="Single">
+                    <TreeView.Styles>
+                        <Style Selector="TreeViewItem" x:DataType="local:DirectoryNode">
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                            <!-- Only the lines on screen are built: a folder can hold a thousand disks. -->
+                            <Setter Property="ItemsPanel">
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </Setter>
+                        </Style>
+                        <!-- The same colours as a selected line in the list. Without these, Avalonia uses a blend
+                             of its own that no theme chooses. -->
+                        <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
+                            <Setter Property="Background" Value="{DynamicResource UiHoverBrush}"/>
+                        </Style>
+                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
+                        </Style>
+                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
+                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
+                        </Style>
+                    </TreeView.Styles>
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Classes="status-dot" VerticalAlignment="Center"
+                                         Classes.on="{Binding IsGood}"
+                                         Classes.warning="{Binding IsWarning}"
+                                         Classes.fault="{Binding IsFault}"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Note}" Classes="secondary" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                    <TreeView.ContextMenu>
+                        <ContextMenu Name="DirectoryMenu">
+                            <MenuItem Header="_Scan this" Tag="ui.directory.scan"/>
+                            <MenuItem Header="_Repair this disk..." Tag="ui.repair.start"/>
+                            <Separator/>
+                            <MenuItem Header="Re_move from list" Tag="ui.disk.remove"/>
+                        </ContextMenu>
+                    </TreeView.ContextMenu>
+                </TreeView>
 
                 <!-- Shown over the empty list. -->
                 <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"

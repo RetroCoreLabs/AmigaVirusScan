@@ -39,6 +39,8 @@ with its virus:
 - The report below also lists files that could not be read, for example on a damaged disk. Those were
   not checked.
 - Infected files are not repaired. Replace them from a clean copy.
+- Files *scrambled by the Saddam virus* cannot be read on an Amiga without the virus. The program
+  unscrambles them in memory to check them; on the disk they stay as they are.
 - A virus inside a packed file (`.lha`, `.dms`, PowerPacker, ...) is not found.
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.
@@ -47,6 +49,23 @@ with its virus:
 
 One row for each verdict, with the number of disks. Click a row to see only those disks;
 *All disks* shows everything again. The View menu makes the panel narrow or hides it.
+
+## The Directory tree
+
+*Directory*, under *All disks* in the side panel, shows the same disks as a tree:
+
+![The Directory tree: the folder that was added, the disks in it, and one disk opened down to an infected file.](images/readme/directory.png)
+
+- The top lines are the full addresses of what you added with *Add files* or *Add folder*, on this
+  computer or on the network, for example `D:\Amiga` or `\\server\disks`. Folders without a disk image
+  are left out.
+- Open a disk that has been scanned to see its folders and files, and what was found in each file.
+- The dot of a folder has the colour of the worst disk in it.
+- Select a line to read about it in the lower half. Right-click it to scan or remove everything
+  below it, or to repair the disk.
+
+A disk on a network share or drive that is not there now gets the line *Not connected*, and the other
+disks are still scanned.
 
 ## Repairing
 
@@ -76,13 +95,15 @@ block to file* makes such a file from the selected disk.
 | File > Scan | | checks every disk in the list that is not scanned yet |
 | File > Scan again | `F5` | checks every disk in the list, also those already scanned |
 | File > Download the virus library | | gets the library that checks files, after a question |
-| File > Remove from list | `Delete` | takes the selected disk off the list; the file is not changed |
+| File > Remove from list | `Delete` | takes the selected disk off the list, or every disk in the folder selected in the Directory tree; no file is changed |
 | File > Clear list | | empties the list; no file is changed |
 | File > Settings | `Ctrl+,` | opens the Settings tab |
 | Repair > Repair this disk | `Ctrl+R` | replaces the boot block of the selected disk |
 | Repair > Repair all infected disks | | replaces the boot block of every infected disk |
 | Repair > Write boot block from file | | writes a saved boot block onto the selected disk |
 | Repair > Save boot block to file | | saves the selected disk's boot block |
+| View > Disk list | | shows all disks as a list |
+| View > Directory | | shows the disks as a tree, with the files on them |
 | View > Side panel | | open, narrow strip or hidden |
 | Help > About | | version and credits |
 

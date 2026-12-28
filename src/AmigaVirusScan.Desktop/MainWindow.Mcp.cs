@@ -124,6 +124,7 @@ public partial class MainWindow
                 else
                 {
                     disk["filesChecked"] = row.Disk.Files.FilesChecked;
+                    disk["filesScrambledBySaddam"] = row.Disk.Files.Scrambled;
                     disk["filesNotChecked"] = row.Disk.Files.NotChecked.Count;
                     JsonArray infected = new JsonArray();
                     for (int f = 0; f < row.InfectedFiles.Count; f++)
@@ -182,6 +183,8 @@ public partial class MainWindow
             ["openQuestions"] = questions,
             ["tab"] = Tabs.SelectedKey,
             ["group"] = _filter.ToString(),
+            ["directoryShown"] = _showTree,
+            ["selectedInDirectory"] = _showTree ? SelectedNode?.Address : null,
             ["selectedDisk"] = SelectedRow?.Path,
             ["virusLibraryDownloaded"] = XvsPackage.IsIn(AppFiles.LibraryFolder),
             ["disks"] = disks,

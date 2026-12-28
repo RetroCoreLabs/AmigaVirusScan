@@ -70,13 +70,38 @@ public static class AmigaDisk
     public static IFileSystemDriver? OpenFloppy(AdfImage image, out string whyNot)
     {
         ArgumentNullException.ThrowIfNull(image);
+        return OpenFloppy(WholeTracks(image).ToArray(), out whyNot);
+    }
+
+    /// <summary>
+    /// Opens a floppy with the blocks unscrambled that the Saddam virus has scrambled. The image is not changed.
+    /// </summary>
+    /// <param name="image">
+    /// The floppy image.
+    /// </param>
+    /// <returns>
+    /// The disk, or <see langword="null"/> when no block is scrambled.
+    /// </returns>
+    public static IFileSystemDriver? OpenUnscrambled(AdfImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        byte[]? copy = SaddamScrambling.Undo(WholeTracks(image));
+        return copy is null ? null : OpenFloppy(copy, out _);
+    }
+
+    // An image is whole tracks. Some have a few stray bytes after the last one, which belong to
+    // no sector (one of 901,121 bytes was met), and RetroIO wants an exact floppy size.
+    private static ReadOnlySpan<byte> WholeTracks(AdfImage image)
+    {
+        int cylinder = image.Length < AdfImage.HighDensitySize ? CylinderSize : 2 * CylinderSize;
+        return image.Data.Slice(0, image.Length - image.Length % cylinder);
+    }
+
+    private static AmigaFloppyDriver? OpenFloppy(byte[] tracks, out string whyNot)
+    {
         AmigaFloppyDriver driver = new();
         try
         {
-            // An image is whole tracks. Some have a few stray bytes after the last one, which belong to
-            // no sector (one of 901,121 bytes was met), and RetroIO wants an exact floppy size.
-            int cylinder = image.Length < AdfImage.HighDensitySize ? CylinderSize : 2 * CylinderSize;
-            byte[] tracks = image.Data.Slice(0, image.Length - image.Length % cylinder).ToArray();
             driver.Mount(new MemoryStream(tracks, writable: false), readOnly: true);
             whyNot = string.Empty;
             return driver;
