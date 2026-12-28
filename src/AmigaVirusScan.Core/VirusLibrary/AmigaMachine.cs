@@ -31,6 +31,11 @@ namespace AmigaVirusScan.Core;
 /// bytes below the base of exec.library. No code lies there here. Everything below
 /// <see cref="CodeStart"/> belongs to this class, so when the processor is about to run an instruction
 /// at such an address, the call is done here and the processor goes on after it, as an RTS would do.
+/// <para>How a trap is caught</para>
+/// On an illegal instruction, a division by zero and the like, the processor jumps to an address it
+/// reads from the table at the bottom of memory. Each entry of the table points at a place of its own
+/// between <see cref="TrapStart"/> and <see cref="TrapEnd"/>, so the place it comes to names the trap.
+/// Nothing here repairs one: the run stops.
 /// </remarks>
 internal sealed class AmigaMachine
 {
@@ -40,6 +45,8 @@ internal sealed class AmigaMachine
     public const uint CodeStart = 0x20000;
 
     private const uint AbsExecBase = 4;      // the one fixed address of AmigaOS: a pointer to exec
+    private const uint TrapStart = 0x400;    // where the processor goes on a trap: 4 bytes for each of the 256
+    private const uint TrapEnd = TrapStart + 256 * 4;
     private const uint EndAddress = 0x1000;  // a call returns to here, which ends the run
     private const uint ExecBase = 0x8000;
     private const uint TaskAddress = 0xF000; // what FindTask answers: a block of zeros
@@ -84,6 +91,12 @@ internal sealed class AmigaMachine
         SystemBus bus = new();
         bus.InstallFastMemory(0, MemorySize - 1, _memory, isReadOnly: false, "memory");
         _cpu = new MC68KCpu(bus, CpuLevel.M68020);
+
+        // Entries 0 and 1 are not traps but what a reset loads; AmigaOS keeps exec's address in entry 1.
+        for (uint vector = 2; vector < 256; vector++)
+        {
+            Write32(vector * 4, TrapStart + vector * 4);
+        }
 
         Write32(AbsExecBase, ExecBase);
         Write16(ExecBase + 20, 40);  // lib_Version: 40 is AmigaOS 3.1
@@ -239,6 +252,11 @@ internal sealed class AmigaMachine
                     if (pc == EndAddress)
                     {
                         return state.D0;
+                    }
+
+                    if (pc >= TrapStart && pc < TrapEnd)
+                    {
+                        throw new VirusLibraryException("The library stopped at $" + Hex(state.PPC) + ": " + (TrapVector)((pc - TrapStart) / 4));
                     }
 
                     SystemCall(ref state, pc);
