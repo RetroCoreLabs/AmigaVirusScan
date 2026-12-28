@@ -77,7 +77,9 @@ jobs:
           $said = & ./release/amigavirusscan-cli-win-x64.exe version
           $said
           if ("$said" -notlike "*amigavirusscan-cli $version*") { throw "the program does not report version $version" }
-          Get-ChildItem release -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content release/SHA256SUMS.txt
+          # A bare line feed ends each line: sha256sum on Linux takes a carriage return for a part of the name.
+          $sums = Get-ChildItem release -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)`n" }
+          Set-Content release/SHA256SUMS.txt -Value ($sums -join '') -NoNewline
           Get-Content release/SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:

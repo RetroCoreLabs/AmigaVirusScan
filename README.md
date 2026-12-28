@@ -123,7 +123,7 @@ Version 0.1.0, the first release: [download](https://github.com/RetroCoreLabs/Am
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
   Reader. On its own, without the list of names, it flags 61% of the 383 viruses among them and
   2.9% of the 3,003 other known boot blocks.
-- A collection of 1,219 floppy images with 34,196 readable files is checked in about ten seconds. Ten
+- A collection of 1,219 floppy images with 34,196 readable files is checked in 10 to 20 seconds. Ten
   infected files were found on five of the disks.
 - In a research collection of Amiga viruses, 1,214 infected files were recognised under 258 names.
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
