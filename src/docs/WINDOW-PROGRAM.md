@@ -98,6 +98,10 @@ block to file* makes such a file from the selected disk.
 | Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan` |
 | About | version and credits |
 
+The same window in the *Workbench Blue* theme:
+
+![The window in the blue, white and orange of Workbench 1.3.](images/readme/window-workbench.png)
+
 ## Control by other programs (MCP)
 
 While the window is open, other programs on the same computer can drive it through an MCP server

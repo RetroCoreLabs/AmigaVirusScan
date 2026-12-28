@@ -48,8 +48,8 @@ same advisory.
 
 ## Supported versions
 
-There are no tagged releases yet, so the **default branch is what is supported**. Once releases
-begin, the most recent one will be.
+The most recent [release](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest)
+and the default branch are supported.
 
 ## Credit
 

@@ -34,18 +34,23 @@ AmigaVirusScan with six example images: one with an infected boot block, one wit
   <img alt="The AmigaVirusScan window. A list shows six disk images with their verdicts; below it is a report on the selected disk with its checksum, what its boot code does, and a hex dump." src="src/docs/images/readme/window-light.png">
 </picture>
 
+A disk with infected files: each one is named, with its virus.
+
+![A disk with two infected files is selected; the list shows their names and the virus.](src/docs/images/readme/infected-files.png)
+
+A repair asks first, and says what it will change:
+
+![The question before a repair, with the buttons Install standard boot block, Remove boot code and Cancel.](src/docs/images/readme/repair-question.png)
+
+It comes with light and dark themes, and one that looks like Workbench:
+
+![The window in the blue, white and orange of Workbench 1.3.](src/docs/images/readme/window-workbench.png)
+
 ### The command-line program
 
-```text
-> amigavirusscan-cli repair "Utilities 3.adf"
-REPAIRED     Utilities 3.adf
-             Was: SCA Virus
-             Installed the standard Kickstart 1.x boot block (file system flags 0).
-             Now: CLEAN: Standard boot block (Kickstart 1.x)
-             Old boot block saved in Utilities 3.adf.bootblock.bak
+Five example disks are scanned, and the one with the SCA virus is repaired:
 
-1 image(s): 1 repaired, 0 left alone, 0 failed.
-```
+![A terminal with the output of the scan and repair commands.](src/docs/images/readme/terminal.png)
 
 ## Why it exists
 
@@ -112,7 +117,7 @@ the image as `<name>.bootblock.bak`, and the new one is read back and compared a
 
 ## Status
 
-Version 0.1.0. No release has been published yet; [Quick start](#quick-start) builds both programs.
+Version 0.1.0, the first release: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
@@ -142,7 +147,27 @@ To run the finished programs: 64-bit Windows, nothing else. To build them:
 
 ## Quick start
 
-With the .NET SDK installed, this builds both programs and checks a folder of disk images:
+Download from the [latest release](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest). Each
+program is one `.exe` with nothing to install.
+
+- **The window:** start `AmigaVirusScan-win-x64.exe`, answer *Download* when it asks about the virus
+  library, drop a folder of disk images on it and press `Scan`.
+- **A terminal**, in the folder with the download:
+
+```powershell
+.\amigavirusscan-cli-win-x64.exe library download
+.\amigavirusscan-cli-win-x64.exe scan "$HOME\Documents\Amiga" -r
+```
+
+The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
+
+[Get started](src/docs/GET-STARTED.md) goes on from here: reading the result, cleaning a disk, and
+the window program.
+
+## Building from source
+
+Everything is under `src/`; run `dotnet` from there. The packages of the three other repositories
+come first (P2 above). From an empty folder:
 
 ```powershell
 git clone https://github.com/RetroCoreLabs/RetroFrame.git
@@ -152,21 +177,6 @@ git clone https://github.com/RetroCoreLabs/AmigaVirusScan.git
 .\AmigaVirusScan\src\eng\pack-siblings.ps1 -From . -Output feed
 dotnet nuget update source local --source "$PWD\feed" --configfile AmigaVirusScan\src\nuget.config
 cd AmigaVirusScan\src
-.\build.ps1
-.\publish\amigavirusscan-cli.exe library download
-.\publish\amigavirusscan-cli.exe scan "$HOME\Documents\Amiga" -r
-```
-
-[Get started](src/docs/GET-STARTED.md) goes on from here: reading the result, cleaning a disk, and
-the window program.
-
-## Building from source
-
-Everything is under `src/`; run `dotnet` from there. The packages of the three other repositories
-come first (P2 above).
-
-```powershell
-cd src
 .\build.ps1
 ```
 
@@ -221,7 +231,9 @@ More on the individual viruses: Virus Help Team Denmark, <https://www.vht-dk.dk/
 
 ## Releases
 
-A tag `v1.2.3` builds, tests and publishes these files; if any step fails, there is no release.
+Get them from the [Releases page](https://github.com/RetroCoreLabs/AmigaVirusScan/releases). A tag `v1.2.3`
+builds, tests and publishes these files, with the text of `.github/RELEASE-NOTES.md`; if any step
+fails, there is no release.
 
 | File | What it is | How it is built |
 |---|---|---|
@@ -230,8 +242,8 @@ A tag `v1.2.3` builds, tests and publishes these files; if any step fails, there
 | `SHA256SUMS.txt` | the checksum of both files | `Get-FileHash` |
 
 ```powershell
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.2.3
+git push origin v1.2.3
 ```
 
 ## Documentation

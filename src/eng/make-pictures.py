@@ -2,6 +2,7 @@
 """Makes the pictures of the window program that the README and the guides show.
 
     python src/eng/make-pictures.py
+    python src/eng/make-pictures.py --terminal     only the picture of the command-line program
 
 Needs Windows, the .NET SDK and Pillow (pip install pillow). Nothing appears on the desktop: the
 pictures come from the test WindowPictures, which draws the window in memory. This script
@@ -13,7 +14,8 @@ pictures come from the test WindowPictures, which draws the window in memory. Th
      recognises the SCA virus, with no code that could start;
   2. shows that folder under a free drive letter while the test runs, because the window prints
      the folder of each image and the picture must not show one person's disk;
-  3. draws a title bar with the program's icon and name round each picture, as Windows does.
+  3. runs the command-line program on such a folder and draws what it prints, in its colours;
+  4. draws a title bar with the program's icon and name round each picture, as Windows does.
 
 The results go to src/docs/images/readme. Look at them before committing.
 """
@@ -41,6 +43,17 @@ WANTED = {
     "Light-settings": "settings.png",
     "Light-infected-files": "infected-files.png",
     "Light-library": "library-question.png",
+    "WorkbenchBlue-infected-files": "window-workbench.png",
+}
+
+# The words the command-line program prints in colour (CliApp.VerdictColour), as Windows Terminal shows them.
+WORDS = {
+    "VIRUS ": (231, 72, 86),
+    "SUSPICIOUS ": (249, 241, 165),
+    "CLEAN ": (22, 198, 12),
+    "UNKNOWN ": (97, 214, 214),
+    "NOT BOOTABLE ": (118, 118, 118),
+    "REPAIRED ": (22, 198, 12),
 }
 
 
@@ -88,7 +101,39 @@ def make_disks(folder):
     disk(folder, "Club disk 14.adf", code=bytes.fromhex("2D7C0007EC00002E2D48FE3A4E75"))
 
 
-def frame(source, target):
+def terminal(target, work):
+    """Runs the command-line program on disks of its own and draws what it prints, 120 columns wide."""
+    folder = os.path.join(work, "terminal")
+    make_disks(os.path.join(folder, "Amiga"))
+    env = dict(os.environ, AMIGAVIRUSSCAN_VIRUS_LIBRARY=work)
+    program = os.path.join(SRC, "AmigaVirusScan.Cli", "bin", "Release", "net11.0", "amigavirusscan-cli.dll")
+    subprocess.run(["dotnet", "build", "AmigaVirusScan.Cli", "-c", "Release", "-nodeReuse:false"],
+                   cwd=SRC, check=True, stdout=subprocess.DEVNULL)
+    lines = []
+    for arguments in (["scan", "Amiga"], ["repair", "Amiga\\Utilities 3.adf"]):
+        shown = " ".join(f'"{a}"' if " " in a else a for a in arguments)
+        out = subprocess.run(["dotnet", program] + arguments, cwd=folder, env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
+        # 0: nothing found, 1: something found. Anything else is an error.
+        if out.returncode not in (0, 1):
+            sys.exit(out.stdout)
+        for line in ["> amigavirusscan-cli " + shown] + out.stdout.rstrip().splitlines() + [""]:
+            lines += [line[i:i + 120] for i in range(0, len(line), 120)] or [""]
+    font = ImageFont.truetype("consola.ttf", 15)
+    wide, high = font.getlength("M"), 19
+    inside = Image.new("RGB", (int(120 * wide) + 24, (len(lines) - 1) * high + 24), (12, 12, 12))
+    draw = ImageDraw.Draw(inside)
+    for i, line in enumerate(lines):
+        draw.text((12, 12 + i * high), line, font=font, fill=(204, 204, 204))
+        for word, colour in WORDS.items():
+            if line.startswith(word):
+                draw.text((12, 12 + i * high), word, font=font, fill=colour)
+    picture = os.path.join(work, "terminal.png")
+    inside.save(picture)
+    frame(picture, target, "Terminal")
+
+
+def frame(source, target, title="AmigaVirusScan"):
     """Draws a title bar and a border round a picture of a window's inside."""
     inside = Image.open(source).convert("RGB")
     bar, edge = 34, 1
@@ -100,7 +145,7 @@ def frame(source, target):
     icon = Image.open(ICON).convert("RGBA").resize((18, 18), Image.LANCZOS)
     whole.paste(icon, (10, 8), icon)
     draw = ImageDraw.Draw(whole)
-    draw.text((36, 9), "AmigaVirusScan", font=ImageFont.truetype("segoeui.ttf", 13), fill=ink)
+    draw.text((36, 9), title, font=ImageFont.truetype("segoeui.ttf", 13), fill=ink)
     x, y = whole.width - 24, 17
     draw.line((x - 5, y - 5, x + 5, y + 5), fill=ink)
     draw.line((x - 5, y + 5, x + 5, y - 5), fill=ink)
@@ -113,6 +158,10 @@ def main():
     work = tempfile.mkdtemp(prefix="avs-pictures-")
     letter = None
     try:
+        terminal(os.path.join(OUT, "terminal.png"), work)
+        print("wrote terminal.png")
+        if "--terminal" in sys.argv:
+            return
         make_disks(os.path.join(work, "disks", "Amiga"))
         free = [c for c in string.ascii_uppercase[25:3:-1] if not os.path.exists(c + ":\\")]
         letter = free[0] + ":"

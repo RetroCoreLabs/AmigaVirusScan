@@ -92,6 +92,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
       - uses: actions/download-artifact@v8
         with:
           name: release
@@ -99,13 +102,12 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+        # The text is .github/RELEASE-NOTES.md; the word TAG in it becomes the tag, so that the
+        # pictures shown are those of this version. Write it anew before each release.
         run: |
+          sed "s/TAG/$GITHUB_REF_NAME/g" app/.github/RELEASE-NOTES.md > notes.md
           gh release create "${{ github.ref_name }}" \
             --repo "${{ github.repository }}" \
             --title "AmigaVirusScan ${{ github.ref_name }}" \
-            --generate-notes \
-            --notes "For 64-bit Windows. Each program is one file with nothing to install.
-
-          - AmigaVirusScan-win-x64.exe: the window program.
-          - amigavirusscan-cli-win-x64.exe: the command-line program." \
+            --notes-file notes.md \
             release/*

@@ -40,6 +40,7 @@ NAV = [
 # Tracked Markdown that is NOT on the site, each with the reason. A new .md file that is in
 # neither list makes --check fail, so a page is never left off by accident.
 EXCLUDED = {
+    ".github/RELEASE-NOTES.md": "the text of the GitHub release, which release.yml puts there",
     "src/AmigaVirusScan.Cli/README.md": "a short pointer for readers of the folder on GitHub; the guide has all of it",
     "src/AmigaVirusScan.Desktop/README.md": "a short pointer for readers of the folder on GitHub; the guide has all of it",
 }

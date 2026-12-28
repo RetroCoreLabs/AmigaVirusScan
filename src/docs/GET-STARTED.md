@@ -4,8 +4,21 @@ From nothing to the first cleaned disk image.
 
 ## 1. Get the programs
 
-Finished programs are on the [Releases page](https://github.com/RetroCoreLabs/AmigaVirusScan/releases)
-once a release has been published. Until then, build them.
+Download them from the [latest release](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest):
+
+| File | What it is |
+|---|---|
+| `AmigaVirusScan-win-x64.exe` | the window program |
+| `amigavirusscan-cli-win-x64.exe` | the command-line program, for a terminal or a script |
+
+Each is one file that runs on any 64-bit Windows PC. There is nothing to install and nothing else to
+copy. The programs are not signed, so Windows may warn at the first start: choose *More info*, then
+*Run anyway*. `SHA256SUMS.txt` in the release has the checksum of both files.
+
+The guides call the programs `AmigaVirusScan.exe` and `amigavirusscan-cli.exe`. Rename the files to that,
+or type the longer names.
+
+### Or build them yourself
 
 You need the .NET 11 SDK. Check with `dotnet --version`.
 
@@ -23,8 +36,8 @@ cd AmigaVirusScan\src
 The three other repositories hold parts that both programs use; the script packs them into a folder
 where the build finds them.
 
-`src/publish` now holds `AmigaVirusScan.exe`, the window, and `amigavirusscan-cli.exe`, for the
-terminal. Each is one file that runs on any 64-bit Windows PC. Copy them wherever you like.
+`src/publish` now holds `AmigaVirusScan.exe` and `amigavirusscan-cli.exe`, each one file as in the
+release.
 
 ## 2. Get the virus library
 
@@ -53,7 +66,9 @@ Both programs use the same copy. Without it, only boot blocks are checked, and t
 `-r` looks in sub-folders too. `-p` prints only the disks with a problem, and a count of the rest.
 Scanning never changes a file.
 
-**In the window:** start `AmigaVirusScan.exe` drop the folder on it, and press `Scan`.
+![A terminal: five example disks are scanned, and the one with the SCA virus is repaired.](images/readme/terminal.png)
+
+**In the window:** start `AmigaVirusScan.exe`, drop the folder on it, and press `Scan`.
 
 ![The window after scanning a folder with six example disk images. Two need repair and one has infected files.](images/readme/window-light.png)
 
