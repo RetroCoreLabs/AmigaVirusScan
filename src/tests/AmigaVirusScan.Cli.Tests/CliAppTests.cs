@@ -236,6 +236,7 @@ public sealed class CliAppTests
         Assert.That(exit, Is.EqualTo(CliApp.ExitFound));
         Assert.That(_out.ToString(), Does.StartWith("VIRUS"));
         Assert.That(_out.ToString(), Does.Contain("INFECTED    : /Tool (3 bytes): Example Virus"));
+        Assert.That(_out.ToString(), Does.Contain("Read about  : Example Virus: https://vht-dk.dk/amiga/desc/virus.htm (index)"));
         Assert.That(_out.ToString(), Does.Contain("1 infected file(s)"));
     }
 
@@ -252,6 +253,7 @@ public sealed class CliAppTests
         Assert.That(disk.GetProperty("bootVerdict").GetString(), Is.Not.EqualTo("Virus"));
         Assert.That(disk.GetProperty("needsRepair").GetBoolean(), Is.False);
         Assert.That(disk.GetProperty("infectedFiles")[0].GetProperty("path").GetString(), Is.EqualTo("/Tool"));
+        Assert.That(disk.GetProperty("infectedFiles")[0].GetProperty("readAbout").GetString(), Is.EqualTo("https://vht-dk.dk/amiga/desc/virus.htm"));
     }
 
     [Test]

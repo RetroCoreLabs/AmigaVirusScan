@@ -19,6 +19,9 @@ own code and does **not** cover these three files.
 The build embeds the files in `AmigaVirusScan.Core.dll`. `.gitattributes` in the repository root
 marks them `-text` so git never rewrites their line ends.
 
+`virus-pages.txt` is not part of that database. It leads from a virus name to its page in the Amiga Virus
+Encyclopedia, and is made by `src/eng/make-virus-pages.py`; run that again after a change of database.
+
 To move to a newer database, replace the three files with the newer ones from the same folder of
 that repository and run the tests. `BootBlockDatabaseTests` holds the record counts and will say
 what changed.

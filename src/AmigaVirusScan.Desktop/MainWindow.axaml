@@ -202,11 +202,13 @@
 
                 <!-- Everything about the selected disk, as text that can be selected and copied. -->
                 <Border Grid.Row="3" Classes="card" Padding="12">
-                    <Grid RowDefinitions="Auto,*">
+                    <Grid RowDefinitions="Auto,Auto,*">
                         <TextBlock Name="DetailHeading" Grid.Row="0" Classes="section" Margin="0,0,0,8"
                                    Text="Select a disk to see what was found on it"
                                    TextTrimming="CharacterEllipsis"/>
-                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <!-- One link for each virus: opens its page in the web browser. Filled by the code-behind. -->
+                        <WrapPanel Name="DetailLinks" Grid.Row="1" ItemSpacing="16" LineSpacing="4" Margin="0,0,0,8" IsVisible="False"/>
+                        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                             <SelectableTextBlock Name="DetailText" Classes="mono" TextWrapping="NoWrap"/>
                         </ScrollViewer>
                     </Grid>

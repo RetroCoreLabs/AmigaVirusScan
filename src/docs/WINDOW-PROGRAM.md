@@ -45,6 +45,13 @@ with its virus:
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.
 
+## Reading about a virus
+
+When a disk or file with a virus is selected, the lower half has a link for each virus, *Read about
+SCA Virus* for example. It opens the page about that virus in the Amiga Virus Encyclopedia of Virus Help
+Team, in your web browser. A virus without a known page of its own gets a link to the encyclopedia's
+index. The program itself does not go online for this.
+
 ## The side panel
 
 One row for each verdict, with the number of disks. Click a row to see only those disks;

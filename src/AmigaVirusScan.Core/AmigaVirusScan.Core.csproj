@@ -20,6 +20,11 @@
     <EmbeddedResource Include="Database\catlist.xml" LogicalName="AmigaVirusScan.Core.Database.catlist.xml" />
   </ItemGroup>
 
+  <!-- Which virus has which page in the Amiga Virus Encyclopedia; made by eng/make-virus-pages.py. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Database\virus-pages.txt" LogicalName="AmigaVirusScan.Core.Database.virus-pages.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="RetroCore.CPU.MC68K" />
     <PackageReference Include="RetroCore.SystemBus" />

@@ -1,0 +1,1091 @@
+# Virus names and their pages in the Amiga Virus Encyclopedia of Virus Help Team,
+# below https://vht-dk.dk/amiga/desc/ - made by src/eng/make-virus-pages.py
+boot	16 Bit Crew	txt/16bit.htm
+boot	16-Bit Crew Virus	txt/16bit.htm
+boot	2001	txt/sca2001.htm
+boot	2001 Virus	txt/sca2001.htm
+boot	666 Virus	txt/sca-666.htm
+boot	9CA61C00 (TON)	txt/unknown3.htm
+boot	9CA61C00 (TON) Virus	txt/unknown3.htm
+boot	A touch of Starcom Virus	txt/atouchofstarcom.htm
+boot	ABC	txt/abc.htm
+boot	ABC Virus	txt/abc.htm
+boot	ABC Viruskiller 1.01	txt/abc_viruskille101.htm
+boot	ABC VirusKiller v1.01 Virus	txt/abc_viruskille101.htm
+boot	Access Forbidden	txt/accessforbidden.htm
+boot	Access Forbidden Virus	txt/accessforbidden.htm
+boot	AEK (MicroMaster)	txt/scaaek.htm
+boot	AEK Virus (Micro Master) Virus	txt/scaaek.htm
+boot	AHC	txt/ahc1.htm
+boot	AHC Virus	txt/ahc1.htm
+boot	AIDS (HIV)	txt/sca-aids.htm
+boot	AIDS Virus	txt/sca-aids.htm
+boot	Alien New Beat	txt/aliennewbeat.htm
+boot	Alien New Beat Virus	txt/aliennewbeat.htm
+boot	Amida	txt/bb-amida.htm
+boot	Amida Virus	txt/bb-amida.htm
+boot	Amiga Fanatic 1.1	txt/amigafanatic.htm
+boot	Amiga Fanatic v1.1 Virus	txt/amigafanatic.htm
+boot	Amiga Freak	txt/afreak.htm
+boot	Amiga Master	txt/amigamaster.htm
+boot	AmigaDOS 2.1	txt/amigados21.htm
+boot	AmigaMan	txt/amigaman.htm
+boot	AmigaMan Virus	txt/amigaman.htm
+boot	Amor 1.0	txt/amor10.htm
+boot	Anal Rapes	txt/analrapes.htm
+boot	Angel	txt/angel.htm
+boot	Angel Virus	txt/angel.htm
+boot	ASS Protector 1.0	txt/ass1.htm
+boot	ASS Protector 1.0 French	txt/ass1-french.htm
+boot	ASS Protector 1.0 NoFast	txt/ass1-nofast.htm
+boot	Assassin Virus	txt/scaassassin.htm
+boot	Asshole	txt/asshole.htm
+boot	Asshole Virus	txt/asshole.htm
+boot	ASV 0.000123	txt/asv.htm
+boot	ASV-Virus v0.000123 Virus	txt/asv.htm
+boot	Asylant	txt/sca-asylant.htm
+boot	Asylant Virus	txt/sca-asylant.htm
+boot	Australian Parasite	txt/australianparasite.htm
+boot	Australian Parasite [KS1.2] Virus	txt/australianparasite.htm
+boot	Australian Parasite [KS1.3] Virus	txt/australianparasite.htm
+boot	Australian Parasite VHT	txt/sca-vht1.htm
+boot	Australian Parasite VHT Virus	txt/sca-vht1.htm
+boot	Avirex Timebomb v1.0 Virus	txt/timebomb1.htm
+boot	Avirex Timebomb v1.0 Virus [decoded]	txt/timebomb1.htm
+boot	Bad Bytes Inc. 1	txt/badbytes1.htm
+boot	Bad Bytes inc. 1 Virus	txt/badbytes1.htm
+boot	Bad Bytes Inc. 2	txt/badbytes2.htm
+boot	Bad Bytes inc. 2 Virus	txt/badbytes2.htm
+boot	Bad Bytes Inc. 3	txt/badbytes3.htm
+boot	Bad Bytes inc. 3 Virus	txt/badbytes3.htm
+boot	Bad Bytes Inc. 4	txt/badbytes4.htm
+boot	Bad Bytes inc. 4 Virus [Coder Clone]	txt/badbytes4.htm
+boot	Bad Bytes Inc. 5	txt/badbytes5.htm
+boot	Bad Bytes inc. 5 Virus	txt/badbytes5.htm
+boot	Bamiga Sector One	txt/scaba1.htm
+boot	Bamiga Sector One Virus	txt/scaba1.htm
+boot	BB-Prot	txt/bbprot.htm
+boot	Big Ben	txt/bigben.htm
+boot	Big Ben Virus	txt/bigben.htm
+boot	Big Boss	txt/scabigboss.htm
+boot	Big Boss Virus	txt/scabigboss.htm
+boot	BJH	txt/noname3-bb.htm
+boot	BJH Virus (No Name 3)	txt/noname3-bb.htm
+boot	Black Knight	txt/blackknight.htm
+boot	Blackflash 2.0	txt/bflash2.htm
+boot	Blackflash v2.0 Virus	txt/bflash2.htm
+boot	Blade Runners Virus	txt/scablade.htm
+boot	Bladerunners	txt/scablade.htm
+boot	BLF	txt/blf.htm
+boot	BLF Virus	txt/blf.htm
+boot	Blizzard 1.0	txt/blizzard10.htm
+boot	Blizzard 1.0 Ultra	txt/blizzard10-ultra.htm
+boot	Blizzard Protector 2.0 Virus	txt/blizzard20.htm
+boot	BlizzPro	txt/blizzpro.htm
+boot	Blow Job Virus	txt/blowjob.htm
+boot	Blow Job Virus [Decoded]	txt/blowjob.htm
+boot	Blowjob	txt/blowjob.htm
+boot	Boot-Aids	txt/guradiansbootdids.htm
+boot	BootX Killer	txt/bootxkiller.htm
+boot	BootX Killer Virus	txt/bootxkiller.htm
+boot	Butonic 1.1	txt/butonic11.htm
+boot	By J.H Virus	txt/byjh.htm
+boot	By J.H.	txt/byjh.htm
+boot	Byte Bandit 1	txt/bb-1.htm
+boot	Byte Bandit 1 NoTxt1	txt/bb-notxt1.htm
+boot	Byte Bandit 1 NoTxt2	txt/bb-notxt2.htm
+boot	Byte Bandit 1 Virus	txt/bb-1.htm
+boot	Byte Bandit 1 Virus (No Bandit Anymore)	txt/bb-1.htm
+boot	Byte Bandit 1 Virus NoTxt1	txt/bb-notxt1.htm
+boot	Byte Bandit 1 Wus	txt/bb-wus.htm
+boot	Byte Bandit 2	txt/bytebandit2.htm
+boot	Byte Bandit 2 Virus	txt/bytebandit2.htm
+boot	Byte Bandit 3	txt/bytebandit3.htm
+boot	Byte Bandit 3 Virus	txt/bytebandit3.htm
+boot	Byte Bandit 4	txt/bytebandit4.htm
+boot	Byte Bandit.Error Virus	txt/bb-error.htm
+boot	Byte Bandit.Forpib	txt/bbforpib.htm
+boot	Byte Bandit.Forpib [Amiga Freak] Virus	txt/bbforpib.htm
+boot	Byte Bandit.Forpib [Digital Age] Virus	txt/bb-forpib-digital.htm
+boot	Byte Bandit.Forpib [Electro-Vision] Virus	txt/bbforpib.htm
+boot	Byte Bandit.Forpib [Frity] Virus	txt/bbforpib.htm
+boot	Byte Bandit.Forpib [Germany] Virus	txt/bbforpib.htm
+boot	Byte Bandit.Forpib [Morbid Angel] Virus	txt/bbforpib.htm
+boot	Byte Bandit.Forpib [ZAccess v2.0] Virus	txt/bbforpib.htm
+boot	Byte Bandit.Fred Virus	txt/bb-fred.htm
+boot	Byte Bandit.Hauke Virus	txt/bb-hauke.htm
+boot	Byte Bandit.Imitation	txt/bb-imitation.htm
+boot	Byte Bandit.Lemke Virus	txt/bb-lemke.htm
+boot	Byte Bandit.NoHead Virus	txt/bb-nohead.htm
+boot	Byte Bandit.Plus Virus	txt/bbplus.htm
+boot	Byte Bandit.Shut Berlin Virus	txt/bb-shutberlin.htm
+boot	Byte Bandit.TBS Virus	txt/bb-tbs.htm
+boot	Byte Bandit.WUS Virus	txt/bb-wus.htm
+boot	Byte Voyager 1	txt/bytevoyager1.htm
+boot	Byte Voyager 1 Virus	txt/bytevoyager1.htm
+boot	Byte Voyager 1 Virus [decoded]	txt/bytevoyager1.htm
+boot	Byte Voyager 2	txt/bytevoyager2.htm
+boot	Byte Voyager 2 Virus	txt/bytevoyager2.htm
+boot	Byte Voyager 2 Virus [decoded]	txt/bytevoyager2.htm
+boot	Byte Warrior (CSP)	txt/bytewarrior-csp.htm
+boot	Byte Warrior (DASA)	txt/bytewarrior.htm
+boot	Byte Warrior [DASA] Virus	txt/bytewarrior.htm
+boot	Byte Warrior [Fastload]	txt/bytewarrior-fastload.htm
+boot	Byte Warrior Fastload	txt/bytewarrior-fastload.htm
+boot	Cascade	txt/cascade.htm
+boot	Cascade Virus	txt/cascade.htm
+boot	CCCP	txt/cccp.htm
+boot	CCCP Virus	txt/cccp.htm
+boot	CCCP.Delta Virus	txt/cccp-delta.htm
+boot	CCCP.Starcom 1 Virus	txt/cccp-starcom1.htm
+boot	Chaos Force Five	txt/northstar-chaos.htm
+boot	Chaos Force Five Virus	txt/northstar-chaos.htm
+boot	Cheater Hijacker Virus	txt/lameblame-cheaterhi.htm
+boot	CLI-Manager	txt/viruskillervirus.htm
+boot	CLI-Manager Virus	txt/viruskillervirus.htm
+boot	CList	txt/lamer-clist.htm
+boot	CList Virus	txt/lamer-clist.htm
+boot	Clonk	txt/clonk.htm
+boot	Clonk! Virus	txt/clonk.htm
+boot	Cobra	txt/cobra.htm
+boot	Cobra Virus	txt/cobra.htm
+boot	Coder's Nightmare	txt/coder.htm
+boot	Coder's Nightmare Virus	txt/coder.htm
+boot	Commodore AG	txt/cbm.htm
+boot	Copylock	txt/copylock.htm
+boot	CopyLock Virus	txt/copylock.htm
+boot	Corona Covid-19 Virus	txt/corona.htm
+boot	Cracker Exterminator	txt/gadaffi-cracker.htm
+boot	Cracker Exterminator Virus	txt/gadaffi-cracker.htm
+boot	Cracker Exterminator Virus [Decoded]	txt/gadaffi-cracker.htm
+boot	Crackright Virus (KS1.3)	txt/diskdoc-101.htm
+boot	Creeping Eel	txt/creeping.htm
+boot	CSP Virus	txt/csp.htm
+boot	CSP Virus [decoded]	txt/csp.htm
+boot	DAG	txt/scadag.htm
+boot	DAG Virus	txt/scadag.htm
+boot	DAT '89	txt/dat89.htm
+boot	Data Crime	txt/cccp-datacrime.htm
+boot	Datalock 1.1	txt/datalock1-2.htm
+boot	Datalock 1.1 Virus	txt/datalock1-2.htm
+boot	Datalock 1.2	txt/datalock1-2.htm
+boot	Datalock 1.2 Virus	txt/datalock1-2.htm
+boot	DeletedSprite0 Virus	txt/deletedsprite.htm
+boot	Delta	txt/cccp-delta.htm
+boot	Deniz Unal	txt/scadeniz.htm
+boot	Deniz Unal Virus	txt/scadeniz.htm
+boot	Destructor	txt/destructor.htm
+boot	Destructor v1.2 Virus	txt/destructor.htm
+boot	Detlef	txt/detlef.htm
+boot	Detlef Virus	txt/detlef.htm
+boot	Devil	txt/sca-devil.htm
+boot	Devil Virus	txt/sca-devil.htm
+boot	Digital Dream	txt/digitaldream.htm
+boot	Digital Dream Virus	txt/digitaldream.htm
+boot	Digital Emotions	txt/digiemotions.htm
+boot	Digital Emotions Virus	txt/digiemotions.htm
+boot	Digital Emotions Virus [Decoded]	txt/digiemotions.htm
+boot	Digital Force	txt/digitalforce.htm
+boot	Digital Force Virus	txt/digitalforce.htm
+boot	Digital Life 1	txt/scaassassin.htm
+boot	Digital Life 2	txt/scadtl.htm
+boot	Digital Life 2 Virus	txt/scadtl.htm
+boot	Disgust	txt/disgust.htm
+boot	Disgust Virus	txt/disgust.htm
+boot	Disk Doktors Virus	txt/diskdoc-101.htm
+boot	Disk Furunkel	txt/warhawk-furunkle.htm
+boot	Disk Furunkel Virus	txt/warhawk-furunkle.htm
+boot	Disk Guard 1.0	txt/diskguard.htm
+boot	Disk Herpes	txt/disk-herpes.htm
+boot	Disk Herpes Virus	txt/disk-herpes.htm
+boot	Disk Terminator	txt/scadiskt.htm
+boot	Disk-Terminator Virus	txt/scadiskt.htm
+boot	DiskDoktors.GrimReaper Virus	txt/dd-grim.htm
+boot	DiskDoktors.HaukeExterminator Virus	txt/dd-hauke.htm
+boot	DiskDoktors.NoName Virus	txt/dd-noname.htm
+boot	DiskGuard v1.0 Virus	txt/diskguard.htm
+boot	Divina Exterminator 1	txt/divina.htm
+boot	Divina Exterminator 1 Virus	txt/divina.htm
+boot	Dotty	txt/dotty.htm
+boot	Dotty Virus	txt/dotty.htm
+boot	Dr. Mosh 1 Virus	txt/drmosh12.htm
+boot	Dr. Mosh 1/2	txt/drmosh12.htm
+boot	Dr. Mosh 2 Virus	txt/drmosh12.htm
+boot	DumDum	txt/dumdum2.htm
+boot	DumDum Virus	txt/dumdum2.htm
+boot	East Star	txt/eaststar.htm
+boot	EastStar Virus	txt/eaststar.htm
+boot	Electro Vision	txt/bb-electro.htm
+boot	Eleni	txt/eleni3.htm
+boot	Eleni 1.6 Virus	txt/eleni16.htm
+boot	ELENI!	txt/eleni3.htm
+boot	Eleni! (Eleni 3.0) Virus	txt/eleni3.htm
+boot	Excrement	txt/excrement-sen.htm
+boot	Excrement Virus	txt/excrement-sen.htm
+boot	Executors	txt/disk-herpes-exe.htm
+boot	Executors Virus	txt/disk-herpes-exe.htm
+boot	Exorcist (Satan)	txt/exorcist.htm
+boot	Exorcist Satan Virus	txt/exorcist.htm
+boot	Extreme	txt/extreme.htm
+boot	Extreme FAT 2 (Stinkbomb 2) Virus	txt/extreme-fat2.htm
+boot	Extreme Virus	txt/extreme.htm
+boot	F.A.S.T.	txt/fast-org.htm
+boot	F.A.S.T. 1 Virus	txt/fast-org.htm
+boot	F.A.S.T. 2 Virus	txt/fast-clone.htm
+boot	F.I.C.A.	txt/fica.htm
+boot	F.I.C.A. Magic Plagiator Virus	txt/fica-magicp.htm
+boot	F.I.C.A. Virus	txt/fica.htm
+boot	Fast Eddie	txt/fasteddie.htm
+boot	Fast Eddie Virus	txt/fasteddie.htm
+boot	FAT Stinkbomb 1 Virus	txt/timebomb-fat1.htm
+boot	Forpib	txt/bbforpib.htm
+boot	Frankenstein Virus	txt/sca-frank.htm
+boot	Fred Cohen	txt/fredcohen.htm
+boot	French Kiss	txt/frenchkiss.htm
+boot	French Kiss Virus	txt/frenchkiss.htm
+boot	Frity	txt/bb-frity.htm
+boot	Fuck Device	txt/fuckdevice.htm
+boot	Fuck Device Virus	txt/fuckdevice.htm
+boot	Future Disaster	txt/futuredisaster.htm
+boot	Future Disaster Virus	txt/futuredisaster.htm
+boot	Gadaffi	txt/gaddafi.htm
+boot	Gadaffi 2	txt/gaddafi2.htm
+boot	Gadaffi 2 Virus	txt/gaddafi2.htm
+boot	Gadaffi NoTxt	txt/gadaffi-notxt.htm
+boot	Gadaffi Virus	txt/gaddafi.htm
+boot	Gadaffi.NoTxt Virus	txt/gadaffi-notxt.htm
+boot	Game Over	txt/gameover.htm
+boot	Gandalf's Rache	txt/gandalf.htm
+boot	Gandalf's Rache Virus	txt/gandalf.htm
+boot	Gene Stealer	txt/genestealer.htm
+boot	Genestealer Virus	txt/genestealer.htm
+boot	Germany 2	txt/bb-germany.htm
+boot	Glasnost	txt/glasnost.htm
+boot	Glasnost Virus	txt/glasnost.htm
+boot	Goodwill	txt/goodwill.htm
+boot	GoodWill Virus 1998	txt/goodwill.htm
+boot	Graffiti Virus	txt/16bit-graffiti.htm
+boot	Gremlin 1	txt/gremlin.htm
+boot	Gremlin 1 Virus	txt/gremlin.htm
+boot	Gremlin 2 (ZEST)	txt/lads-zest.htm
+boot	Gremlin 2 (ZEST) Virus	txt/lads-zest.htm
+boot	Grim Reaper	txt/dd-grim.htm
+boot	Guardians Boot-Aids Virus	txt/guradiansbootdids.htm
+boot	Gurke	txt/gurke.htm
+boot	Gurke Virus	txt/gurke.htm
+boot	GX Team Virus	txt/gxteam.htm
+boot	GXTeam	txt/gxteam.htm
+boot	Gyros	txt/gyros.htm
+boot	Gyros Virus	txt/gyros.htm
+boot	Happy New Year 98	txt/hny-bb.htm
+boot	Happy New Year 98 Virus	txt/hny-bb.htm
+boot	Hauke	txt/bb-hauke.htm
+boot	HCS 1	txt/hcs-1.htm
+boot	HCS 2	txt/hcs-2.htm
+boot	Heil	txt/heil.htm
+boot	Heil Virus	txt/heil.htm
+boot	Hilly	txt/hilly.htm
+boot	Hilly Virus	txt/hilly.htm
+boot	Hoden 33.17	txt/hoden-3317-org.htm
+boot	Hoden 33.17 Virus	txt/hoden-3317-org.htm
+boot	ICE	txt/scaiceman.htm
+boot	Iceman & IRQ Virus	txt/scaiceman.htm
+boot	Incognito	txt/incognito.htm
+boot	Incognito Virus	txt/incognito.htm
+boot	Indiana Jones	txt/warhawk-indiana.htm
+boot	Indiana Jones Virus	txt/warhawk-indiana.htm
+boot	Infector	txt/infector.htm
+boot	Infector Virus	txt/infector.htm
+boot	Influenza	txt/influenza.htm
+boot	Influenza Virus	txt/influenza.htm
+boot	Inger IQ	txt/bbingeriq.htm
+boot	Inger IQ Virus	txt/bbingeriq.htm
+boot	Ingo	txt/ingo.htm
+boot	Ingo is Back	txt/ingoisback.htm
+boot	Ingo Virus	txt/ingo.htm
+boot	Ingo's Return	txt/lamer-ingo-return.htm
+boot	Ingos Return Virus	txt/lamer-ingo-return.htm
+boot	Irak 3	txt/cccp-irak3.htm
+boot	Jackal 2021	txt/jackal2021.htm
+boot	Jackal Virus	txt/jackal.htm
+boot	Jeremy	txt/jackal.htm
+boot	Jeremy Virus [I am Jeremy Your Friend]	txt/jackal.htm
+boot	JINX	txt/jinx.htm
+boot	Jinx Virus	txt/jinx.htm
+boot	Jinx Virus [decoded]	txt/jinx.htm
+boot	JITR	txt/jitr.htm
+boot	JITR Virus	txt/jitr.htm
+boot	Joshua 1	txt/joshua1.htm
+boot	Joshua 1 Virus	txt/joshua1.htm
+boot	Joshua 2	txt/joshua2a.htm
+boot	Joshua 2 Virus	txt/joshua2a.htm
+boot	Joshua 3	txt/joshua3.htm
+boot	JT Protector 1.0	txt/coder-jt.htm
+boot	JT Protector 1.0 Virus	txt/coder-jt.htm
+boot	Julie	txt/julie.htm
+boot	KaKo	txt/kako.htm
+boot	Karl Marx	txt/scakarl.htm
+boot	Karl Marx Virus	txt/scakarl.htm
+boot	Kauki	txt/kauki.htm
+boot	Kauki Virus	txt/kauki.htm
+boot	Kefrens 1	txt/scakefrens1.htm
+boot	Kefrens 1 Virus	txt/scakefrens1.htm
+boot	Kefrens 2	txt/sca-kefrens-2.htm
+boot	Kefrens 2 Virus	txt/sca-kefrens-2.htm
+boot	Khomeini	txt/khomeini.htm
+boot	Khomeini Virus	txt/khomeini.htm
+boot	Killed	txt/killed.htm
+boot	Killed Katrin	txt/katrin.htm
+boot	Killed Katrin Virus	txt/katrin.htm
+boot	Killed Virus	txt/killed.htm
+boot	L.A.D.S. Virushunter Virus	txt/lads-org.htm
+boot	LADS Virushunter	txt/lads-org.htm
+boot	Lame Game 1.0	txt/timebomb-lamegame.htm
+boot	Lame Game Virus 1.0	txt/timebomb-lamegame.htm
+boot	Lamer Ext. Decoded	txt/Lamer-Ext-Decoded.htm
+boot	Lamer Exterminator 1	txt/lamer1.htm
+boot	Lamer Exterminator 1 Virus	txt/lamer1.htm
+boot	Lamer Exterminator 1a	txt/lamer15.htm
+boot	Lamer Exterminator 2	txt/lamer2.htm
+boot	Lamer Exterminator 2 Virus	txt/lamer2.htm
+boot	Lamer Exterminator 3	txt/lamer3.htm
+boot	Lamer Exterminator 3 Virus	txt/lamer3.htm
+boot	Lamer Exterminator 4	txt/lamer4.htm
+boot	Lamer Exterminator 4 Virus	txt/lamer4.htm
+boot	Lamer Exterminator 5	txt/lamer5.htm
+boot	Lamer Exterminator 5 Virus	txt/lamer5.htm
+boot	Lamer Exterminator 6	txt/lamer6.htm
+boot	Lamer Exterminator 6 Virus	txt/lamer6.htm
+boot	Lamer Exterminator 7	txt/lamer7.htm
+boot	Lamer Exterminator 7 Virus	txt/lamer7.htm
+boot	Lamer Exterminator 8	txt/lamer8-vtc.htm
+boot	Lamer Exterminator 9	txt/lamer9.htm
+boot	Lamer Exterminator 9 Virus	txt/lamer9.htm
+boot	Lamestyle UK Virus	txt/lamestyleuk.htm
+boot	Laureline 1.0 Female	txt/laureline-female.htm
+boot	Laureline 1.0 Male	txt/laureline-male.htm
+boot	Laureline Female Virus	txt/laureline-female.htm
+boot	Laureline Male Virus	txt/laureline-male.htm
+boot	Lazer Virus	txt/lazer.htm
+boot	Lenin Expropriator	txt/lenin.htm
+boot	Leviathan	txt/leviathan.htm
+boot	Leviathan Virus	txt/leviathan.htm
+boot	Little Sven	txt/littlesven.htm
+boot	Little Sven Virus	txt/littlesven.htm
+boot	Lovemachine '90	txt/lovemachine.htm
+boot	Lovemachine 90 Virus	txt/lovemachine.htm
+boot	Loverboy	txt/loverboy.htm
+boot	Loverboy & Sexmachine Virus	txt/loverboy.htm
+boot	LSD	txt/scalsd.htm
+boot	LSD Virus	txt/scalsd.htm
+boot	LSD Virus [Ben Chew is Here]	txt/scalsd.htm
+boot	M&U 5.5	txt/mu55.htm
+boot	M&U 6.1	txt/mu61.htm
+boot	MAD 1	txt/bb-mad.htm
+boot	MAD 2	txt/mad2.htm
+boot	MAD 3a	txt/bytewar-mad3b.htm
+boot	MAD 3b	txt/bytewar-mad3b.htm
+boot	Mad Roger	txt/madroger.htm
+boot	Magic Plagiator	txt/fica-magicp.htm
+boot	Mallander 1.0	txt/mallander.htm
+boot	Max Of Starlight '93	txt/maxofstar.htm
+boot	Max of Starlight '93 Virus	txt/maxofstar.htm
+boot	Megamaster (MGM89)	txt/megamaster.htm
+boot	Megamaster - MGM89 Virus	txt/megamaster.htm
+boot	Metamorphosis 1.0	txt/irq-meta.htm
+boot	Metamorphosis v1.0 Virus	txt/irq-meta.htm
+boot	Mexx	txt/mexx.htm
+boot	MEXX Virus	txt/mexx.htm
+boot	MG's 1.0	txt/mg.htm
+boot	MG's 1.0 Virus	txt/mg.htm
+boot	Microsystems	txt/microsytems.htm
+boot	Microsystems Virus	txt/microsytems.htm
+boot	Morbid Angel	txt/bb-morbid.htm
+boot	Mount	txt/mount.htm
+boot	Muriel Virus	txt/sca-muriel.htm
+boot	Mutilator Virus	txt/max-mutilator.htm
+boot	Nasty-Nasty Virus	txt/nasty.htm
+boot	Nasty-Nasty!	txt/nasty.htm
+boot	Nightmare Loader	txt/nightmareloader1.htm
+boot	Nightmare Loader Virus	txt/nightmareloader1.htm
+boot	No Bandit Anymore!	txt/nobandit.htm
+boot	Northstar 1	txt/northstar1.htm
+boot	Northstar 1 Virus	txt/northstar1.htm
+boot	Northstar 1 Virus [Rad-Man Update]	txt/northstar1.htm
+boot	Northstar 2	txt/northstar2.htm
+boot	Northstar 2 Virus	txt/northstar2.htm
+boot	Northstar Checker	txt/northstar-checker.htm
+boot	Nuked 007 (Shit)	txt/shit.htm
+boot	Nuked 007 (Shit) Virus	txt/shit.htm
+boot	O.M.S.A Virus	txt/timebomb-omsa.htm
+boot	O.M.S.A.	txt/timebomb-omsa.htm
+boot	Obelisk 1	txt/obelisk1.htm
+boot	Obelisk 1 Virus	txt/obelisk1.htm
+boot	Obelisk 2	txt/obelisk2.htm
+boot	Obelisk 2 Virus	txt/obelisk2.htm
+boot	Opapa	txt/opapa.htm
+boot	Opapa Virus	txt/opapa.htm
+boot	Oral Device	txt/oraldevice.htm
+boot	Oral Device Virus	txt/oraldevice.htm
+boot	Overkill	txt/overkill.htm
+boot	Overkill Virus	txt/overkill.htm
+boot	PAL	txt/sca-pal.htm
+boot	Paradox 1 (Logic Bomb)	txt/paradox1.htm
+boot	Paradox 1 - Logic Bomb Virus	txt/paradox1.htm
+boot	Paradox 2	txt/paradox2.htm
+boot	Paradox 2 Virus	txt/paradox2.htm
+boot	Paradox 2 Virus [Decoded]	txt/paradox2.htm
+boot	Paramount	txt/paramount.htm
+boot	Paramount Virus	txt/paramount.htm
+boot	Paratax 1	txt/sca-paratax1.htm
+boot	Paratax 1 Virus	txt/sca-paratax1.htm
+boot	Paratax 2	txt/dd-paratax.htm
+boot	Paratax 2 Virus	txt/dd-paratax.htm
+boot	Paratax 3	txt/paratax3.htm
+boot	Paratax 3 Virus	txt/paratax3.htm
+boot	PayDay	txt/payday.htm
+boot	PayDay Virus	txt/payday.htm
+boot	Pentagon Circle 1	txt/pentagon.htm
+boot	Pentagon Circle 2	txt/pentagon2.htm
+boot	Pentagon Circle 3	txt/pentagon3.htm
+boot	Pentagon Circle VirusSlayer 2 Virus	txt/pentagon2.htm
+boot	Pentagon Circle VirusSlayer 3 Virus	txt/pentagon3.htm
+boot	Pentagon Circle VirusSlayer Virus	txt/pentagon.htm
+boot	Perverse (BootX)	txt/bootx-bb.htm
+boot	Perverse 1 - BootX Virus	txt/bootx-bb.htm
+boot	Pestilence	txt/pestilence.htm
+boot	Pestilence v1.15 Virus	txt/bootx-bb.htm
+boot	Pestilence v1.15 Virus [Decoded]	txt/bootx-bb.htm
+boot	Plastique	txt/16bit-plastique.htm
+boot	Plastique Virus	txt/16bit-plastique.htm
+boot	Polish P-1B	txt/polish.htm
+boot	Polish P-1B Virus	txt/polish.htm
+boot	Pong	txt/pong.htm
+boot	Pong Virus	txt/pong.htm
+boot	Powerbomb	txt/bbpowerbomb.htm
+boot	Powerbomb Virus	txt/bbpowerbomb.htm
+boot	President	txt/president.htm
+boot	President Virus	txt/president.htm
+boot	Prima Vera 8.0	txt/primavera.htm
+boot	Prima Vera 8.0 Virus	txt/primavera.htm
+boot	RAF	txt/warhawk-raf.htm
+boot	RAF Virus	txt/warhawk-raf.htm
+boot	Rastenbork 1.2	txt/rastenbork-1.htm
+boot	Rastenbork 1.2 Virus	txt/rastenbork-1.htm
+boot	Rastenbork 2.0	txt/rastenbork-2.htm
+boot	Rastenbork 2.0 Virus	txt/rastenbork-2.htm
+boot	RedGhost	txt/redghost.htm
+boot	RedGhost Virus	txt/redghost.htm
+boot	Rene	txt/rene.htm
+boot	Rene Virus	txt/rene.htm
+boot	Republikaner	txt/sca-rep.htm
+boot	Republikaner Virus	txt/sca-rep.htm
+boot	Return of Starcom Virus	txt/returnofstarcom.htm
+boot	Revenge	txt/revenge12.htm
+boot	Revenge BL (Custom)	txt/revenge-bootloader.htm
+boot	Revenge Bootloader	txt/revenge-bootloader.htm
+boot	Ripper	txt/ripper.htm
+boot	Ripper Virus	txt/ripper.htm
+boot	Riska	txt/bb-riska.htm
+boot	Riska Virus	txt/bb-riska.htm
+boot	Robby	txt/robby.htm
+boot	Robby Virus	txt/robby.htm
+boot	Rude Xeroxx	txt/RudeXeroxx.htm
+boot	Sachsen 1	txt/sachsen1.htm
+boot	Sachsen 1 Virus	txt/sachsen1.htm
+boot	Sachsen 1 Virus [Decoded]	txt/sachsen1.htm
+boot	Sachsen 3	txt/sachsen3.htm
+boot	Sachsen 3 Virus	txt/sachsen3.htm
+boot	Saddam Hussein	txt/saddam_boot.htm
+boot	Saddam Hussein Virus	txt/saddam_boot.htm
+boot	Sao Paulo	txt/saopaulo.htm
+boot	Sao Paulo Virus	txt/saopaulo.htm
+boot	Satan	txt/satan.htm
+boot	Satan Virus	txt/satan.htm
+boot	SCA	txt/sca.htm
+boot	SCA 666	txt/sca-666.htm
+boot	SCA Virus	txt/sca.htm
+boot	Scarface	txt/scarface1.htm
+boot	Scarface 2 Virus	txt/scarface2.htm
+boot	Sendarian	txt/revenge12-sendrian.htm
+boot	Sendarian Virus	txt/revenge12-sendrian.htm
+boot	Sentinel	txt/excrement-sen.htm
+boot	Sentinel Virus	txt/excrement-sen.htm
+boot	Sepultura!	txt/selputura-bb.htm
+boot	Sepultura! Virus	txt/selputura-bb.htm
+boot	Sherlock 2.0	txt/sherlock.htm
+boot	Sherlock 2.0 Virus	txt/sherlock.htm
+boot	SHI	txt/australian-shi.htm
+boot	SHI Virus	txt/australian-shi.htm
+boot	Shut Berlin	txt/bb-shutberlin.htm
+boot	Silicon Penetration	txt/siliconpenetration.htm
+boot	Silicon Penetration Virus	txt/siliconpenetration.htm
+boot	Sonja	txt/sonja.htm
+boot	Sonja Virus	txt/sonja.htm
+boot	Sphinx-O-Virus Pro	txt/sphinx-o.htm
+boot	Sphinx-O-Virus Pro Virus	txt/sphinx-o.htm
+boot	SS	txt/ss.htm
+boot	Starcom 1	txt/cccp-starcom1.htm
+boot	Starcom 1 Virus	txt/cccp-starcom1.htm
+boot	Starcom 2	txt/lamer4-starcom2.htm
+boot	Starcom 2 Virus	txt/lamer4-starcom2.htm
+boot	Starcom 3	txt/bytevoy-starcom3.htm
+boot	Starcom 3 Virus	txt/bytevoy-starcom3.htm
+boot	Starlight 1	txt/starlight1.htm
+boot	Starlight 2	txt/starlight2.htm
+boot	Starlight II Virus	txt/starlight2.htm
+boot	Stinkbomb 1	txt/timebomb-fat1.htm
+boot	Stinkbomb 2	txt/extreme-fat2.htm
+boot	Suicide Machine	txt/max-suicide.htm
+boot	Suicide Machine Virus	txt/max-suicide.htm
+boot	Suicide Machine Virus [Decoded]	txt/max-suicide.htm
+boot	Suntronic	txt/suntronic.htm
+boot	Suntronic Virus	txt/suntronic.htm
+boot	Super Boy Virus	txt/superboy.htm
+boot	Superboy	txt/superboy.htm
+boot	Supply Team	txt/supplyteam.htm
+boot	Supply Team Lazer	txt/lazer.htm
+boot	Switch Off	txt/Switch-Off.htm
+boot	SystemZ 3.0	txt/system3.htm
+boot	SystemZ 4.0	txt/system4.htm
+boot	SystemZ 4.1	txt/systemz41.htm
+boot	SystemZ 4.2	txt/systemz.htm
+boot	SystemZ 5.0	txt/system5.htm
+boot	SystemZ 5.1	txt/system51.htm
+boot	SystemZ 5.3	txt/system53.htm
+boot	SystemZ 5.3 Sear	txt/systemz.htm
+boot	SystemZ 5.4	txt/system54.htm
+boot	SystemZ 6.1	txt/system61.htm
+boot	SystemZ 6.2	txt/system62.htm
+boot	SystemZ 6.3	txt/system63.htm
+boot	SystemZ 6.4	txt/system64.htm
+boot	SystemZ 6.5	txt/system65.htm
+boot	T.A.I.	txt/tai-1.htm
+boot	T.A.I. 10	txt/tai-10.htm
+boot	T.A.I. 4	txt/tai-4.htm
+boot	T.A.I. 5	txt/tai-5.htm
+boot	T.A.I. 6	txt/tai-6.htm
+boot	T.A.I. 8	txt/tai-8.htm
+boot	T.A.I. 9	txt/tai-9.htm
+boot	TAI-4 Virus	txt/tai-4.htm
+boot	Tai-Pan Chaos	txt/lameblame-chaos.htm
+boot	Tai-Pan Chaos Virus	txt/lameblame-chaos.htm
+boot	Tai-Pan Lameblame	txt/lameblame-cheaterhi.htm
+boot	Target	txt/target.htm
+boot	Target Virus	txt/target.htm
+boot	Telstar	txt/telstar.htm
+boot	Telstar Logo Virus (Fake PvL 6.0)	txt/telstar.htm
+boot	Termigator	txt/termigator.htm
+boot	Termigator Virus	txt/termigator.htm
+boot	TFC Evergreen 47.11	txt/tfc-evergreen.htm
+boot	TFC Evergreen 47.11 Virus	txt/tfc-evergreen.htm
+boot	TFC Revenge v1.03 Virus	txt/extreme-tfc103.htm
+boot	TFC Revenge v2.14 Virus	txt/extreme-tcf214.htm
+boot	The Creeping Eel Virus	txt/creeping.htm
+boot	The Supply Team Virus	txt/supplyteam.htm
+boot	Timebomb 1	txt/timebomb1.htm
+boot	Timebomb 1 Bad Boy Virus	txt/timebomb-badboy.htm
+boot	TNK	txt/sca-tnk.htm
+boot	TNK Virus	txt/sca-tnk.htm
+boot	Tomates Gentechnic 2.0	txt/tomates2.htm
+boot	Tomates-Gentechnic 2.0 Virus	txt/tomates2.htm
+boot	Tomates-Gentechnic Virus	txt/tomates1.htm
+boot	Traveller 1.0	txt/traveller.htm
+boot	Traveller 1.0 Virus	txt/traveller.htm
+boot	TRG Loader	txt/trgloader.htm
+boot	TRG Virus Loader	txt/trgloader.htm
+boot	Triplex	txt/triplex.htm
+boot	Triplex Virus	txt/triplex.htm
+boot	Trisector 911	txt/tristar.htm
+boot	Trisector 911 Virus	txt/tristar.htm
+boot	Turk 1.3 Virus	txt/turk.htm
+boot	Twinz Santa Claus	txt/coder-twinz.htm
+boot	Twinz Santa Claus Virus	txt/coder-twinz.htm
+boot	Tyrannovirus Rex	txt/tyrannoverusrex.htm
+boot	Tyrannovirus Rex Virus	txt/tyrannoverusrex.htm
+boot	UHR Unknown 1 Virus	txt/uhr.htm
+boot	ULDV8 Virus	txt/uldv8.htm
+boot	Ultrafox	txt/scaultrafox.htm
+boot	UltraFox Virus	txt/scaultrafox.htm
+boot	Umyj Dupe Virus	txt/umyjdupe.htm
+boot	Unknown 1	txt/uhr.htm
+boot	Unknown 2	txt/unknown2.htm
+boot	Unknown 2 [LibSearcher] Virus	txt/unknown2.htm
+boot	VCS 1	txt/vircon1.htm
+boot	VCS 2	txt/virconset2.htm
+boot	Vermin	txt/vermin.htm
+boot	Vermin Virus	txt/vermin.htm
+boot	VIPHS	txt/bb-viphs.htm
+boot	Viphs Virus	txt/bb-viphs.htm
+boot	VIRI	txt/viri.htm
+boot	VirKill 2.0	txt/vkill2.htm
+boot	Virus 1	txt/virusv1.htm
+boot	Virus 4.2	txt/virus42.htm
+boot	Virus Amor v1.0 Virus	txt/amor10.htm
+boot	Virus Amor v1.0 Virus [decoded]	txt/amor10.htm
+boot	Virus Construction Set 1.0 Virus	txt/vircon1.htm
+boot	Virus Construction Set 2.0 Virus	txt/vircon2-virus.htm
+boot	Virus Construction Set 2.0 Virus [Self Code]	txt/vircon2-virus.htm
+boot	Virus Hunter	txt/virushunter-bb.htm
+boot	Virus Hunter Virus	txt/virushunter-bb.htm
+boot	Virus Slayer 1.0	txt/virusslayer.htm
+boot	Virus Slayer 6.12	txt/sca-muriel.htm
+boot	Virus V1 Virus	txt/virusv1.htm
+boot	Virus-Murder 5.3	txt/virusmurder53.htm
+boot	VKill 1.0	txt/vkill1.htm
+boot	VKill v1.0 Virus	txt/vkill1.htm
+boot	Waft	txt/waft.htm
+boot	WAFT Virus	txt/waft.htm
+boot	Wahnfried	txt/wahnfried.htm
+boot	Wahnfried Virus	txt/wahnfried.htm
+boot	Warhawk 1	txt/warhawk-org.htm
+boot	Warhawk 1 Aniga	txt/warhawk-aniga.htm
+boot	Warhawk 1 VHT	txt/warhawk-vht2.htm
+boot	Warsaw Avenger Virus	txt/warshaw-a.htm
+boot	X-Copy 2 Virus	txt/xcopy20.htm
+boot	XCopy2	txt/xcopy20.htm
+boot	XFD Infiltrator	txt/xfd.htm
+boot	ZAccess 1.0	txt/zaccess1.htm
+boot	ZAccess 2.0	txt/bb-zaccess2.htm
+boot	ZAccess 3.0	txt/extreme-tfc-zaccess3.htm
+boot	ZAccess v1.0 Virus	txt/zaccess1.htm
+boot	ZAccess v3.0 Virus	txt/extreme-tfc-zaccess3.htm
+boot	Zenker	txt/zenker.htm
+boot	Zenker - Ingo is Back Virus	txt/zenker.htm
+boot	Zenker Ingo	txt/zenker.htm
+boot	Zenker Virus	txt/zenker.htm
+boot	Zombi 1	txt/zombi.htm
+boot	Zombi I Virus	txt/zombi.htm
+file	/X Registrator 0.1	txt/bbs-aereg39.htm
+file	4kIntro Trojan	txt/4kintro.htm
+file	666!-Trojan	txt/666-trojan.htm
+file	A.I.S.F.	txt/aisf.htm
+file	AAA-Enhancer 4.8	txt/aaa-enhancer.htm
+file	Acid Infector 1.5	txt/acidinfector.htm
+file	Addy 0.99	txt/addy.htm
+file	Addy 0.99 Installer	txt/addy.htm
+file	ADO!	txt/ado2.htm
+file	ADO! Installer	txt/ado1.htm
+file	ADO! Library	txt/ado1.htm
+file	Affe	txt/affe.htm
+file	AGA Italy Fake	txt/ado3.htm
+file	AHM-Keymaker 1.1	txt/ahkeym.htm
+file	Aibon 1	txt/aibon1.htm
+file	Aibon 1 Installer	txt/aibon1.htm
+file	Aibon 2	txt/aibon.htm
+file	Aibon 2 Installer 1	txt/aibon.htm
+file	Akimo	txt/akimo.htm
+file	Alfons Eberg 2.0	txt/wireface-alfons.htm
+file	Alien Life Form 1	txt/bbs-uadialer62.htm
+file	Alien Life Form 2	txt/bbs-clp-pha.htm
+file	Alien Life Form 4	txt/bbs-merry.htm
+file	Ami-Hacker	txt/amihacker.htm
+file	Amiga Knight	txt/aknights.htm
+file	AmigaRAR.exe Fake	txt/amigarar.htm
+file	AmiPatch 1.0a	txt/bbs-amipatch.htm
+file	Amixhack	txt/amixhack.htm
+file	AMOS AGA-Install	txt/amos-aga.htm
+file	AMOS Joshua 1	txt/amosjoshua.htm
+file	AMOS Joshua 2	txt/amosjoshua.htm
+file	AMOS Joshua 3	txt/amosjoshua.htm
+file	AMOS Joshua Clone 1	txt/amosjoshuaclone.htm
+file	AMOS Joshua Clone 2	txt/amosjoshuaclone.htm
+file	AMOS Joshua Clone 3	txt/amosjoshuaclone.htm
+file	Anal Rapes	txt/analrapes.htm
+file	Andy/Decade	txt/conclip.htm
+file	Anti-UAE Trojan	txt/Anti-UAE.htm
+file	Antichrist	txt/antichrist.htm
+file	Aram-Dol	txt/aramdol.htm
+file	ASS Protector BB Install	txt/ASS-Protector-Install.htm
+file	Atari	txt/atari.htm
+file	AX Fucker	txt/ax-fucker.htm
+file	Bastard	txt/bastard.htm
+file	Bastard Installer 1	txt/bastard-drop.htm
+file	BBS Blieb6	txt/bbs-blieb6.htm
+file	BBS CLP/InspectorX	txt/bbs-clpwow.htm
+file	BBS CU Soon	txt/bbs-cusoon.htm
+file	BBS MegaMon	txt/bbs-ppbomb-died.htm
+file	BBS Ram-Disk 1	txt/bbs-diskrepair.htm
+file	BBS Ram-Disk 2	txt/bbs-whitebox.htm
+file	BBS Slayer	txt/bbs-dms206.htm
+file	BBS Why 1	txt/bbs-pbomb-module.htm
+file	BBS Why 2	txt/bbs-pbomb-qtx.htm
+file	BBS Why 3	txt/bbs-ppbomb-died.htm
+file	Beethoven	txt/beethoven.htm
+file	BEOL	txt/beol1.htm
+file	BEOL 2	txt/beol2.htm
+file	BEOL 3	txt/beol3.htm
+file	BEOL 4	txt/beol4.htm
+file	BEOL 4 Installer	txt/beol4-installer.htm
+file	BEOL 96	txt/beol96.htm
+file	Bestial Devastation	txt/bestial.htm
+file	BGS9	txt/bgs9-1.htm
+file	Biomechanic 1	txt/biomechanic.htm
+file	Biomechanic 2	txt/biomechanic.htm
+file	Biomechanic 3	txt/biomechanic.htm
+file	Biomechanic 4	txt/biomechanic.htm
+file	Biomechanic 5	txt/biomechanic.htm
+file	Biomechanic 6	txt/biomechanic.htm
+file	Biomechanic 7	txt/biomechanic.htm
+file	BlueBox (icon.library)	txt/bluebox.htm
+file	BlueBox Installer	txt/bluebox-installer.htm
+file	Bobek	txt/bobek.htm
+file	Bobek 2	txt/bobek2.htm
+file	Bobek 2 Installer 1	txt/bobek2-drop.htm
+file	Bobek 2 Installer 2	txt/bobek2-drop2.htm
+file	Bobek 3	txt/bobek3-virus.htm
+file	Bokor 1.01	txt/bokor.htm
+file	Bokor 1.05/1.06	txt/bokor.htm
+file	Bokor 1.1	txt/bokor.htm
+file	Bootblock Massacre	txt/bootblockmassacre.htm
+file	BootShop Installer 1	txt/bootshop1.htm
+file	BootShop Installer 2	txt/bootshop2.htm
+file	BootX Updater	txt/bootxupdate.htm
+file	BootXKiller BB Install	txt/bootX-killer-install.htm
+file	BossNuke 1.5ß	txt/bbs-scanx.htm
+file	Bret Hawnes	txt/brethawnes.htm
+file	Burn 2	txt/burn2.htm
+file	Butonic 1.31	txt/butonic455.htm
+file	Butonic 3.00	txt/butonic300.htm
+file	Butonic 3.10 II	txt/butonic-310-virus.htm
+file	Butonic 3.10 Installer	txt/butonic-310-trojan.htm
+file	Buzz Bomb MKI	txt/buzz-trojan.htm
+file	Byte Parasite 1	txt/byteparasite1.htm
+file	Byte Parasite 2	txt/byteparasite2.htm
+file	Byte Parasite 3	txt/byteparasite3.htm
+file	Cameleon BB Install	txt/xcopy65.htm
+file	CCCP	txt/cccp.htm
+file	Centurions	txt/centurions.htm
+file	Centurions 2	txt/smilycancer-2.htm
+file	Ch. Hijacker BB Install	txt/lameblame-cheat-drop.htm
+file	Challenger Installer	txt/challenger.htm
+file	Challenger RCA	txt/challenger.htm
+file	Challenger SetClock	txt/challenger.htm
+file	Chaos Master 0.5	txt/chaosmaster.htm
+file	Christmas Violator	txt/christmas.htm
+file	Circle Of Power 1	txt/cop-01.htm
+file	Circle Of Power 10	txt/cop-10.htm
+file	Circle Of Power 11	txt/cop-11.htm
+file	Circle Of Power 12	txt/cop-12.htm
+file	Circle Of Power 13	txt/cop-13.htm
+file	Circle Of Power 14	txt/cop-14.htm
+file	Circle Of Power 15	txt/cop-15.htm
+file	Circle Of Power 2	txt/cop-02.htm
+file	Circle Of Power 3	txt/cop-03.htm
+file	Circle Of Power 4	txt/cop-04.htm
+file	Circle Of Power 5	txt/cop-05.htm
+file	Circle Of Power 6	txt/cop-06.htm
+file	Circle Of Power 7	txt/cop-07.htm
+file	Circle Of Power 8	txt/cop-08.htm
+file	Circle Of Power 9	txt/cop-09.htm
+file	Commander	txt/commander-vir.htm
+file	Commander Installer	txt/commanderdrop.htm
+file	Commander Installer 2	txt/commanderdrop.htm
+file	Commodore/Starlight	txt/commodore.htm
+file	CompuPhagoLink	txt/compup-nano.htm
+file	CompuPhagozyte 1	txt/compup-all.htm
+file	CompuPhagozyte 10	txt/compup-all.htm
+file	CompuPhagozyte 11	txt/compup-all.htm
+file	CompuPhagozyte 12	txt/compup-all.htm
+file	CompuPhagozyte 13	txt/compup-all.htm
+file	CompuPhagozyte 2	txt/compup-all.htm
+file	CompuPhagozyte 3	txt/compup-all.htm
+file	CompuPhagozyte 4	txt/compup-all.htm
+file	CompuPhagozyte 5	txt/compup-all.htm
+file	CompuPhagozyte 6	txt/compup-all.htm
+file	CompuPhagozyte 7	txt/compup7.htm
+file	CompuPhagozyte 8	txt/compup-all.htm
+file	CompuPhagozyte 9	txt/compup-all.htm
+file	ConMan	txt/conman-dir.htm
+file	ConMan 1995	txt/conman-1995.htm
+file	ConMan 1995 Installer	txt/conman-iprefs.htm
+file	ConMan Format	txt/conman-hdformat.htm
+file	ConMan Hacker	txt/conman-hyper.htm
+file	ConMan HackMaster	txt/conman-virus.htm
+file	ConMan Installer	txt/conman-iprefs.htm
+file	ConMan Link Installer	txt/conman-hdformat.htm
+file	ConMan&RawMan	txt/bbs-masterwho.htm
+file	ConMan-LoadWB	txt/conman-loadwb.htm
+file	ConMan-LoadWB Installer	txt/conman-loadwb-inst.htm
+file	Creator	txt/creator.htm
+file	Crime 92	txt/crime92.htm
+file	Cryptic Essence	txt/cessence.htm
+file	Cute Little Ponnies	txt/clp-trojan.htm
+file	CygnusEd 4.0 Fake	txt/ced-amos.htm
+file	D&A (SCA File)	txt/d&a.htm
+file	D-Structure 1	txt/d-structure.htm
+file	D-Structure 2	txt/d-structure.htm
+file	D-Structure 3	txt/d-structure.htm
+file	Dark Avenger 1	txt/davengera.htm
+file	Dark Avenger 2	txt/davengerb.htm
+file	Darth Vader 1.1	txt/dvader11.htm
+file	Data Crime	txt/cccp-datacrime.htm
+file	Datalock BB Install	txt/datalock-drop.htm
+file	Datatypes.Library Trojan	txt/datatypes.htm
+file	Debugger	txt/debugger.htm
+file	Decompiler	txt/decompiler.htm
+file	Degrad	txt/degrad.htm
+file	Delta	txt/cccp-delta.htm
+file	Descriptor 3.0	txt/bbs-descrip.htm
+file	Digital Dream BB Install	txt/digitaldream-drop.htm
+file	Disaster Master 2	txt/disastermaster-2.htm
+file	Disaster Master 2 Inst.	txt/disastermaster-2-drop.htm
+file	Disk Speed Check 1.01	txt/bbs-dsc.htm
+file	Disk-Killer 1.0	txt/diskkiller-1.htm
+file	Disk.info Bomb	txt/diskinfo.htm
+file	DiskJerk	txt/diskjerk.htm
+file	DiskTroyer 1.0	txt/disktroyer1.htm
+file	DiskTroyer 2.0	txt/disktroyer2.htm
+file	Disnomia	txt/disnomia.htm
+file	DKG-Blum	txt/dkg-blum.htm
+file	DKG-Blum Installer 1	txt/dkg-blum.htm
+file	DKG-Blum Installer 2	txt/dkg-blum.htm
+file	DMS 2.13 Trojan	txt/dms213.htm
+file	Doom (Assign)	txt/bbs-clx-doom.htm
+file	Doom (Copy)	txt/bbs-clx-doom.htm
+file	Doom (diskfont.library)	txt/bbs-clx-doom.htm
+file	Doom Installer	txt/bbs-clx-doom.htm
+file	Doom_CLX Trojan	txt/bbs-clx-doom.htm
+file	Easy-E	txt/bbs-easye.htm
+file	Ebola	txt/ebola.htm
+file	Ebola Installer 1	txt/ebola-dropper1.htm
+file	Ebola Installer 2	txt/ebola-dropper.htm
+file	EF67A3C3	txt/EF67A3C3.htm
+file	EICAR AV-Testfile	txt/EICAR_test-files.htm
+file	Elbereth 1	txt/elbereth1.htm
+file	Elbereth 2	txt/elbereth2.htm
+file	Elbereth 3	txt/elbereth3.htm
+file	Elbereth 3 Installer	txt/elbereth3-drop.htm
+file	Elbereth 4	txt/elbereth4.htm
+file	ELENI!	txt/eleni16.htm
+file	ELENI! Installer	txt/elenimess.htm
+file	Elien 0.1	txt/elien.htm
+file	EuroMail Bomb	txt/euromail.htm
+file	Excrement BB Install	txt/excrement-drop.htm
+file	Excreminator 1	txt/excreminator1.htm
+file	ExHacker Trojan 1	txt/exhacker.htm
+file	ExHacker Trojan 2	txt/exhacker2.htm
+file	ExHacker Trojan 3	txt/exhacker3.htm
+file	FA58B1EF	txt/FA58B1EF.htm
+file	Fileghost 1	txt/fileghost-1.htm
+file	Fileghost 2	txt/fileghost-2.htm
+file	Fileghost 3	txt/fileghost3.htm
+file	Freedom	txt/freedom.htm
+file	Fungus/LSD	txt/fungus.htm
+file	G-Zus	txt/gzus.htm
+file	Gathering '95	txt/achtung.htm
+file	Golden Rider	txt/goldenrider.htm
+file	Gotcha Lamer!	txt/gotchalamer.htm
+file	Gotcha Lamer! Installer	txt/gotchalamerinst.htm
+file	Gotcha! II	txt/gotcha2.htm
+file	H.N.Y. 96/3 Inst.	txt/happynewyear96-c.htm
+file	H.N.Y. Clone	txt/hny-clone.htm
+file	H.N.Y. Installer 1	txt/happynewyear96-a.htm
+file	H.N.Y. Installer 2	txt/happynewyear96-b.htm
+file	H.N.Y. Installer 3	txt/happynewyear96-c.htm
+file	HANF	txt/hanf.htm
+file	HappyNewYear 96	txt/hny-9697.htm
+file	HappyNewYear 96/2	txt/hny-9697.htm
+file	HappyNewYear 96/3	txt/hny-9697.htm
+file	HappyNewYear 97	txt/hny-9697.htm
+file	HappyNewYear 98	txt/hny-98.htm
+file	HD Protect 6.24	txt/hdprotect.htm
+file	HD SpeedUp 1.0	txt/hd-speedup.htm
+file	HD_Install Fake	txt/hdinstall.htm
+file	Hexer/Bea 1	txt/conclip.htm
+file	Hexer/Bea 2	txt/conclip.htm
+file	Hexer/Bea 3	txt/conclip.htm
+file	Hitch-Hiker 1.10	txt/hhiker110.htm
+file	Hitch-Hiker 2.01	txt/hitchhiker2.htm
+file	Hitch-Hiker 2.01 Inst.	txt/hhiker201-drop.htm
+file	Hitch-Hiker 3.00	txt/hhiker300.htm
+file	Hitch-Hiker 3.00 Inst.	txt/hhiker300-drop.htm
+file	Hitch-Hiker 4.11	txt/hhiker411.htm
+file	Hitch-Hiker 4.23	txt/hhiker423.htm
+file	Hitch-Hiker 5.00	txt/hh5-virus.htm
+file	Hitch-Hiker 5.00 Inst. 1	txt/hh5-dropper1.htm
+file	Hitch-Hiker 5.00 Inst. 2	txt/hh5-dropper2.htm
+file	Hitch-Hiker 5.00 Inst. 3	txt/hh5-dropper3.htm
+file	Hitch-Hiker 5.00 Plain	txt/hh5-virus.htm
+file	IconDepth 1.3 Fake	txt/icondepth.htm
+file	Illegal Access	txt/iaccess.htm
+file	Infiltrator	txt/infiltrator.htm
+file	Inspector X of A.L.F	txt/bulletin.htm
+file	Installer of Crime!++	txt/crime++872-drop.htm
+file	Intel (LoadWB)	txt/intel-gag.htm
+file	Invader	txt/invader.htm
+file	IO4-Invi Trojan	txt/io4-invi.htm
+file	IOZ (512 Bytes)	txt/ioz.htm
+file	Irak 3	txt/cccp-irak3.htm
+file	IRQ-Team 41.0	txt/irq1.htm
+file	IStrip 2.1	txt/bbs-istrip.htm
+file	Jackal 2021 BB Install	txt/jackal2021-drop.htm
+file	Jeremy BB Install	txt/jackal-drop.htm
+file	JiZANSi	txt/jizansi.htm
+file	Jode Capullos 1	txt/jode-test.htm
+file	Jode Capullos 2	txt/jode-test.htm
+file	Joker 1	txt/joker.htm
+file	Joker 2	txt/joker.htm
+file	KaKo Installer	txt/kakoinstaller.htm
+file	Karaçiç (crunched)	txt/karadic.htm
+file	Karaçiç (uncrunched)	txt/karadic.htm
+file	KUK Crew	txt/ablank.htm
+file	Labtec	txt/labtec.htm
+file	Lamer Exterminator	txt/lamerextfile.htm
+file	Lamerfry 1.3b	txt/lamerfry.htm
+file	Lamerkiller	txt/divainstaller.htm
+file	Leviathan	txt/leviathan.htm
+file	LhA V3	txt/cop-all.htm
+file	LhA-Check 1.1	txt/bbs-lhacheck.htm
+file	Liberator 1.21	txt/liberator121.htm
+file	Liberator 5.01	txt/liberator5.htm
+file	Liquid Acid	txt/liquidacid.htm
+file	Lisa FuckUp 2.0	txt/lisafu2.htm
+file	Lisa FuckUp 3.0	txt/lisafu3.htm
+file	LOBO Simple	txt/lobosimple.htm
+file	LOBO Weird	txt/loboweird.htm
+file	LOBO Weird Installer	txt/loboweird-install.htm
+file	Loop-Combo	txt/loopcombo.htm
+file	LZ	txt/lz_link.htm
+file	LZX 1.2 Fake	txt/lzx12.htm
+file	LZX 1.2 Reg Fake	txt/lzx12.htm
+file	M_Chat	txt/bbs-mchat.htm
+file	MaxDoorControl	txt/bbs-maxsafe.htm
+file	MaxDoorControl Lib	txt/bbs-maxsafe.htm
+file	MegaLink	txt/megalink.htm
+file	Metamorphosis 1.0	txt/irq-meta.htm
+file	Miami Fake	txt/bbs-fakemiami.htm
+file	MKey.exe Fake	txt/bbs-port67.htm
+file	ModemCheck 1.1	txt/modemcheck.htm
+file	ModemCheck 1.1 LoadWB	txt/modemcheck.htm
+file	Motaba 3	txt/motaba3.htm
+file	Mount	txt/mount.htm
+file	Mount BB Install	txt/mount.htm
+file	MST-Inte	txt/bbs-mstvec.htm
+file	MUI 4.0 Fake Installer	txt/mui40fake.htm
+file	Mutation Nation 1.0	txt/mutation.htm
+file	Nano 1	txt/compup-nano.htm
+file	Nano 2	txt/nano2.htm
+file	NaST	txt/nast.htm
+file	Neurotic Death 1 Inst.	txt/neuroticdeath1-Inst.htm
+file	Neurotic Death 2 Inst.	txt/neuroticdeath2-Inst.htm
+file	Neurotic Death 3 Inst.	txt/neuroticdeath3-Inst.htm
+file	Neurotic Death 4 Inst.	txt/neuroticdeath4-Inst.htm
+file	Neurotic Death 5 Inst.	txt/neuroticdeath5-inst.htm
+file	NewAge (Bad linkvirus!)	txt/newage.htm
+file	Nibbler 1.0	txt/nibbler.htm
+file	Nibbler 1.0ß Installer	txt/nibblerinstaller.htm
+file	NoGuru 2.0	txt/bbs-noguru.htm
+file	NoName (196 Bytes)	txt/196.htm
+file	NoName (212 Bytes)	txt/212.htm
+file	NoName (248 Bytes)	txt/noname248.htm
+file	ORB 95	txt/orb95.htm
+file	Pamela Fake	txt/pamala.htm
+file	PB-Party Fake	txt/bbs-pbparty.htm
+file	Penetrator 2001	txt/penetrator.htm
+file	Phantom	txt/phantom.htm
+file	Phantom Installer	txt/phantom-drop.htm
+file	Poland	txt/poland.htm
+file	Polyzygotronifikator	txt/polyzy.htm
+file	Port 2421	txt/port2421.htm
+file	Port 2421 Installer	txt/port2421.htm
+file	Port 4097	txt/port4097.htm
+file	Port 4097 LoadSeg	txt/port4097.htm
+file	Port 9876	txt/explode.htm
+file	Powertrader Fake	txt/bbs-powertrader.htm
+file	Prometheus	txt/ahkeym.htm
+file	Promoter 1	txt/promoter.htm
+file	PStats	txt/bbs-pstats.htm
+file	Purge Dropper	txt/purge.htm
+file	QRDL 1.1	txt/qrdl.htm
+file	Rastenbork BB Install	txt/rastenbork-drop.htm
+file	Red October 1.7	txt/redoctober.htm
+file	Rel 01.28	txt/bbs-mst-doorbell.htm
+file	ReOrgIt Fake	txt/reorgit.htm
+file	Revenge Of NANO 1	txt/revengeofnano1.htm
+file	Revenge Of NANO 2	txt/revengeofnano2.htm
+file	Rexxfunc	txt/rexxfunc.htm
+file	Rob	txt/bgs9-robn.htm
+file	Rock'n'Roll	txt/rocknroll.htm
+file	Root Formatter	txt/dv-root.htm
+file	Saddam 1	txt/diskvalidator.htm
+file	Saddam 2	txt/saddam-247.htm
+file	Saddam 3	txt/diskval1234.htm
+file	Saddam 4	txt/saddam-247.htm
+file	Saddam 7	txt/saddam-247.htm
+file	ScareCrow	txt/scarecrow1.htm
+file	SCSI-HD-Faker	txt/conman-hdfake.htm
+file	Sepultura	txt/sepultura1.htm
+file	Sepultura 2.26	txt/sepultura-226.htm
+file	SexGuide	txt/sexguide.htm
+file	Show SysOps	txt/bbs-showsysop.htm
+file	SMBX-DOS-Shell	txt/smbx.htm
+file	Smeg 2a	txt/smeg2-virus.htm
+file	Smeg 2a Installer	txt/smeg2-dropper.htm
+file	Smeg 2b	txt/smeg2-virus.htm
+file	SnoopDos 1.6 Fake	txt/bbs-snoopdos16.htm
+file	Starcom 1	txt/cccp-starcom1.htm
+file	STD Vaginitis #1	txt/std-vag1.htm
+file	STD Vaginitis #2	txt/std-vag2.htm
+file	STD Vaginitis #3	txt/std-vag3.htm
+file	Stockmarket Backdoor	txt/bbs-stockmarket.htm
+file	Str. Atmosphere Inst. 1	txt/strange-drop1.htm
+file	Str. Atmosphere Inst. 2	txt/strange-drop1.htm
+file	Str. Atmosphere Inst. 3	txt/strange-drop1.htm
+file	Strange Atmosphere	txt/sa.htm
+file	Sumpf Gag	txt/sumpf.htm
+file	Surprise	txt/surprise.htm
+file	Susi Drive Stepper	txt/susi-drive.htm
+file	Swifter 2.5	txt/swifter.htm
+file	SwiftWare 0.98	txt/bbs-swiftware.htm
+file	SysInfo 2.2	txt/sysinfo22.htm
+file	SystemZ 5.0 Installer 1	txt/system50-1-inst.htm
+file	SystemZ 6.4 Installer	txt/system64-inst.htm
+file	TeleCom	txt/telecom.htm
+file	Terrorists (NoVi)	txt/terrorists2.htm
+file	Terrorists (TTV1)	txt/terrorists.htm
+file	The BBS Traveller	txt/bbstraveller.htm
+file	TimeBomb 0.9	txt/timebomb09.htm
+file	TimeBomber	txt/timebomber.htm
+file	TimeBomber Installer	txt/timebomberfile.htm
+file	TimeDate	txt/timer-drop.htm
+file	TopDog 1.0	txt/bbs-toputil.htm
+file	Trabbi	txt/hochofen.htm
+file	Trojan Killer 3.0	txt/bbs-trojan3.htm
+file	TRSI-ZNT.exe Fake	txt/trsi-znt.exe.htm
+file	Trust No-One 1	txt/trustno1-2.htm
+file	Trust No-One 2	txt/trustno1-2.htm
+file	Trust No-One 3	txt/trustno3.htm
+file	UnLZX Trojan	txt/gotcha1.htm
+file	Vera 2.3	txt/vera23.htm
+file	Virus-Hunter 10.20	txt/virushunter.htm
+file	VMK 3.00 Fake 1	txt/vmk3.htm
+file	VMK 3.00 Fake 2	txt/vmk3-2.htm
+file	VoxelSvind Trojan	txt/voxel.htm
+file	Vtek 2.2	txt/vtek22.htm
+file	WAWE	txt/wawe.htm
+file	WECH	txt/wech.htm
+file	Wireface 1	txt/wireface-aecrack.htm
+file	Wireface 2	txt/wireface-checkm.htm
+file	Wireface 3	txt/wireface-makekey.htm
+file	Wireface 4	txt/slink.htm
+file	Wirefire	txt/wireface-comkill.htm
+file	X-Ripper 1.1	txt/x-ripper.htm
+file	XCom	txt/xcom.htm
+file	Xeno 1	txt/xeno1.htm
+file	Xeno 2	txt/xeno2.htm
+file	XFD Infiltrator	txt/xfd.htm
+file	XPR-Speeder 3.2	txt/xpr-speeder32.htm
+file	YamPPCPatch Trojan	txt/yampatcher.htm
+file	Zakahackandpatch	txt/zakapior.htm
+file	Zakapior	txt/zakapior.htm
+file	Zakapior 2	txt/zakapior.htm
+file	Zakapior 3	txt/zakapior.htm
+file	Zakapior 4	txt/zakapior.htm
+file	ZAPA Adder (DM-Trash)	txt/bbs-zapa.htm
+file	Zeeball AV-Testfile	txt/Zeeball_test-files.htm
+file	ZIB	txt/zib.htm
+file	ZIB Installer	txt/zib-drop.htm
+file	Zinko Trojan	txt/zinko.htm
+file	Zonder Kommando 1	txt/bbs-mongo09.htm
+file	Zonder Kommando 2	txt/bbs-mongo51.htm

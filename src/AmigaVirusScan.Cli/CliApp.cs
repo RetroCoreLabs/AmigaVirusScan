@@ -810,6 +810,7 @@ public sealed class CliApp
             writer.WriteNumber("bytes", file.Size);
             writer.WriteString("virus", file.Check.Name);
             writer.WriteString("kind", file.Check.Kind.ToString());
+            writer.WriteString("readAbout", VirusPages.OfFile(file.Check.Name).Address);
             writer.WriteEndObject();
         }
 
@@ -856,6 +857,11 @@ public sealed class CliApp
             writer.WriteBoolean("virus", match.Entry.IsVirus);
             writer.WriteString("matchedBy", match.Method.ToString());
             writer.WriteString("notes", match.Entry.Notes);
+            if (match.Entry.IsVirus)
+            {
+                writer.WriteString("readAbout", VirusPages.OfBootBlock(match.Entry.Name).Address);
+            }
+
             writer.WriteEndObject();
         }
 

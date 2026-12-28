@@ -98,6 +98,7 @@ public partial class MainWindow : Window
         DiskGrid.ItemsSource = _shown;
         DiskGrid.SelectionChanged += OnDiskSelected;
 
+        Browser = address => Launcher.LaunchUriAsync(address);
         SetUpTabs();
         SetUpCommands();
 
@@ -161,6 +162,8 @@ public partial class MainWindow : Window
             + "https://github.com/jasonthesmith79/AmigaBootBlockReader\n"
             + "Files are checked by xvs.library, by Georg Wittmann, Alex van Niel and Jan Erik Olausen. It is downloaded from Aminet and is not part of this program.\n"
             + XvsPackage.Page + "\n"
+            + "The pages about viruses are those of the Amiga Virus Encyclopedia of Virus Help Team, on the web.\n"
+            + VirusPages.Index + "\n"
             + "Copyright (c) 1985-2026 Ronny Hansen, RetroCore Labs. MIT licence.";
     }
 
@@ -431,9 +434,11 @@ public partial class MainWindow : Window
         {
             DetailHeading.Text = "Select a disk to see what was found on it";
             DetailText.Text = string.Empty;
+            ShowPages([]);
             return;
         }
 
+        ShowPages(row.Disk == null ? [] : VirusPages.Of(row.Disk));
         DetailHeading.Text = row.FileName + " - " + row.VerdictWord + (row.IsScanned ? ": " + row.Found : string.Empty);
         DetailText.Text = row.Report();
     }

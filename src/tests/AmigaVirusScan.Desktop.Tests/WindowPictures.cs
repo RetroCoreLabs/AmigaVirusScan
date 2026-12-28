@@ -62,7 +62,7 @@ public sealed class WindowPictures
         Picture(host.Window, folder, theme + "-empty");
 
         string? disks = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_PICTURE_DISKS");
-        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary("Butonic 3.00");
         if (string.IsNullOrEmpty(disks))
         {
             host.WriteClean("clean.adf");

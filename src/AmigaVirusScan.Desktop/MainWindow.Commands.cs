@@ -189,6 +189,7 @@ public partial class MainWindow
             v => AnswerDialog(v[0]!));
 
         SetUpDirectory();
+        SetUpVirusPages();
         GiveCommands(DirectoryMenu.Items);
         Frame.SettingsCommand = _commands["ui.settings.open"];
         Frame.DismissErrorCommand = _commands["ui.error.dismiss"];

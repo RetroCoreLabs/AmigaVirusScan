@@ -6,6 +6,7 @@
 //
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -118,6 +119,7 @@ public static class DiskReport
         if (result.Files is null)
         {
             output.WriteLine(Indent + "Files       : " + result.FilesNote);
+            WritePages(output, result);
             return;
         }
 
@@ -132,6 +134,8 @@ public static class DiskReport
             output.WriteLine(Indent + "INFECTED    : " + file.ShownPath + " (" + file.Size.ToString("N0", CultureInfo.InvariantCulture) + " bytes): "
                 + file.Check.Name + ", " + KindWord(file.Check.Kind));
         }
+
+        WritePages(output, result);
 
         if (files.Scrambled > 0)
         {
@@ -241,6 +245,16 @@ public static class DiskReport
         AmigaFileKind.Empty => "empty",
         _ => "unknown",
     };
+
+    // Where to read about each virus on the disk.
+    private static void WritePages(TextWriter output, DiskScanResult result)
+    {
+        IReadOnlyList<VirusPage> pages = VirusPages.Of(result);
+        for (int i = 0; i < pages.Count; i++)
+        {
+            output.WriteLine(Indent + "Read about  : " + pages[i].Virus + ": " + pages[i].Address + (pages[i].IsOwnPage ? string.Empty : " (index)"));
+        }
+    }
 
     private static void WriteScrambled(TextWriter output, FileScanResult files)
     {

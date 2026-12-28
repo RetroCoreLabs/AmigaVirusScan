@@ -240,6 +240,7 @@ public partial class MainWindow
             return;
         }
 
+        ShowPages(node.File?.State == ScannedFileState.Infected ? [VirusPages.OfFile(node.File.Detail)] : []);
         DetailHeading.Text = node.Name + (node.Note.Length == 0 ? string.Empty : " - " + node.Note);
         DetailText.Text = node.Report();
     }

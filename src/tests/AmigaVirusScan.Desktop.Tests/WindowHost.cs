@@ -180,15 +180,15 @@ internal sealed class WindowHost : IDisposable
         Directory.Delete(Folder, recursive: true);
     }
 
-    // Calls every file with the word BAD in it a virus.
-    internal sealed class WordLibrary : IVirusLibrary
+    // Calls every file with the word BAD in it a virus, by the name given.
+    internal sealed class WordLibrary(string virus = "Example Virus") : IVirusLibrary
     {
         public string Version => "words";
 
         public int LargestFile => 1_000_000;
 
         public FileCheck CheckFile(ReadOnlySpan<byte> content)
-            => content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+            => content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, virus) : new FileCheck(AmigaFileKind.Data, "Data file");
 
         public BootCheck CheckBootBlock(ReadOnlySpan<byte> block) => new BootCheck(false, "Unknown");
     }

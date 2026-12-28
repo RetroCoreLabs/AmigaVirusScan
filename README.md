@@ -272,8 +272,8 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md). Security problems go through
   by the user and is not part of this repository or its releases.
 - [RetroIO](https://github.com/RetroCoreLabs/RetroIO) reads the Amiga file systems, and
   [RetroCore](https://github.com/RetroCoreLabs/RetroCore) emulates the 68020 processor.
-- The descriptions of individual viruses that the database links to are by Virus Help Team
-  Denmark, <https://www.vht-dk.dk/amiga/>.
+- The pages that describe the viruses, which both programs link to, are the **Amiga Virus
+  Encyclopedia** of Virus Help Team Denmark, <https://vht-dk.dk/amiga/desc/virus.htm>.
 
 ## Licence
 

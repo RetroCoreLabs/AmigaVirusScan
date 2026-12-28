@@ -49,6 +49,7 @@ UNKNOWN      Amiga\Space game.adf
              Unknown boot code
 VIRUS        Amiga\Utilities 3.adf
              SCA Virus
+  Read about  : SCA Virus: https://vht-dk.dk/amiga/desc/txt/sca.htm
   Why         : The database names this boot block as a virus (matched by a run of bytes found in the block).
   Database    : SCA Virus [Virus], KS1.3
 CLEAN        Amiga\Workbench.adf
@@ -65,7 +66,13 @@ VIRUS        Amiga\Games 7.adf
   Files       : 57 files checked, 2 files have a virus
   INFECTED    : /\A0\A0\A0 (2,916 bytes): Butonic 3.00, the whole program is a virus or trojan
   INFECTED    : /l/Disk-Validator (1,848 bytes): Saddam 1, the whole program is a virus or trojan
+  Read about  : Butonic 3.00: https://vht-dk.dk/amiga/desc/txt/butonic300.htm
+  Read about  : Saddam 1: https://vht-dk.dk/amiga/desc/txt/diskvalidator.htm
 ```
+
+`Read about` gives the page that describes the virus in the Amiga Virus Encyclopedia of Virus Help Team.
+A virus without a known page of its own gets the encyclopedia's index. With `--json` the address is in
+`readAbout`. The program itself does not go online for this; the list of addresses is built in.
 
 The Saddam virus also scrambles other files on the disk, so that an Amiga without the virus cannot
 read them. Those are listed with `Scrambled`. They are unscrambled in memory and checked like the rest;

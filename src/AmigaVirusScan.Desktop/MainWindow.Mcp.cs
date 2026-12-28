@@ -173,6 +173,12 @@ public partial class MainWindow
             };
         }
 
+        JsonArray pages = new JsonArray();
+        for (int i = 0; i < _pages.Count; i++)
+        {
+            pages.Add(new JsonObject { ["virus"] = _pages[i].Virus, ["address"] = _pages[i].Address });
+        }
+
         JsonObject state = new JsonObject
         {
             ["title"] = Title,
@@ -185,6 +191,7 @@ public partial class MainWindow
             ["group"] = _filter.ToString(),
             ["selectedInDirectory"] = SelectedNode?.Address,
             ["selectedDisk"] = SelectedRow?.Path,
+            ["readAbout"] = pages,
             ["virusLibraryDownloaded"] = XvsPackage.IsIn(AppFiles.LibraryFolder),
             ["disks"] = disks,
             ["settings"] = settings,
