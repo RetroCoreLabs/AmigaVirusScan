@@ -99,6 +99,11 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
     public string Address { get; }
 
     /// <summary>
+    /// Gets the tip over the line: the full address, and the text after the name.
+    /// </summary>
+    public string Tip => DiskReport.Visible(Address) + (Note.Length == 0 ? string.Empty : "\n" + Note);
+
+    /// <summary>
     /// Gets the disk image the line is, or is on; null for a folder of images.
     /// </summary>
     public DiskRow? Disk { get; private init; }

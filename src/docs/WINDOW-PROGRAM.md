@@ -52,16 +52,19 @@ One row for each verdict, with the number of disks. Click a row to see only thos
 
 ## The Directory tree
 
-*Directory*, under *All disks* in the side panel, shows the same disks as a tree:
+*Directory*, in the side panel under *Disks*, shows the same disks as a tree:
 
-![The Directory tree: the folder that was added, the disks in it, and one disk opened down to an infected file.](images/readme/directory.png)
+![The window with the Directory tree in the side panel: the folder that was added, the disks in it, and one disk opened down to an infected file.](images/readme/directory.png)
 
 - The top lines are the full addresses of what you added with *Add files* or *Add folder*, on this
   computer or on the network, for example `D:\Amiga` or `\\server\disks`. Folders without a disk image
   are left out.
 - Open a disk that has been scanned to see its folders and files, and what was found in each file.
 - The dot of a folder has the colour of the worst disk in it.
-- Select a line to read about it in the lower half. Right-click it to scan or remove everything
+- Select a line to read about it in the lower half. The disk it is on is selected in the list too.
+- Drag the right edge of the side panel to make it wider, or the line above *Directory* to give the
+  tree more room. Point at a long line to see all of it.
+- Right-click a line to scan or remove everything
   below it, or to repair the disk.
 
 A disk on a network share or drive that is not there now gets the line *Not connected*, and the other
@@ -95,15 +98,14 @@ block to file* makes such a file from the selected disk.
 | File > Scan | | checks every disk in the list that is not scanned yet |
 | File > Scan again | `F5` | checks every disk in the list, also those already scanned |
 | File > Download the virus library | | gets the library that checks files, after a question |
-| File > Remove from list | `Delete` | takes the selected disk off the list, or every disk in the folder selected in the Directory tree; no file is changed |
+| File > Remove from list | `Delete` | takes the selected disk off the list, or every disk in the folder when a folder is selected in the Directory tree; no file is changed |
 | File > Clear list | | empties the list; no file is changed |
 | File > Settings | `Ctrl+,` | opens the Settings tab |
 | Repair > Repair this disk | `Ctrl+R` | replaces the boot block of the selected disk |
 | Repair > Repair all infected disks | | replaces the boot block of every infected disk |
 | Repair > Write boot block from file | | writes a saved boot block onto the selected disk |
 | Repair > Save boot block to file | | saves the selected disk's boot block |
-| View > Disk list | | shows all disks as a list |
-| View > Directory | | shows the disks as a tree, with the files on them |
+| View > Directory | | opens the side panel and goes to the Directory tree |
 | View > Side panel | | open, narrow strip or hidden |
 | Help > About | | version and credits |
 

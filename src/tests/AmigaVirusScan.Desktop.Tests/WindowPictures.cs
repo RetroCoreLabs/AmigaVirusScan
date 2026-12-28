@@ -104,7 +104,6 @@ public sealed class WindowPictures
             {
                 host.Window.Commands["ui.directory.select"].Invoke([host.Window.Rows[i].Path + "/C/Dir"]);
                 Picture(host.Window, folder, theme + "-directory");
-                host.Window.RunCommand("ui.filter.set", "All");
                 break;
             }
         }

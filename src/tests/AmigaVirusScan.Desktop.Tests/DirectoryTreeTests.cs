@@ -14,11 +14,12 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using NUnit.Framework;
+using RetroFrame.Avalonia.Controls;
 
 namespace AmigaVirusScan.Desktop.Tests;
 
 /// <summary>
-/// The Directory page: the disks in the list as a tree.
+/// The Directory tree in the side panel: the disks in the list by their address.
 /// </summary>
 [TestFixture]
 public sealed class DirectoryTreeTests
@@ -75,19 +76,93 @@ public sealed class DirectoryTreeTests
     }
 
     [AvaloniaTest]
-    public void The_selection_goes_along_between_the_list_and_the_tree()
+    public void The_tree_is_in_the_side_panel_and_the_list_stays_on_screen()
+    {
+        using WindowHost host = Host();
+        host.WriteClean("a.adf");
+        host.Add(host.Folder);
+
+        TreeView tree = host.Window.FindDescendantOfType<TreeView>()!;
+        DataGrid list = host.Window.FindDescendantOfType<DataGrid>()!;
+        Rect panel = InWindow(host, host.Window.FindDescendantOfType<Border>(false, b => b.Name == "SidePanelHost")!);
+        Rect rows = InWindow(host, host.Window.FindDescendantOfType<SideNavItem>(false, r => r.Key == "Unreadable")!);
+        Assert.That(tree.IsEffectivelyVisible && list.IsEffectivelyVisible, Is.True, "both at once");
+        Assert.That(panel.Contains(InWindow(host, tree)), Is.True, "inside the side panel");
+        Assert.That(InWindow(host, tree).Top, Is.GreaterThanOrEqualTo(rows.Bottom), "under the rows of DISKS");
+        Assert.That(LineOnScreen(host, "a.adf"), Is.True);
+
+        host.Window.RunCommand("ui.sidepanel.set", "narrow");
+        Assert.That(tree.IsEffectivelyVisible, Is.False, "the strip has no room for it");
+        host.Window.RunCommand("ui.directory.show");
+        Assert.That(tree.IsEffectivelyVisible, Is.True);
+    }
+
+    [AvaloniaTest]
+    public void In_the_smallest_window_the_tree_keeps_its_room()
+    {
+        using WindowHost host = Host();
+        host.WriteClean("a.adf");
+        host.Add(host.Folder);
+
+        host.Window.Width = host.Window.MinWidth;
+        host.Window.Height = host.Window.MinHeight;
+        Dispatcher.UIThread.RunJobs();
+
+        TreeView tree = host.Window.FindDescendantOfType<TreeView>()!;
+        Rect panel = InWindow(host, host.Window.FindDescendantOfType<Border>(false, b => b.Name == "SidePanelHost")!);
+        Assert.That(tree.Bounds.Height, Is.GreaterThan(120));
+        Assert.That(InWindow(host, tree).Bottom, Is.LessThanOrEqualTo(panel.Bottom));
+    }
+
+    [AvaloniaTest]
+    public void The_list_and_the_tree_have_one_selection()
+    {
+        using WindowHost host = Host();
+        string a = host.WriteClean("a.adf");
+        string b = host.WriteSuspicious("b.adf");
+        host.Scan(host.Folder);
+
+        host.Window.Commands["ui.disk.select"].Invoke([b]);
+        Assert.That(host.Window.SelectedNode!.Address, Is.EqualTo(b), "picked in the list");
+
+        host.Window.Commands["ui.directory.select"].Invoke([a]);
+        Assert.That(host.Window.SelectedRow!.Path, Is.EqualTo(a), "picked in the tree");
+        Assert.That(Detail(host), Does.Contain(a));
+
+        host.Window.Commands["ui.directory.select"].Invoke([host.Folder]);
+        Assert.That(host.Window.SelectedRow, Is.Null, "a folder is not a disk, so Repair has nothing to act on");
+        Assert.That(Detail(host), Does.Contain("2 disks"));
+    }
+
+    [AvaloniaTest]
+    public void A_disk_that_the_list_hides_is_shown_when_it_is_picked_in_the_tree()
+    {
+        using WindowHost host = Host();
+        string a = host.WriteClean("a.adf");
+        host.WriteSuspicious("b.adf");
+        host.Scan(host.Folder);
+        host.Window.RunCommand("ui.filter.set", "Suspicious");
+        Assert.That(host.Window.ShownRows, Has.Count.EqualTo(1));
+
+        host.Window.Commands["ui.directory.select"].Invoke([a]);
+
+        Assert.That(host.Window.ShownRows, Has.Count.EqualTo(2));
+        Assert.That(host.Window.SelectedRow!.Path, Is.EqualTo(a));
+        Assert.That(host.Window.SelectedNode!.Address, Is.EqualTo(a));
+    }
+
+    [AvaloniaTest]
+    public void Picking_a_disk_in_the_list_does_not_open_a_closed_folder()
     {
         using WindowHost host = Host();
         host.WriteClean("a.adf");
         string b = host.WriteClean("b.adf");
         host.Scan(host.Folder);
+        host.Window.Commands["ui.directory.expand"].Invoke([host.Folder, "closed"]);
+
         host.Window.Commands["ui.disk.select"].Invoke([b]);
 
-        host.Window.RunCommand("ui.directory.show");
-        Assert.That(host.Window.SelectedNode!.Address, Is.EqualTo(b));
-
-        host.Window.RunCommand("ui.filter.set", "All");
-        Assert.That(host.Window.ShowsDirectory, Is.False);
+        Assert.That(host.Window.DirectoryTop[0].IsExpanded, Is.False);
         Assert.That(host.Window.SelectedRow!.Path, Is.EqualTo(b));
     }
 
@@ -132,20 +207,6 @@ public sealed class DirectoryTreeTests
         Assert.That(host.Window.Rows, Has.Count.EqualTo(1));
         Assert.That(Names(host.Window.DirectoryTop[0]), Is.EqualTo(new[] { "a.adf" }), "no empty folder is left behind");
         Assert.That(File.Exists(b), Is.True);
-    }
-
-    [AvaloniaTest]
-    public void Removing_while_a_file_on_a_disk_is_selected_removes_nothing()
-    {
-        using WindowHost host = Host();
-        string path = host.WriteFloppyWithFiles("bad.adf", infected: true);
-        host.Scan(path);
-        host.Window.Commands["ui.directory.select"].Invoke([path + "/ReadMe"]);
-
-        host.Window.RunCommand("ui.disk.remove");
-
-        Assert.That(host.Window.Rows, Has.Count.EqualTo(1));
-        Assert.That(host.Window.Frame.StatusText, Does.Contain("Select the disk"));
     }
 
     [AvaloniaTest]
@@ -247,21 +308,14 @@ public sealed class DirectoryTreeTests
     }
 
     [AvaloniaTest]
-    public void The_tree_can_be_listed_without_showing_it()
+    public void The_tree_can_be_listed()
     {
         using WindowHost host = Host();
         string path = host.WriteFloppyWithFiles("bad.adf", infected: true);
         host.Scan(host.Folder);
 
-        string top = host.Window.Commands["ui.directory.list"].Invoke([null])!;
-        string files = host.Window.Commands["ui.directory.list"].Invoke([path + "/C"])!;
-
-        Assert.That(top, Does.Contain(host.Folder).And.Contain("1 with a virus"));
-        Assert.That(files, Does.Contain(path + "/C/Dir\tExample Virus"));
-        Assert.That(host.Window.ShowsDirectory, Is.False);
-
-        host.Window.RunCommand("ui.directory.show");
-        Assert.That(host.Window.DirectoryTop[0].IsExpanded, Is.True);
+        Assert.That(host.Window.Commands["ui.directory.list"].Invoke([null]), Does.Contain(host.Folder).And.Contain("1 with a virus"));
+        Assert.That(host.Window.Commands["ui.directory.list"].Invoke([path + "/C"]), Does.Contain(path + "/C/Dir\tExample Virus"));
     }
 
     // A measurement, not a check: how long the tree takes with a real collection. The images are only read.
@@ -275,10 +329,10 @@ public sealed class DirectoryTreeTests
         host.Window.RunCommand("ui.scan.start");
         WindowHost.Until(() => !host.Window.IsBusy, "the scan to end", 120);
 
-        Time("show", () => host.Window.RunCommand("ui.directory.show"));
-        Time("select last disk", () => host.Window.Commands["ui.disk.select"].Invoke([host.Window.Rows[^1].Path]));
-        Time("back to list", () => host.Window.RunCommand("ui.filter.set", "All"));
-        Time("show again", () => host.Window.RunCommand("ui.directory.show"));
+        Time("select last disk in the list", () => host.Window.Commands["ui.disk.select"].Invoke([host.Window.Rows[^1].Path]));
+        Time("select first disk in the tree", () => host.Window.Commands["ui.directory.select"].Invoke([host.Window.Rows[0].Path]));
+        Time("one group", () => host.Window.RunCommand("ui.filter.set", "Virus"));
+        Time("remove a disk (builds the tree again)", () => host.Window.RunCommand("ui.disk.remove"));
         TestContext.Out.WriteLine(host.Window.Rows.Count + " disks, " + host.Window.DirectoryTop[0].Children.Count + " lines below the top");
     }
 
@@ -307,6 +361,9 @@ public sealed class DirectoryTreeTests
 
         return names;
     }
+
+    private static Rect InWindow(WindowHost host, Control control)
+        => new Rect(control.TranslatePoint(default, host.Window)!.Value, control.Bounds.Size);
 
     private static string? Detail(WindowHost host)
         => host.Window.FindDescendantOfType<SelectableTextBlock>(false, t => t.Name == "DetailText")!.Text;

@@ -46,7 +46,6 @@
                     <MenuItem Header="_Save boot block to file..." Tag="ui.bootblock.save"/>
                 </MenuItem>
                 <MenuItem Header="_View">
-                    <MenuItem Header="Disk _list" Tag="ui.filter.set" CommandParameter="All"/>
                     <MenuItem Header="_Directory" Tag="ui.directory.show"/>
                     <Separator/>
                     <MenuItem Header="_Side panel">
@@ -61,9 +60,62 @@
             </Menu>
         </frame:AppFrame.TitleMenu>
 
-        <!-- One row per verdict, with the number of disks; filled by the code-behind. -->
+        <!-- Above: one row per verdict, with the number of disks; filled by the code-behind.
+             Below: the same disks as a tree: the folders they were added from, the disks, and the files on them.
+             The line between them can be dragged. The code-behind keeps the upper part from taking all the
+             room, and hides the tree in the narrow strip. -->
         <frame:AppFrame.SidePanel>
-            <frame:SideMenu Name="Side"/>
+            <Grid Name="SideParts" RowDefinitions="Auto,Auto,Auto,*">
+                <frame:SideMenu Name="Side"/>
+                <GridSplitter Name="DirectoryEdge" Grid.Row="1" Height="8" ResizeDirection="Rows" Background="Transparent"/>
+                <frame:SideNavGroup Name="DirectoryHeading" Grid.Row="2" Text="Directory" Picture="&#x1F4C1;"/>
+                <TreeView Name="DirectoryTree" Grid.Row="3" SelectionMode="Single"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TreeView.Styles>
+                        <Style Selector="TreeViewItem" x:DataType="local:DirectoryNode">
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                            <!-- Only the lines on screen are built: a folder can hold a thousand disks. -->
+                            <Setter Property="ItemsPanel">
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </Setter>
+                        </Style>
+                        <!-- The same colours as a selected line in the list. Without these, Avalonia uses a blend
+                             of its own that no theme chooses. -->
+                        <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
+                            <Setter Property="Background" Value="{DynamicResource UiHoverBrush}"/>
+                        </Style>
+                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
+                        </Style>
+                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
+                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
+                        </Style>
+                    </TreeView.Styles>
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate ItemsSource="{Binding Children}">
+                            <!-- The panel is narrow: a long line ends in dots, and the tip shows it in full. -->
+                            <DockPanel HorizontalSpacing="8" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                                <Ellipse Classes="status-dot" VerticalAlignment="Center"
+                                         Classes.on="{Binding IsGood}"
+                                         Classes.warning="{Binding IsWarning}"
+                                         Classes.fault="{Binding IsFault}"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Note}" Classes="secondary" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                    <TreeView.ContextMenu>
+                        <ContextMenu Name="DirectoryMenu">
+                            <MenuItem Header="_Scan this" Tag="ui.directory.scan"/>
+                            <MenuItem Header="_Repair this disk..." Tag="ui.repair.start"/>
+                            <Separator/>
+                            <MenuItem Header="Re_move from list" Tag="ui.disk.remove"/>
+                        </ContextMenu>
+                    </TreeView.ContextMenu>
+                </TreeView>
+            </Grid>
         </frame:AppFrame.SidePanel>
 
         <!-- The disk list page. At start the code-behind moves it into the first, pinned tab. -->
@@ -139,53 +191,6 @@
                         <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="*" MinWidth="160"/>
                     </DataGrid.Columns>
                 </DataGrid>
-
-                <!-- The same disks as a tree: the folders they were added from, the disks, and the files on them.
-                     Shown in place of the list when Directory is picked in the side panel. -->
-                <TreeView Name="DirectoryTree" Grid.Row="1" IsVisible="False" SelectionMode="Single">
-                    <TreeView.Styles>
-                        <Style Selector="TreeViewItem" x:DataType="local:DirectoryNode">
-                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
-                            <!-- Only the lines on screen are built: a folder can hold a thousand disks. -->
-                            <Setter Property="ItemsPanel">
-                                <ItemsPanelTemplate>
-                                    <VirtualizingStackPanel/>
-                                </ItemsPanelTemplate>
-                            </Setter>
-                        </Style>
-                        <!-- The same colours as a selected line in the list. Without these, Avalonia uses a blend
-                             of its own that no theme chooses. -->
-                        <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
-                            <Setter Property="Background" Value="{DynamicResource UiHoverBrush}"/>
-                        </Style>
-                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
-                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
-                        </Style>
-                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
-                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
-                        </Style>
-                    </TreeView.Styles>
-                    <TreeView.ItemTemplate>
-                        <TreeDataTemplate ItemsSource="{Binding Children}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Classes="status-dot" VerticalAlignment="Center"
-                                         Classes.on="{Binding IsGood}"
-                                         Classes.warning="{Binding IsWarning}"
-                                         Classes.fault="{Binding IsFault}"/>
-                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding Note}" Classes="secondary" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </TreeDataTemplate>
-                    </TreeView.ItemTemplate>
-                    <TreeView.ContextMenu>
-                        <ContextMenu Name="DirectoryMenu">
-                            <MenuItem Header="_Scan this" Tag="ui.directory.scan"/>
-                            <MenuItem Header="_Repair this disk..." Tag="ui.repair.start"/>
-                            <Separator/>
-                            <MenuItem Header="Re_move from list" Tag="ui.disk.remove"/>
-                        </ContextMenu>
-                    </TreeView.ContextMenu>
-                </TreeView>
 
                 <!-- Shown over the empty list. -->
                 <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"

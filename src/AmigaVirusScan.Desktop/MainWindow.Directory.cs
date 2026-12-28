@@ -11,26 +11,23 @@ using System.Globalization;
 using System.Text;
 using AmigaVirusScan.Core;
 using Avalonia.Controls;
+using RetroFrame.Avalonia.Controls;
 
 namespace AmigaVirusScan.Desktop;
 
-// The Directory page: the disks in the list as a tree, by the address they were added from, with the files on them.
+// The Directory tree in the side panel: the disks in the list by the address they were added from, with the files on
+// them. The list and the tree show one selection: a disk or file picked in the tree selects its disk in the list, and the
+// other way round. A folder picked in the tree leaves the list without a selected disk.
 public partial class MainWindow
 {
-    private const string DirectoryKey = "Directory";
+    // The room the tree keeps when the window is low; the rows above it scroll then.
+    private const double SmallestTree = 200;
 
     // The folders that were added, and the folders of files that were added one by one. They become the top lines.
     private readonly List<string> _added = new();
 
     // The top lines on screen. The tree is built again when the list changes; which lines are open is read from the old one.
     private List<DirectoryNode> _tree = new();
-
-    private bool _showTree;
-
-    /// <summary>
-    /// Gets a value indicating whether the Directory tree is shown in place of the list.
-    /// </summary>
-    internal bool ShowsDirectory => _showTree;
 
     /// <summary>
     /// Gets the top lines of the Directory tree.
@@ -45,8 +42,16 @@ public partial class MainWindow
     private void SetUpDirectory()
     {
         DirectoryTree.SelectionChanged += OnNodeSelected;
+        SideParts.SizeChanged += (_, _) => LayOutSide();
+        Frame.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == AppFrame.SidePanelStateProperty)
+            {
+                LayOutSide();
+            }
+        };
 
-        AddCommand("ui.directory.show", "Shows the disks in the list as a tree: the folders they were added from, the disks, and the files on them.", ShowDirectory);
+        AddCommand("ui.directory.show", "Opens the side panel, where the Directory tree is: the folders the disks were added from, the disks, and the files on them.", ShowDirectory);
         AddCommand(
             "ui.directory.select",
             "Selects a line of the Directory tree by its address: a folder, a disk image, or the path of a disk image followed by the path on the Amiga disk, for example D:\\Amiga\\Games.adf/C/Dir. ui_directory_list gives the addresses.",
@@ -83,18 +88,23 @@ public partial class MainWindow
 
     private void ShowDirectory()
     {
-        if (_showTree)
-        {
-            return;
-        }
+        Tabs.Show(DisksTab);
+        Frame.SidePanelState = SidePanelState.Open;
+        DirectoryTree.Focus();
+    }
 
-        DiskRow? selected = SelectedRow;
-        _showTree = true;
-        _filter = DiskFilter.All;
-        Refresh();
-        if (selected != null)
+    // The strip has no room for a tree. Open, the tree keeps some room in a low window.
+    private void LayOutSide()
+    {
+        bool open = Frame.SidePanelState == SidePanelState.Open;
+        DirectoryEdge.IsVisible = open;
+        DirectoryHeading.IsVisible = open;
+        DirectoryTree.IsVisible = open;
+        SideParts.RowDefinitions[0].MaxHeight = open ? Math.Max(SmallestTree / 2, SideParts.Bounds.Height - SmallestTree) : double.PositiveInfinity;
+        if (!open)
         {
-            SelectNode(NodeAt(selected.Path));
+            // The strip shows all its icons, also when the line was dragged up.
+            SideParts.RowDefinitions[0].Height = GridLength.Auto;
         }
     }
 
@@ -134,8 +144,6 @@ public partial class MainWindow
         {
             BringIntoView(way);
         }
-
-        ShowNode(again);
     }
 
     private static void NoteExpanded(IReadOnlyList<DirectoryNode> nodes, HashSet<string> open)
@@ -169,24 +177,66 @@ public partial class MainWindow
 
     private void OnNodeSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (!_filling)
+        if (_filling || SelectedNode == null)
         {
-            ShowNode(SelectedNode);
-        }
-    }
-
-    private void ShowNode(DirectoryNode? node)
-    {
-        if (node == null)
-        {
-            DetailHeading.Text = "Select a folder, disk or file to see what was found";
-            DetailText.Text = string.Empty;
             return;
         }
 
-        if (node.Kind == DirectoryNodeKind.Disk)
+        DiskRow? disk = SelectedNode.Disk;
+        if (disk != null && !_shown.Contains(disk))
         {
-            ShowDetail(node.Disk);
+            // The group picked above the tree hides this disk in the list: show all disks.
+            _filter = DiskFilter.All;
+            DirectoryNode picked = SelectedNode;
+            _filling = true;
+            DiskGrid.SelectedItem = null;
+            _filling = false;
+            Refresh(sameDisks: true);
+            _filling = true;
+            DirectoryTree.SelectedItem = picked;
+            _filling = false;
+        }
+
+        _filling = true;
+        DiskGrid.SelectedItem = disk;
+        if (disk != null)
+        {
+            DiskGrid.ScrollIntoView(disk, null);
+        }
+
+        _filling = false;
+        ShowSelected();
+    }
+
+    // Marks the disk that is selected in the list in the tree too. Something already selected on that disk stays. A
+    // disk below a closed line is not marked: folders that were closed stay closed.
+    private void SelectInTree(DiskRow? disk)
+    {
+        if (disk == null || SelectedNode?.Disk == disk)
+        {
+            return;
+        }
+
+        DirectoryNode? node = FindNode(_tree, disk.Path);
+        List<int> way = new List<int>();
+        bool inSight = node != null && FindWay(_tree, node, way, open: false);
+        if (inSight)
+        {
+            BringIntoView(way);
+        }
+
+        _filling = true;
+        DirectoryTree.SelectedItem = inSight ? node : null;
+        _filling = false;
+    }
+
+    // The lower half: the folder or file selected in the tree, otherwise the selected disk.
+    private void ShowSelected()
+    {
+        DirectoryNode? node = SelectedNode;
+        if (node == null || node.Kind == DirectoryNodeKind.Disk)
+        {
+            ShowDetail(SelectedRow);
             return;
         }
 
@@ -277,14 +327,7 @@ public partial class MainWindow
 
     private string ListNodes(string? address)
     {
-        // The tree is only kept up to date while it is on screen.
-        IReadOnlyList<DirectoryNode> nodes = _showTree ? _tree : DirectoryNode.Build(_rows, _added);
-        if (address != null)
-        {
-            DirectoryNode node = FindNode(nodes, address) ?? throw new ArgumentException("There is no line " + address + " in the Directory tree.");
-            nodes = node.Children;
-        }
-
+        IReadOnlyList<DirectoryNode> nodes = address == null ? _tree : NodeAt(address).Children;
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < nodes.Count; i++)
         {
@@ -296,7 +339,7 @@ public partial class MainWindow
 
     private void ScanNode()
     {
-        DirectoryNode? node = _showTree ? SelectedNode : null;
+        DirectoryNode? node = SelectedNode;
         if (node == null)
         {
             SetError("Select a folder or disk in the Directory tree first.");
@@ -314,21 +357,9 @@ public partial class MainWindow
         Run(() => ScanAsync(paths));
     }
 
-    // Takes the selected disk, or every disk below the selected folder, off the list.
-    private void RemoveNode()
+    // Takes every disk below the folder off the list.
+    private void RemoveFolder(DirectoryNode node)
     {
-        DirectoryNode? node = SelectedNode;
-        if (node == null)
-        {
-            return;
-        }
-
-        if (node.IsOnAmigaDisk)
-        {
-            Frame.StatusText = "This is a file or folder on a disk. Select the disk to remove it from the list.";
-            return;
-        }
-
         List<DiskRow> disks = new List<DiskRow>();
         node.AddDisks(disks);
         HashSet<DiskRow> gone = new HashSet<DiskRow>(disks);

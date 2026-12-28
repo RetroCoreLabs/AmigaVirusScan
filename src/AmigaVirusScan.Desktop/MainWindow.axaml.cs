@@ -139,7 +139,7 @@ public partial class MainWindow : Window
     /// <summary>
     /// Gets the selected disk, or null.
     /// </summary>
-    internal DiskRow? SelectedRow => _showTree ? SelectedNode?.Disk : DiskGrid.SelectedItem as DiskRow;
+    internal DiskRow? SelectedRow => DiskGrid.SelectedItem as DiskRow;
 
     /// <summary>
     /// Builds the text of the About section: one fact per line.
@@ -230,8 +230,8 @@ public partial class MainWindow : Window
     // ---------------------------------------------------------------------------------------
 
     // Brings everything on screen in line with _rows and _filter: the list, the side panel's
-    // counts, the title, the hint over an empty list.
-    private void Refresh()
+    // counts, the title, the hint over an empty list. The tree only depends on _rows; without sameDisks it is built again.
+    private void Refresh(bool sameDisks = false)
     {
         int[] counts = new int[s_filters.Length];
         counts[(int)DiskFilter.All] = _rows.Count;
@@ -277,23 +277,23 @@ public partial class MainWindow : Window
             }
         }
 
-        if (again == null && _shown.Count > 0)
+        _filling = false;
+        if (!sameDisks)
+        {
+            RefreshTree();
+        }
+
+        // A folder selected in the tree stays selected; then no disk is.
+        if (again == null && _shown.Count > 0 && SelectedNode?.Kind != DirectoryNodeKind.Folder)
         {
             again = _shown[0];
         }
 
+        _filling = true;
         DiskGrid.SelectedItem = again;
         _filling = false;
-        DiskGrid.IsVisible = !_showTree;
-        DirectoryTree.IsVisible = _showTree;
-        if (_showTree)
-        {
-            RefreshTree();
-        }
-        else
-        {
-            ShowDetail(again);
-        }
+        SelectInTree(again);
+        ShowSelected();
 
         // The side panel: one row per verdict with its count. The menu reads its rows when it is
         // given new ones, so a new panel is built each time.
@@ -311,28 +311,16 @@ public partial class MainWindow : Window
                 Key = filter.ToString(),
                 Icon = FilterIcon(filter),
                 Indent = 1,
-                IsSelected = !_showTree && filter == _filter,
+                IsSelected = filter == _filter,
                 Status = FilterStatus(filter, count),
                 Command = _commands["ui.filter.set"],
                 CommandParameter = filter.ToString(),
             };
             navRows.Children.Add(item);
-            if (filter == DiskFilter.All)
-            {
-                navRows.Children.Add(new SideNavItem
-                {
-                    Text = "Directory",
-                    Key = DirectoryKey,
-                    Icon = LineIcons.Volumes,
-                    Indent = 1,
-                    IsSelected = _showTree,
-                    Command = _commands["ui.directory.show"],
-                });
-            }
         }
 
         Side.Rows = navRows;
-        Frame.SelectedNavKey = _showTree ? DirectoryKey : _filter.ToString();
+        Frame.SelectedNavKey = _filter.ToString();
 
         // Title row and window title say what is being worked on.
         if (_rows.Count == 0)
@@ -433,7 +421,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        ShowDetail(SelectedRow);
+        SelectInTree(SelectedRow);
+        ShowSelected();
     }
 
     private void ShowDetail(DiskRow? row)
@@ -451,16 +440,8 @@ public partial class MainWindow : Window
 
     private void SetFilter(DiskFilter filter)
     {
-        DiskRow? selected = SelectedRow;
-        bool fromTree = _showTree;
-        _showTree = false;
         _filter = filter;
-        Refresh();
-        if (fromTree && selected != null && _shown.Contains(selected))
-        {
-            // The disk that was selected in the tree stays selected in the list.
-            SelectRow(selected);
-        }
+        Refresh(sameDisks: true);
     }
 
     private DiskRow? FindRow(string pathOrName)
@@ -493,17 +474,11 @@ public partial class MainWindow : Window
 
     private void SelectRow(DiskRow row)
     {
-        if (_showTree)
-        {
-            SelectNode(NodeAt(row.Path));
-            return;
-        }
-
         if (!_shown.Contains(row))
         {
             // The side panel's filter hides it: show all disks.
             _filter = DiskFilter.All;
-            Refresh();
+            Refresh(sameDisks: true);
         }
 
         DiskGrid.SelectedItem = row;
@@ -540,9 +515,9 @@ public partial class MainWindow : Window
 
     private void RemoveSelected()
     {
-        if (_showTree)
+        if (SelectedNode?.Kind == DirectoryNodeKind.Folder)
         {
-            RemoveNode();
+            RemoveFolder(SelectedNode);
             return;
         }
 

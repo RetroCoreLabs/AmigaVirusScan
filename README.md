@@ -38,9 +38,9 @@ A disk with infected files: each one is named, with its virus.
 
 ![A disk with two infected files is selected; the list shows their names and the virus.](src/docs/images/readme/infected-files.png)
 
-The same disks as a tree, from the folder you added down to each file on a disk:
+The Directory tree in the side panel goes from the folder you added down to each file on a disk:
 
-![The Directory tree: a folder, the disks in it, and one disk opened down to an infected file.](src/docs/images/readme/directory.png)
+![The window with the Directory tree in the side panel: a folder, the disks in it, and one disk opened down to an infected file.](src/docs/images/readme/directory.png)
 
 A repair asks first, and says what it will change:
 
