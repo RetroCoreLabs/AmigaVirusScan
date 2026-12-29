@@ -101,6 +101,11 @@ internal sealed class UiSettings
     public string? LastBootBlockFolder { get; set; }
 
     /// <summary>
+    /// Gets or sets the folder that files of a disk were last copied to.
+    /// </summary>
+    public string? LastCopyFolder { get; set; }
+
+    /// <summary>
     /// Forgets the loaded settings, so the next <see cref="Instance"/> reads the file again. For tests.
     /// </summary>
     internal static void Forget() => s_instance = null;

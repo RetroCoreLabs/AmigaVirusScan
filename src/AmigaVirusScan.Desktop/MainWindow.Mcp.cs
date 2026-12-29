@@ -179,6 +179,37 @@ public partial class MainWindow
             pages.Add(new JsonObject { ["virus"] = _pages[i].Virus, ["address"] = _pages[i].Address });
         }
 
+        JsonArray tabs = new JsonArray();
+        for (int i = 0; i < Tabs.Keys.Count; i++)
+        {
+            tabs.Add(Tabs.Keys[i]);
+        }
+
+        JsonObject? openDisk = null;
+        if (CurrentDisk is DiskPage page)
+        {
+            JsonArray selected = new JsonArray();
+            List<DiskItem> chosen = page.SelectedItems();
+            for (int i = 0; i < chosen.Count; i++)
+            {
+                selected.Add(chosen[i].Path);
+            }
+
+            openDisk = new JsonObject
+            {
+                ["path"] = page.Disk.Path,
+                ["name"] = page.Disk.Label,
+                ["reading"] = page.IsReading,
+                ["copying"] = page.IsCopying,
+                ["folder"] = page.Folder,
+                ["selected"] = selected,
+                ["shown"] = page.FileHeading.Text,
+                ["note"] = page.FileNote.Text,
+                ["view"] = page.IsHex ? "hex" : "text",
+                ["virus"] = page.Virus?.Virus,
+            };
+        }
+
         JsonObject state = new JsonObject
         {
             ["title"] = Title,
@@ -188,6 +219,8 @@ public partial class MainWindow
             ["error"] = Frame.ErrorMessage,
             ["openQuestions"] = questions,
             ["tab"] = Tabs.SelectedKey,
+            ["tabs"] = tabs,
+            ["openDisk"] = openDisk,
             ["group"] = _filter.ToString(),
             ["selectedInDirectory"] = SelectedNode?.Address,
             ["selectedDisk"] = SelectedRow?.Path,

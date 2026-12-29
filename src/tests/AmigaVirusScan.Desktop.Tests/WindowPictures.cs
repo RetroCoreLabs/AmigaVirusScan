@@ -104,6 +104,18 @@ public sealed class WindowPictures
             {
                 host.Window.Commands["ui.directory.select"].Invoke([host.Window.Rows[i].Path + "/C/Dir"]);
                 Picture(host.Window, folder, theme + "-directory");
+                host.Window.RunCommand("ui.disk.open");
+                WindowHost.Until(() => host.Window.CurrentDisk is { Virus: not null } page && page.ShownLines.Count > 0, "the disk tab");
+                Picture(host.Window, folder, theme + "-disk");
+                host.Window.Commands["ui.browse.copy"].Invoke([host.Folder]);
+                Picture(host.Question(), folder, theme + "-copy-infected");
+                host.Question().Press("Cancel");
+                WindowHost.Until(() => !host.Window.CurrentDisk!.IsCopying, "the question to close");
+                host.Window.RunCommand("ui.browse.view", "text");
+                host.Window.Commands["ui.browse.folder"].Invoke(["/"]);
+                WindowHost.Until(() => host.Window.CurrentDisk!.Folder == "/", "the top folder");
+                Picture(host.Window, folder, theme + "-disk-top");
+                host.Window.Commands["ui.tab.show"].Invoke(["disks"]);
                 break;
             }
         }

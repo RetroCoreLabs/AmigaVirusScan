@@ -12,5 +12,16 @@
         <!-- The shared look of every Retro app (RetroFrame: theme colours, fonts, text sizes,
              buttons, cards, data grid). -->
         <StyleInclude Source="avares://RetroFrame.Avalonia/Styles/RetroFrame.axaml"/>
+        <!-- The same colours as a selected line in the list. Without these, Avalonia uses a blend
+             of its own that no theme chooses. -->
+        <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
+            <Setter Property="Background" Value="{DynamicResource UiHoverBrush}"/>
+        </Style>
+        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
+        </Style>
+        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
+            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
+        </Style>
     </Application.Styles>
 </Application>

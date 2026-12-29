@@ -27,6 +27,8 @@
                     <MenuItem Header="Add _files..." Tag="ui.scan.add" InputGesture="Ctrl+O"/>
                     <MenuItem Header="Add f_older..." Tag="ui.scan.addfolder" InputGesture="Ctrl+Shift+O"/>
                     <Separator/>
+                    <MenuItem Header="O_pen disk" Tag="ui.disk.open" InputGesture="Enter"/>
+                    <Separator/>
                     <MenuItem Header="_Scan" Tag="ui.scan.start"/>
                     <MenuItem Header="Scan a_gain" Tag="ui.scan.again" InputGesture="F5"/>
                     <MenuItem Header="_Download the virus library..." Tag="ui.library.download"/>
@@ -81,17 +83,6 @@
                                 </ItemsPanelTemplate>
                             </Setter>
                         </Style>
-                        <!-- The same colours as a selected line in the list. Without these, Avalonia uses a blend
-                             of its own that no theme chooses. -->
-                        <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
-                            <Setter Property="Background" Value="{DynamicResource UiHoverBrush}"/>
-                        </Style>
-                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
-                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
-                        </Style>
-                        <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
-                            <Setter Property="Background" Value="{DynamicResource UiSelectedBrush}"/>
-                        </Style>
                     </TreeView.Styles>
                     <TreeView.ItemTemplate>
                         <TreeDataTemplate ItemsSource="{Binding Children}">
@@ -108,6 +99,7 @@
                     </TreeView.ItemTemplate>
                     <TreeView.ContextMenu>
                         <ContextMenu Name="DirectoryMenu">
+                            <MenuItem Header="_Open disk" Tag="ui.disk.open" InputGesture="Enter"/>
                             <MenuItem Header="_Scan this" Tag="ui.directory.scan"/>
                             <MenuItem Header="_Repair this disk..." Tag="ui.repair.start"/>
                             <Separator/>
@@ -122,17 +114,19 @@
         <frame:AppFrame.Work>
             <Grid Name="DisksPage" RowDefinitions="Auto,*,Auto,2*">
 
-                <StackPanel Name="ToolButtons" Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+                <!-- In a narrow window the last buttons go on a second line. -->
+                <WrapPanel Name="ToolButtons" Grid.Row="0" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,12">
                     <Button Content="Add files..." Tag="ui.scan.add" ToolTip.Tip="Add disk images to the list (Ctrl+O)"/>
                     <Button Content="Add folder..." Tag="ui.scan.addfolder" ToolTip.Tip="Add every disk image in a folder to the list (Ctrl+Shift+O)"/>
                     <Button Name="ScanButton" Content="Scan" Tag="ui.scan.start" ToolTip.Tip="Check every disk in the list that is not scanned yet"/>
                     <Button Content="Scan again" Tag="ui.scan.again" ToolTip.Tip="Read every file in the list again (F5)"/>
+                    <Button Name="OpenButton" Content="Open disk" Tag="ui.disk.open" ToolTip.Tip="Show the files of the selected disk in a tab (Enter)"/>
                     <Border Classes="divider" Width="1" Margin="4,2"/>
                     <Button Name="RepairButton" Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Replace the boot block of the selected disk (Ctrl+R)"/>
                     <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Replace the boot block of every disk with a virus or suspicious boot code in it"/>
                     <!-- Shown while disks are added, scanned or repaired. -->
                     <ProgressBar Name="BusyBar" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center"/>
-                </StackPanel>
+                </WrapPanel>
 
                 <DataGrid Name="DiskGrid" Grid.Row="1"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
@@ -166,6 +160,14 @@
                             </ItemsControl>
                         </DataTemplate>
                     </DataGrid.RowDetailsTemplate>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu Name="DiskMenu">
+                            <MenuItem Header="_Open disk" Tag="ui.disk.open" InputGesture="Enter"/>
+                            <Separator/>
+                            <MenuItem Header="_Repair this disk..." Tag="ui.repair.start"/>
+                            <MenuItem Header="Re_move from list" Tag="ui.disk.remove"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
                     <DataGrid.Columns>
                         <DataGridTemplateColumn Header="Verdict" Width="150" MinWidth="140" SortMemberPath="VerdictWord">
                             <DataGridTemplateColumn.CellTemplate>

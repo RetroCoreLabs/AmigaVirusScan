@@ -56,6 +56,14 @@ public partial class MainWindow
 
     private VirusPage PageOf(string? virus)
     {
+        // On a disk tab it is the file selected there.
+        if (CurrentDisk != null)
+        {
+            return CurrentDisk.Virus is VirusPage page && (string.IsNullOrEmpty(virus) || string.Equals(page.Virus, virus, StringComparison.OrdinalIgnoreCase))
+                ? page
+                : throw new ArgumentException("The selected file has no virus" + (string.IsNullOrEmpty(virus) ? " with a name." : " " + virus + "."));
+        }
+
         for (int i = 0; i < _pages.Count; i++)
         {
             if (string.IsNullOrEmpty(virus) || string.Equals(_pages[i].Virus, virus, StringComparison.OrdinalIgnoreCase))

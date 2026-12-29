@@ -8,6 +8,7 @@ and what a repair would do before it is done.
 
 - Drop images or a folder on the window, press Scan, and see one verdict for each disk.
 - See which files on a disk are infected, once the Amiga virus library is downloaded.
+- Open a disk in a tab, look at its files as text or hex, and copy them to the PC.
 - Read why a disk got its verdict, with a hex dump of the boot block.
 - Repair one disk, or all infected ones at once.
 

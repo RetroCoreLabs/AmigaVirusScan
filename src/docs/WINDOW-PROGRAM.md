@@ -77,6 +77,39 @@ One row for each verdict, with the number of disks. Click a row to see only thos
 A disk on a network share or drive that is not there now gets the line *Not connected*, and the other
 disks are still scanned.
 
+## Looking at the files on a disk
+
+Select a disk and press `Open disk`, press `Enter` or double-click it. A tab opens with everything that is on
+the disk; it does not have to be scanned first.
+
+![The tab of an opened disk: its folders left, the files of one folder right, an infected file selected and shown below.](images/readme/disk.png)
+
+- Left are the folders, right the files of the chosen folder. Double-click a folder to go into it;
+  `Backspace` goes back up.
+- For each file the list has its size, the date it was changed, its protection letters, what the scan found, and
+  its comment. An infected file is red, and so is a folder with one in it.
+- The selected file is shown below, as text or as hex. The program picks the one that fits the file; once
+  you pick one, it stays. `Ctrl+C` copies the selected lines.
+- Several disks can be open, each in its own tab. A file or folder picked in the Directory tree opens at that place.
+
+The program only reads the disk image here. Nothing on this tab changes it.
+
+### Copying files to the PC
+
+`Copy to PC...` copies the selected files and folders to a folder you pick, and `Copy whole disk...`
+copies everything into a new folder named after the image. Files can also be dragged from the list to a folder
+in Windows Explorer.
+
+- Before a file with a virus in it is copied, the program asks. *Leave out* copies the rest.
+- Before a file on the PC is replaced, the program asks. *Keep mine* copies only those that are not there yet.
+- Dragging cannot ask, so infected files are not dragged, and neither is more than 64 MB. The buttons do both.
+- A name that Windows does not allow, such as `AUX` or one with a `?` or `*` in it, is changed. The bottom row says how many were.
+- A file scrambled by the Saddam virus is shown and copied as it was before.
+- The date goes along. Comments and protection letters do not, as Windows has no place for them.
+- A file that cannot be read, for example on a damaged disk, is named with the reason, and the rest is copied.
+
+A disk that has no AmigaDOS file system, as many games do, cannot be opened. The red strip says why.
+
 ## Repairing
 
 The question before a repair:
@@ -102,6 +135,7 @@ block to file* makes such a file from the selected disk.
 |---|---|---|
 | File > Add files | `Ctrl+O` | adds disk images to the list, without scanning them |
 | File > Add folder | `Ctrl+Shift+O` | adds every disk image in a folder to the list, without scanning them |
+| File > Open disk | `Enter` | shows the files of the selected disk in a tab |
 | File > Scan | | checks every disk in the list that is not scanned yet |
 | File > Scan again | `F5` | checks every disk in the list, also those already scanned |
 | File > Download the virus library | | gets the library that checks files, after a question |
@@ -140,7 +174,7 @@ its address is shown at the bottom right. If another program has the port, a red
 the server stays off.
 
 Every menu item is one tool, for example `ui_scan_add`, `ui_scan_start`, `ui_repair_start` and `ui_state`. The tools
-act on the same window you see. A repair started this way shows its question on screen like any
+act on the same window you see. `ui_disk_open`, `ui_browse_list`, `ui_browse_read` and `ui_browse_copy` go through the files of a disk. A repair started this way shows its question on screen like any
 other, and nothing is changed until it is answered: by you, or by the other program with
 `ui_dialog_answer`.
 
@@ -150,4 +184,5 @@ The server listens on this computer only and has no login, so any program runnin
 
 It does not repair infected files or unpack packed ones. Hard disk partitions with another file system
 than AmigaDOS's own (PFS, SFS) are not checked. Compressed images (`.adz`,
-`.adf.gz`) are scanned but not repaired; unpack them first.
+`.adf.gz`) are scanned but not repaired; unpack them first. Files cannot be put onto a disk, changed or
+deleted.

@@ -13,7 +13,8 @@ using RetroFrame.Avalonia.Controls;
 
 namespace AmigaVirusScan.Desktop;
 
-// The page tabs: the disk list (always there) and Settings (opens as a tab, closes on Save or Cancel).
+// The page tabs: the disk list (always there), Settings (opens as a tab, closes on Save or Cancel) and a tab for each
+// opened disk (MainWindow.DiskTab.cs).
 public partial class MainWindow
 {
     private const string DisksTab = "disks";
@@ -49,13 +50,26 @@ public partial class MainWindow
         Tabs.Closed += OnTabClosed;
         Closing += OnClosingWithSettings;
 
-        AddCommand("ui.tab.show", "Shows a page tab: disks or settings.", ["tab"], v =>
+        AddCommand("ui.tab.show", "Shows a page tab: disks, settings, or the tab of an open disk. ui_state lists the tabs.", ["tab"], v =>
         {
             for (int i = 0; i < Tabs.Keys.Count; i++)
             {
                 if (string.Equals(Tabs.Keys[i], v[0], StringComparison.OrdinalIgnoreCase))
                 {
                     Tabs.Show(Tabs.Keys[i]);
+                    return null;
+                }
+            }
+
+            throw new ArgumentException("There is no open tab " + v[0] + ".");
+        });
+        AddCommand("ui.tab.close", "Closes a page tab: settings, or the tab of an open disk. ui_state lists the tabs.", ["tab"], v =>
+        {
+            for (int i = 0; i < Tabs.Keys.Count; i++)
+            {
+                if (string.Equals(Tabs.Keys[i], v[0], StringComparison.OrdinalIgnoreCase))
+                {
+                    Tabs.CloseByUser(Tabs.Keys[i]);
                     return null;
                 }
             }
@@ -144,6 +158,7 @@ public partial class MainWindow
     {
         if (key != SettingsKey)
         {
+            CloseDiskTab(key);
             return;
         }
 

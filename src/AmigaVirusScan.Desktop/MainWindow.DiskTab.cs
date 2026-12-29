@@ -1,0 +1,623 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
+//
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using AmigaVirusScan.Core;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
+using RetroFrame.Avalonia.Controls;
+
+namespace AmigaVirusScan.Desktop;
+
+// The tabs with the files of a disk image: opening them, copying files to the PC, and dragging files out.
+public partial class MainWindow
+{
+    // The answers to the two questions before copying.
+    internal const string CopyAnyway = "Copy anyway";
+
+    internal const string LeaveOut = "Leave out";
+
+    internal const string ReplaceThem = "Replace";
+
+    internal const string KeepThem = "Keep mine";
+
+    private const string DiskTabStart = "disk:";
+
+    // Dragged files are copied to the PC's temporary folder first. More than this takes too long with the button held down.
+    private const long MostDragged = 64 * 1024 * 1024;
+
+    // What ui.browse.list and ui.browse.read give at most.
+    private const int MostLines = 500;
+
+    private readonly Dictionary<string, DiskPage> _diskPages = new(StringComparer.OrdinalIgnoreCase);
+
+    // Disks that are being opened, so a second click does not open one twice.
+    private readonly HashSet<string> _opening = new(StringComparer.OrdinalIgnoreCase);
+
+    // True while files of this window are dragged: they are not meant for this window.
+    private bool _draggingOut;
+
+    /// <summary>
+    /// Gets the disk tab that is in front; null when another tab is.
+    /// </summary>
+    internal DiskPage? CurrentDisk
+        => Tabs.SelectedKey is string key && key.StartsWith(DiskTabStart, StringComparison.Ordinal)
+            && _diskPages.TryGetValue(key.Substring(DiskTabStart.Length), out DiskPage? page) ? page : null;
+
+    // Where files are put while they are dragged; one folder for each program that runs.
+    private string DragFolder { get; } = Path.Combine(Path.GetTempPath(), "AmigaVirusScan", Guid.NewGuid().ToString("N"));
+
+    private void SetUpDiskTabs()
+    {
+        DiskGrid.DoubleTapped += (_, e) =>
+        {
+            if ((e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) != null)
+            {
+                RunCommand("ui.disk.open");
+            }
+        };
+        DiskGrid.AddHandler(KeyDownEvent, OnEnterOpens, RoutingStrategies.Tunnel);
+        DirectoryTree.AddHandler(KeyDownEvent, OnEnterOpens, RoutingStrategies.Tunnel);
+        DirectoryTree.AddHandler(DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Tunnel);
+        Closed += (_, _) =>
+        {
+            CloseAllDisks();
+            RemoveDragged();
+        };
+
+        AddCommand(
+            "ui.disk.open",
+            "Opens a disk of the list in a tab of its own that lists its folders and files. Without a disk it opens the selected one; with a file or folder selected in the Directory tree, at that place. The image is only read. ui_state says in openDisk when it is there.",
+            ["disk?"],
+            v =>
+            {
+                OpenDisk(v[0]);
+                return null;
+            });
+        AddCommand("ui.browse.folder", "Shows a folder on the disk tab in front, by its path on the Amiga disk, for example /C.", ["path"], v =>
+        {
+            DiskPage page = DiskInFront();
+            Run(() => page.ShowFolderAsync(v[0]!));
+            return null;
+        });
+        AddCommand("ui.browse.select", "Selects a file or folder on the disk tab in front, by its path on the Amiga disk, for example /C/Dir. A file is shown below the list.", ["path"], v =>
+        {
+            DiskPage page = DiskInFront();
+            string path = v[0]!.TrimEnd('/');
+            int slash = path.LastIndexOf('/');
+            Run(() => page.ShowFolderAsync(slash <= 0 ? "/" : path.Substring(0, slash), path.Substring(slash + 1)));
+            return null;
+        });
+        AddCommand("ui.browse.up", "Goes to the folder above on the disk tab in front.", () =>
+        {
+            DiskPage page = DiskInFront();
+            Run(page.ShowParentAsync);
+        });
+        AddCommand("ui.browse.view", "Shows files on the disk tab in front as text or hex.", ["view"], v =>
+        {
+            DiskInFront().SetView(v[0]!.ToUpperInvariant() switch
+            {
+                "HEX" => true,
+                "TEXT" => false,
+                _ => throw new ArgumentException("The view is text or hex."),
+            });
+            return null;
+        });
+        AddCommand("ui.browse.list", "Lists the folder that is shown on the disk tab in front: kind, path, size, date, protection letters, what the scan found, and comment.", [], _ => ListFolder(DiskInFront()));
+        AddCommand(
+            "ui.browse.read",
+            "Gives the selected file as it is shown on the disk tab in front, as text or hex: at most 500 lines, from the line given (the first is 1).",
+            ["line?"],
+            v => ReadLines(DiskInFront(), v[0]));
+        AddCommand(
+            "ui.browse.copy",
+            "Copies the selected files and folders of the disk tab in front to a folder on this PC. Without a folder it opens the folder picker. It asks before it replaces a file and before it copies one with a virus in it.",
+            ["folder?"],
+            v => StartCopy(v[0], whole: false));
+        AddCommand(
+            "ui.browse.copyall",
+            "Copies everything on the disk tab in front to a new folder, named after the image, in a folder on this PC. Without a folder it opens the folder picker. It asks the same questions as ui.browse.copy.",
+            ["folder?"],
+            v => StartCopy(v[0], whole: true));
+        AddCommand("ui.browse.stop", "Stops the copying of the disk tab in front after the file that is being copied.", () => DiskInFront().StopCopy());
+    }
+
+    private DiskPage DiskInFront() => CurrentDisk ?? throw new ArgumentException("No disk tab is in front. Open one with ui_disk_open.");
+
+    // ---------------------------------------------------------------------------------------
+    // opening and closing
+    // ---------------------------------------------------------------------------------------
+
+    private void OpenDisk(string? disk)
+    {
+        if (!string.IsNullOrEmpty(disk))
+        {
+            DiskRow row = FindRow(disk) ?? throw new ArgumentException("There is no disk " + disk + " in the list.");
+            Run(() => OpenDiskAsync(row, null, null));
+            return;
+        }
+
+        // A file or folder of the disk, picked in the Directory tree, is where the tab starts.
+        DirectoryNode? node = SelectedNode;
+        DiskRow? selected = node?.Disk ?? SelectedRow;
+        if (selected == null)
+        {
+            SetError("Select a disk first.");
+            return;
+        }
+
+        string inside = node is { IsOnAmigaDisk: true } ? node.Address.Substring(selected.Path.Length) : string.Empty;
+        if (node?.Kind == DirectoryNodeKind.AmigaFile)
+        {
+            int slash = inside.LastIndexOf('/');
+            Run(() => OpenDiskAsync(selected, slash <= 0 ? "/" : inside.Substring(0, slash), inside.Substring(slash + 1)));
+        }
+        else
+        {
+            Run(() => OpenDiskAsync(selected, inside.Length == 0 ? null : inside, null));
+        }
+    }
+
+    // Opens the tab, or shows the one that is open. Without a folder a new tab starts at the top and an open one stays where it is.
+    private async Task OpenDiskAsync(DiskRow row, string? folder, string? select)
+    {
+        string key = DiskTabStart + row.Path;
+        if (!_diskPages.TryGetValue(row.Path, out DiskPage? page))
+        {
+            if (!_opening.Add(row.Path))
+            {
+                return;
+            }
+
+            DiskBrowser disk;
+            try
+            {
+                disk = await Task.Run(() => DiskBrowser.Open(row.Path));
+            }
+            catch (Exception error) when (error is AdfFormatException or IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                SetError(row.FileName + " cannot be opened. " + error.Message);
+                return;
+            }
+            finally
+            {
+                _opening.Remove(row.Path);
+            }
+
+            page = new DiskPage(disk);
+            _diskPages.Add(row.Path, page);
+            GiveCommands(page);
+            page.DragStarted = (pressed, items) => Run(() => DragOutAsync(page, pressed, items));
+            Tabs.Open(key, row.FileName, page);
+            Tabs.SetIcon(key, LineIcons.Make(disk.IsHardDisk ? LineIcons.Drive : LineIcons.DiskPack));
+            Tabs.SetDetail(key, disk.Label.Length == 0 ? row.Folder : DiskReport.Visible(disk.Label));
+            page.SetScan(FindRow(row.Path)?.Disk);
+            folder ??= "/";
+        }
+
+        Tabs.Show(key);
+        if (folder != null)
+        {
+            await page.ShowFolderAsync(folder, select);
+        }
+    }
+
+    // Every button, choice and menu line of the page runs the command its Tag names.
+    private void GiveCommands(DiskPage page)
+    {
+        Control[] named =
+        [
+            page.StopButton, page.CopyButton, page.CopyAllButton, page.UpButton, page.TextChoice, page.HexChoice, page.ReadAbout,
+        ];
+        for (int i = 0; i < named.Length; i++)
+        {
+            ((Button)named[i]).Command = _commands[(string)named[i].Tag!];
+        }
+
+        GiveCommands(page.FileMenu.Items);
+    }
+
+    private void CloseDiskTab(string key)
+    {
+        string path = key.Substring(DiskTabStart.Length);
+        if (_diskPages.Remove(path, out DiskPage? page))
+        {
+            page.CloseDisk();
+        }
+    }
+
+    private void CloseAllDisks()
+    {
+        List<DiskPage> pages = [.. _diskPages.Values];
+        _diskPages.Clear();
+        for (int i = 0; i < pages.Count; i++)
+        {
+            pages[i].CloseDisk();
+        }
+    }
+
+    // After a scan: the open tabs show what it found.
+    private void RefreshDiskTabs()
+    {
+        if (_diskPages.Count == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            if (_diskPages.TryGetValue(_rows[i].Path, out DiskPage? page))
+            {
+                page.SetScan(_rows[i].Disk);
+            }
+        }
+    }
+
+    private void OnEnterOpens(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && (sender == DiskGrid ? SelectedRow != null : SelectedNode?.Disk != null))
+        {
+            e.Handled = true;
+            RunCommand("ui.disk.open");
+        }
+    }
+
+    // On a disk, or a file or folder on it. Folders of the PC open and close, as the tree does by itself.
+    private void OnTreeDoubleTapped(object? sender, RoutedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<TreeViewItem>(includeSelf: true)?.DataContext is DirectoryNode { Disk: not null } node && node == SelectedNode)
+        {
+            e.Handled = true;
+            RunCommand("ui.disk.open");
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // copying to the PC
+    // ---------------------------------------------------------------------------------------
+
+    private string? StartCopy(string? folder, bool whole)
+    {
+        DiskPage page = DiskInFront();
+        string? target = string.IsNullOrWhiteSpace(folder) ? null : Path.GetFullPath(folder);
+        Run(() => CopyAsync(page, whole, target));
+        return null;
+    }
+
+    private async Task CopyAsync(DiskPage page, bool whole, string? folder)
+    {
+        if (page.IsCopying)
+        {
+            SetError("Files of this disk are being copied already. Wait until that is done, or press Stop.");
+            return;
+        }
+
+        List<DiskItem> chosen = whole ? [] : page.SelectedItems();
+        if (!whole && chosen.Count == 0)
+        {
+            SetError("Select files or folders in the list first.");
+            return;
+        }
+
+        folder ??= await PickTargetAsync();
+        if (folder == null || page.IsCopying)
+        {
+            return;
+        }
+
+        CancellationToken stop = page.BeginCopy();
+        try
+        {
+            Frame.StatusText = "Looking up what to copy...";
+            string target = whole ? Path.Combine(folder, PcFileName.From(Path.GetFileNameWithoutExtension(page.Disk.Path))) : folder;
+            DiskCopy copy = await Task.Run(() => DiskCopy.Plan(page.Disk, whole ? page.Disk.List("/") : chosen, target, page.VirusOf, stop));
+            bool withInfected = false;
+            if (copy.Infected > 0)
+            {
+                string? answer = await AskAboutInfectedAsync(copy);
+                if (answer == null)
+                {
+                    Frame.StatusText = "Nothing was copied.";
+                    return;
+                }
+
+                withInfected = answer == CopyAnyway;
+            }
+
+            bool replace = false;
+            List<string> existing = Existing(copy, withInfected);
+            if (existing.Count > 0)
+            {
+                string? answer = await AskAboutExistingAsync(copy, existing, target);
+                if (answer == null)
+                {
+                    Frame.StatusText = "Nothing was copied.";
+                    return;
+                }
+
+                replace = answer == ReplaceThem;
+            }
+
+            string count = copy.Files.ToString("N0", CultureInfo.InvariantCulture);
+            long last = 0;
+            CopyResult result = await Task.Run(() => copy.Run(replace, withInfected, (file, number) =>
+            {
+                long now = Environment.TickCount64;
+                if (now - last >= 100)
+                {
+                    last = now;
+                    Dispatcher.Post(() =>
+                    {
+                        if (page.IsCopying)
+                        {
+                            Frame.StatusText = "Copying file " + number.ToString("N0", CultureInfo.InvariantCulture) + " of " + count + ": " + DiskReport.Visible(file);
+                        }
+                    });
+                }
+            }, stop));
+            page.EndCopy();
+            ShowCopied(result, target);
+        }
+        finally
+        {
+            if (page.IsCopying)
+            {
+                page.EndCopy();
+            }
+        }
+    }
+
+    private Task<string?> AskAboutInfectedAsync(DiskCopy copy)
+    {
+        List<string> names = new List<string>();
+        for (int i = 0; i < copy.Items.Count; i++)
+        {
+            if (copy.Items[i].Virus is string virus)
+            {
+                names.Add(DiskReport.Visible(copy.Items[i].Source.Path) + " - " + virus);
+            }
+        }
+
+        bool one = copy.Infected == 1;
+        return Dialogs.AskAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = one ? "Copy the file with a virus in it?" : "Copy the " + copy.Infected.ToString("N0", CultureInfo.InvariantCulture) + " files with a virus in them?",
+            Text = "An Amiga virus does nothing on a PC, but it spreads again when the file is put back on an Amiga or in an emulator.",
+            Items = names,
+            Buttons = copy.Infected == copy.Files ? [CopyAnyway] : [LeaveOut, CopyAnyway],
+            Danger = copy.Infected == copy.Files,
+        });
+    }
+
+    private Task<string?> AskAboutExistingAsync(DiskCopy copy, List<string> existing, string target)
+    {
+        bool one = existing.Count == 1;
+        return Dialogs.AskAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = one ? "Replace the file that is there already?" : "Replace the " + existing.Count.ToString("N0", CultureInfo.InvariantCulture) + " files that are there already?",
+            Text = target + " has " + (one ? "a file by this name" : "files by these names") + ". A replaced file cannot be brought back.",
+            Items = existing,
+            Buttons = existing.Count == copy.Files ? [ReplaceThem] : [KeepThem, ReplaceThem],
+            Danger = existing.Count == copy.Files,
+        });
+    }
+
+    private static List<string> Existing(DiskCopy copy, bool withInfected)
+    {
+        List<string> names = new List<string>();
+        for (int i = 0; i < copy.Items.Count; i++)
+        {
+            if (copy.Items[i].Exists && (withInfected || copy.Items[i].Virus == null))
+            {
+                names.Add(copy.Items[i].Target);
+            }
+        }
+
+        return names;
+    }
+
+    private void ShowCopied(CopyResult result, string target)
+    {
+        Frame.StatusText = (result.WasStopped ? "Stopped. " : string.Empty)
+            + "Copied " + Count(result.Files, "file", "files") + " (" + result.Bytes.ToString("N0", CultureInfo.InvariantCulture) + " bytes) to " + target + "."
+            + (result.LeftOut == 0 ? string.Empty : " Left out: " + result.LeftOut.ToString("N0", CultureInfo.InvariantCulture) + ".")
+            + (result.Renamed == 0 ? string.Empty : " Names changed because Windows does not take them: " + result.Renamed.ToString("N0", CultureInfo.InvariantCulture) + ".")
+            + (result.Scrambled == 0 ? string.Empty : " Scrambled by the Saddam virus, copied as before: " + result.Scrambled.ToString("N0", CultureInfo.InvariantCulture) + ".");
+        if (result.Problems.Count > 0)
+        {
+            Frame.ErrorMessage = Count(result.Problems.Count, "file or folder", "files or folders") + " could not be copied. " + DiskReport.Visible(result.Problems[0])
+                + (result.Problems.Count == 1 ? string.Empty : " (and " + (result.Problems.Count - 1).ToString("N0", CultureInfo.InvariantCulture) + " more)");
+        }
+    }
+
+    private async Task<string?> PickTargetAsync()
+    {
+        IReadOnlyList<IStorageFolder> picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Copy to which folder?",
+            AllowMultiple = false,
+            SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastCopyFolder),
+        });
+        string? path = picked.Count == 0 ? null : picked[0].TryGetLocalPath();
+        if (path != null)
+        {
+            UiSettings.Instance.LastCopyFolder = path;
+            UiSettings.Instance.Save();
+        }
+
+        return path;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // dragging out
+    // ---------------------------------------------------------------------------------------
+
+    // Windows wants files that exist, so they are copied to the temporary folder first and dragged from there.
+    private async Task DragOutAsync(DiskPage page, PointerPressedEventArgs pressed, IReadOnlyList<DiskItem> items)
+    {
+        if (_draggingOut || page.IsCopying)
+        {
+            return;
+        }
+
+        _draggingOut = true;
+        try
+        {
+            List<string>? paths = await PrepareDragAsync(page, items);
+            if (paths == null)
+            {
+                return;
+            }
+
+            DataTransfer data = new DataTransfer();
+            for (int i = 0; i < paths.Count; i++)
+            {
+                IStorageItem? item = Directory.Exists(paths[i])
+                    ? await StorageProvider.TryGetFolderFromPathAsync(paths[i])
+                    : await StorageProvider.TryGetFileFromPathAsync(paths[i]);
+                if (item != null)
+                {
+                    data.Add(DataTransferItem.CreateFile(item));
+                }
+            }
+
+            DragDropEffects done = await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+            Frame.StatusText = done == DragDropEffects.None ? "Nothing was copied." : "Copied " + Count(items.Count, "file or folder", "files or folders") + " by dragging.";
+        }
+        finally
+        {
+            _draggingOut = false;
+        }
+    }
+
+    /// <summary>
+    /// Copies what is dragged to the temporary folder.
+    /// </summary>
+    /// <param name="page">
+    /// The disk tab.
+    /// </param>
+    /// <param name="items">
+    /// What is dragged.
+    /// </param>
+    /// <returns>
+    /// The files and folders to hand over; null when they are not to be dragged, and the reason is on screen.
+    /// </returns>
+    internal async Task<List<string>?> PrepareDragAsync(DiskPage page, IReadOnlyList<DiskItem> items)
+    {
+        string folder = Path.Combine(DragFolder, Guid.NewGuid().ToString("N"));
+        CancellationToken stop = page.BeginCopy();
+        try
+        {
+            DiskCopy copy = await Task.Run(() => DiskCopy.Plan(page.Disk, items, folder, page.VirusOf, stop));
+            if (copy.Infected > 0)
+            {
+                // No question can be asked with the mouse button held down.
+                SetError("There is a virus in what is dragged. Use Copy to PC: it asks what to do with infected files.");
+                return null;
+            }
+
+            if (copy.Bytes > MostDragged)
+            {
+                SetError("This is too much to drag (" + copy.Bytes.ToString("N0", CultureInfo.InvariantCulture) + " bytes). Use Copy to PC.");
+                return null;
+            }
+
+            CopyResult result = await Task.Run(() => copy.Run(replace: false, withInfected: false, null, stop));
+            if (result.Problems.Count > 0 || result.WasStopped)
+            {
+                if (result.Problems.Count > 0)
+                {
+                    SetError("Not dragged: not everything can be read. " + DiskReport.Visible(result.Problems[0]) + ". Copy to PC copies the rest.");
+                }
+
+                return null;
+            }
+
+            List<string> paths = new List<string>();
+            for (int i = 0; i < copy.Items.Count; i++)
+            {
+                // What is inside a dragged folder comes with it.
+                if (string.Equals(Path.GetDirectoryName(copy.Items[i].Target), folder, StringComparison.OrdinalIgnoreCase))
+                {
+                    paths.Add(copy.Items[i].Target);
+                }
+            }
+
+            return paths;
+        }
+        finally
+        {
+            page.EndCopy();
+        }
+    }
+
+    // The copies made for dragging go when the window closes: Explorer has long read them then. One that is still held
+    // by another program stays in the PC's temporary folder.
+    private void RemoveDragged()
+    {
+        try
+        {
+            if (Directory.Exists(DragFolder))
+            {
+                Directory.Delete(DragFolder, recursive: true);
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The program is closing; there is nobody left to tell, and Windows clears that folder itself.
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // for the MCP server
+    // ---------------------------------------------------------------------------------------
+
+    private static string ListFolder(DiskPage page)
+    {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < page.Rows.Count; i++)
+        {
+            DiskFileRow row = page.Rows[i];
+            text.Append(row.Item.IsFolder ? "folder" : "file").Append('\t').Append(row.Item.Path).Append('\t')
+                .Append(row.Item.IsFolder ? string.Empty : row.Item.Size.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                .Append(row.ChangedText).Append('\t').Append(row.Protection).Append('\t').Append(row.Scan).Append('\t').Append(row.Comment).Append('\n');
+        }
+
+        return text.Length == 0 ? page.ListHint.Text! : text.ToString();
+    }
+
+    private static string ReadLines(DiskPage page, string? from)
+    {
+        int first = 1;
+        if (!string.IsNullOrEmpty(from) && (!int.TryParse(from, NumberStyles.None, CultureInfo.InvariantCulture, out first) || first < 1))
+        {
+            throw new ArgumentException("The line is a number from 1.");
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (int i = first - 1; i < page.ShownLines.Count && i < first - 1 + MostLines; i++)
+        {
+            text.Append(page.ShownLines[i]).Append('\n');
+        }
+
+        return text.Length == 0 ? "Nothing to show: " + page.FileHeading.Text + " " + page.FileNote.Text : text.ToString();
+    }
+}

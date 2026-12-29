@@ -1,0 +1,109 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs
+// AmigaVirusScan - finds viruses in Amiga floppy and hard disk images
+//
+
+using System.Globalization;
+using AmigaVirusScan.Core;
+using Avalonia.Media;
+using RetroFrame.Avalonia.Controls;
+
+namespace AmigaVirusScan.Desktop;
+
+/// <summary>
+/// A line in the file list of a disk tab.
+/// </summary>
+internal sealed class DiskFileRow
+{
+    private static readonly Geometry s_folderIcon = StreamGeometry.Parse(LineIcons.Folder);
+
+    private static readonly Geometry s_fileIcon = StreamGeometry.Parse(LineIcons.Page);
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DiskFileRow"/> class.
+    /// </summary>
+    /// <param name="item">
+    /// The file or folder.
+    /// </param>
+    /// <param name="scanned">
+    /// What the scan found in the file; null when it was not scanned, and for a folder.
+    /// </param>
+    /// <param name="infectedInside">
+    /// For a folder, how many infected files are in it and the folders below.
+    /// </param>
+    public DiskFileRow(DiskItem item, ScannedFile? scanned, int infectedInside)
+    {
+        Item = item;
+        Scanned = scanned;
+        IsInfected = scanned?.State == ScannedFileState.Infected || infectedInside > 0;
+        IsWarning = item.WhyNot != null || scanned?.State == ScannedFileState.NotChecked;
+        Scan = item.WhyNot != null ? "Cannot be opened: " + item.WhyNot
+            : infectedInside > 0 ? infectedInside.ToString("N0", CultureInfo.InvariantCulture) + (infectedInside == 1 ? " infected file" : " infected files")
+            : scanned == null ? string.Empty
+            : scanned.State switch
+            {
+                ScannedFileState.Infected => scanned.Detail,
+                ScannedFileState.Packed => "Packed; not looked into",
+                ScannedFileState.NotChecked => "Not checked: " + DiskReport.Visible(scanned.Detail),
+                _ => "No virus",
+            }
+            + (scanned.IsScrambled ? ", scrambled by the Saddam virus" : string.Empty);
+    }
+
+    /// <summary>
+    /// Gets the file or folder.
+    /// </summary>
+    public DiskItem Item { get; }
+
+    /// <summary>
+    /// Gets what the scan found in the file; null when it was not scanned, and for a folder.
+    /// </summary>
+    public ScannedFile? Scanned { get; }
+
+    /// <summary>
+    /// Gets the picture in front of the name.
+    /// </summary>
+    public Geometry Icon => Item.IsFolder ? s_folderIcon : s_fileIcon;
+
+    /// <summary>
+    /// Gets the name, with characters nobody can see written out.
+    /// </summary>
+    public string Name => DiskReport.Visible(Item.Name);
+
+    /// <summary>
+    /// Gets the size as shown; empty for a folder.
+    /// </summary>
+    public string SizeText => Item.IsFolder ? string.Empty : Item.Size.ToString("N0", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Gets the date and time as shown; empty when the disk does not say.
+    /// </summary>
+    public string ChangedText => Item.Changed?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) ?? string.Empty;
+
+    /// <summary>
+    /// Gets the protection letters.
+    /// </summary>
+    public string Protection => Item.Protection;
+
+    /// <summary>
+    /// Gets the comment, with characters nobody can see written out.
+    /// </summary>
+    public string Comment => (Item.IsLink ? "Link. " : string.Empty) + DiskReport.Visible(Item.Comment);
+
+    /// <summary>
+    /// Gets what the scan found, in words; empty when the disk was not scanned.
+    /// </summary>
+    public string Scan { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether there is a virus in the file, or in a file inside the folder.
+    /// </summary>
+    public bool IsInfected { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether it cannot be opened or was not checked.
+    /// </summary>
+    public bool IsWarning { get; }
+}

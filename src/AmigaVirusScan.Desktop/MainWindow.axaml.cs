@@ -272,6 +272,7 @@ public partial class MainWindow : Window
         _filling = false;
         SelectInTree(again);
         ShowSelected();
+        RefreshDiskTabs();
 
         // The side panel: one row per verdict with its count. The menu reads its rows when it is
         // given new ones, so a new panel is built each time.
@@ -558,7 +559,7 @@ public partial class MainWindow : Window
         {
             await work();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RepairException or AdfFormatException or VirusLibraryException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RepairException or AdfFormatException or VirusLibraryException or InvalidDataException)
         {
             SetError(ex.Message);
         }
@@ -996,13 +997,13 @@ public partial class MainWindow : Window
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
-        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) && !_busy ? DragDropEffects.Copy : DragDropEffects.None;
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) && !_busy && !_draggingOut ? DragDropEffects.Copy : DragDropEffects.None;
     }
 
     private void OnDrop(object? sender, DragEventArgs e)
     {
         IStorageItem[]? items = e.DataTransfer.TryGetFiles();
-        if (items == null || _busy)
+        if (items == null || _busy || _draggingOut)
         {
             return;
         }

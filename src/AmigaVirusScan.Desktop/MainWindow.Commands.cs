@@ -190,7 +190,9 @@ public partial class MainWindow
 
         SetUpDirectory();
         SetUpVirusPages();
+        SetUpDiskTabs();
         GiveCommands(DirectoryMenu.Items);
+        GiveCommands(DiskMenu.Items);
         Frame.SettingsCommand = _commands["ui.settings.open"];
         Frame.DismissErrorCommand = _commands["ui.error.dismiss"];
         Frame.ThemePicker.Choices.PickTheme = PickTheme;

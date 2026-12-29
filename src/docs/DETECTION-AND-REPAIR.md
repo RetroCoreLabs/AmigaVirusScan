@@ -539,6 +539,10 @@ copy in memory and keeps a block only when all its long words then add up to 0, 
 good block. A file that cannot be read from the disk is then read from that copy, checked, and
 reported as scrambled. This is done for floppies, not for hard disk images.
 
+Two files in one folder can have the same name on a damaged or badly written disk. An Amiga opens the first of
+them for both, and so does the reader here. The second is listed as not checked, because its own content is never
+seen.
+
 ### 12.3 Running the library
 
 `AmigaMachine` is a 68020 processor with 64 MB of memory and a small part of AmigaOS. There is no

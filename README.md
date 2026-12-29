@@ -42,6 +42,10 @@ The Directory tree in the side panel goes from the folder you added down to each
 
 ![The window with the Directory tree in the side panel: a folder, the disks in it, and one disk opened down to an infected file.](src/docs/images/readme/directory.png)
 
+Open a disk to go through its folders, read a file as text or hex, and copy files to the PC:
+
+![The tab of an opened disk: its folders left, the files of one folder right, an infected file selected and shown below.](src/docs/images/readme/disk.png)
+
 A repair asks first, and says what it will change:
 
 ![The question before a repair, with the buttons Install standard boot block, Remove boot code and Cancel.](src/docs/images/readme/repair-question.png)
@@ -73,6 +77,7 @@ images on a PC, a whole collection at once, without starting any of them.
 
 - **Check a whole collection** - point it at a folder of `.adf` and `.hdf` files and get one verdict for each disk.
 - **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
+- **Look at the files and get them out** - open a disk in the window, read a file as text or hex, and copy files, folders or the whole disk to the PC.
 - **Clean an infected image** - the virus is replaced by Commodore's standard boot block. The old one is saved first.
 - **See what a boot block is** - 3,078 boot blocks are known by name: viruses, game loaders, intros, utilities.
 - **Judge an unknown boot block** - the machine code is searched for the two things a boot block virus does: survive a reset, and write to disks.
@@ -133,7 +138,7 @@ Version 0.1.0, the first release: [download](https://github.com/RetroCoreLabs/Am
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 163 automatic tests: 106 for the scanner, 23 for the command line, 34 for the window.
+- 247 automatic tests: 159 for the scanner, 23 for the command line, 65 for the window.
 
 ## How this code was written
 
@@ -213,7 +218,8 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 - **Packed files** (`.lha`, `.lzx`, `.dms`, PowerPacker) are not unpacked, so a virus inside one is not found.
 - **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.
-- **Extended ADF files** (raw track data) are refused: their first 1024 bytes are not the boot block.
+- **Extended ADF files** (copies of copy-protected disks) have their boot block checked, and their files only when
+  every track is in the Amiga's normal format. They are not repaired.
 - **A new virus can be missed.** The check for unknown code finds 61% of the known viruses when it
   has to do without their names. *Unknown* does not mean *safe*.
 - **Windows only.** No other system has been tested.
