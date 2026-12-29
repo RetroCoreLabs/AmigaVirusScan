@@ -19,6 +19,7 @@ namespace AmigaVirusScan.Desktop;
 internal sealed class DiskFolderNode : INotifyPropertyChanged
 {
     private bool _isExpanded;
+    private bool _isOpen;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DiskFolderNode"/> class.
@@ -94,6 +95,22 @@ internal sealed class DiskFolderNode : INotifyPropertyChanged
     /// Gets or sets why the folder cannot be read; null when it can.
     /// </summary>
     public string? Error { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether this is the folder whose files are in the list.
+    /// </summary>
+    public bool IsOpen
+    {
+        get => _isOpen;
+        set
+        {
+            if (_isOpen != value)
+            {
+                _isOpen = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOpen)));
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets a value indicating whether the folders in it are shown.

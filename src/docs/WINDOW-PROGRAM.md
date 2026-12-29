@@ -84,7 +84,7 @@ the disk; it does not have to be scanned first.
 
 ![The tab of an opened disk: its folders left, the files of one folder right, an infected file selected and shown below.](images/readme/disk.png)
 
-- Left are the folders, right the files of the chosen folder. Double-click a folder to go into it;
+- Left are the folders, right the files of the open folder. The open folder has a coloured bar and a bold name. Double-click a folder to go into it;
   `Backspace` goes back up.
 - For each file the list has its size, the date it was changed, its protection letters, what the scan found, and
   its comment. An infected file is red, and so is a folder with one in it.
@@ -157,7 +157,7 @@ block to file* makes such a file from the selected disk.
 
 | Section | What is there |
 |---|---|
-| Appearance | colour theme; applies at once. Picking a dark theme while Windows is light (or the other way round) turns Follow Windows off |
+| Appearance | colour theme; applies at once. Picking a theme turns Follow Windows off |
 | Scanning | look in sub-folders when a folder is added; check the files on each disk; download the virus library |
 | Repair | save the old boot block before a repair |
 | Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan` |

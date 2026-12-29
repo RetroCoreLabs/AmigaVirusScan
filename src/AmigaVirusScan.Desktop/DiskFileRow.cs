@@ -17,8 +17,6 @@ namespace AmigaVirusScan.Desktop;
 /// </summary>
 internal sealed class DiskFileRow
 {
-    private static readonly Geometry s_folderIcon = StreamGeometry.Parse(LineIcons.Folder);
-
     private static readonly Geometry s_fileIcon = StreamGeometry.Parse(LineIcons.Page);
 
     /// <summary>
@@ -53,6 +51,11 @@ internal sealed class DiskFileRow
     }
 
     /// <summary>
+    /// Gets the picture of a folder.
+    /// </summary>
+    public static Geometry FolderIcon { get; } = StreamGeometry.Parse(LineIcons.Folder);
+
+    /// <summary>
     /// Gets the file or folder.
     /// </summary>
     public DiskItem Item { get; }
@@ -65,7 +68,7 @@ internal sealed class DiskFileRow
     /// <summary>
     /// Gets the picture in front of the name.
     /// </summary>
-    public Geometry Icon => Item.IsFolder ? s_folderIcon : s_fileIcon;
+    public Geometry Icon => Item.IsFolder ? FolderIcon : s_fileIcon;
 
     /// <summary>
     /// Gets the name, with characters nobody can see written out.

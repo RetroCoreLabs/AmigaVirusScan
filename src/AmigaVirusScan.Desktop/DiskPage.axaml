@@ -31,10 +31,32 @@
                     <Style Selector="TreeViewItem" x:DataType="local:DiskFolderNode">
                         <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
                     </Style>
+                    <!-- The folder whose files are in the list: an accent bar as in the side panel, its icon in the
+                         same colour and its name bold. The background alone is hard to see in some themes. -->
+                    <Style Selector="Border.open-bar">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                    <Style Selector="Border.open-bar.open">
+                        <Setter Property="Background" Value="{DynamicResource UiAccentBrush}"/>
+                    </Style>
+                    <Style Selector="Path.line-icon.open">
+                        <Setter Property="Stroke" Value="{DynamicResource UiAccentBrush}"/>
+                    </Style>
+                    <Style Selector="TextBlock.open">
+                        <Setter Property="FontWeight" Value="Bold"/>
+                    </Style>
                 </TreeView.Styles>
                 <TreeView.ItemTemplate>
                     <TreeDataTemplate ItemsSource="{Binding Children}">
-                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                        <DockPanel HorizontalSpacing="6" ToolTip.Tip="{Binding Name}">
+                            <Border Classes="open-bar" Classes.open="{Binding IsOpen}" Width="3" CornerRadius="1.5" Margin="0,2"/>
+                            <Viewbox Width="16" Height="16">
+                                <Canvas Width="16" Height="16">
+                                    <Path Classes="line-icon" Classes.open="{Binding IsOpen}" Data="{x:Static local:DiskFileRow.FolderIcon}" StrokeThickness="1.3"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="{Binding Name}" Classes.open="{Binding IsOpen}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                     </TreeDataTemplate>
                 </TreeView.ItemTemplate>
             </TreeView>

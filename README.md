@@ -138,7 +138,7 @@ Version 0.1.0, the first release: [download](https://github.com/RetroCoreLabs/Am
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 249 automatic tests: 159 for the scanner, 23 for the command line, 67 for the window.
+- 250 automatic tests: 159 for the scanner, 23 for the command line, 68 for the window.
 
 ## How this code was written
 

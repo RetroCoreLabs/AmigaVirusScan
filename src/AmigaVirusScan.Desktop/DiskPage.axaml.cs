@@ -245,10 +245,16 @@ internal sealed partial class DiskPage : UserControl
                 return;
             }
 
+            _folder.IsOpen = false;
             _folder = node;
+            node.IsOpen = true;
             _filling = true;
             FolderTree.SelectedItem = node;
             _filling = false;
+
+            // The lines of folders that were just opened are made at the next layout.
+            FolderTree.UpdateLayout();
+            FolderTree.TreeContainerFromItem(node)?.BringIntoView();
             FillList(keepSelection: false);
             DiskFileRow? row = null;
             for (int i = 0; i < Rows.Count && select != null; i++)

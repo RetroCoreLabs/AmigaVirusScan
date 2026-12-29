@@ -104,6 +104,34 @@ public sealed class DiskTabTests
     }
 
     [AvaloniaTest]
+    public void The_open_folder_is_marked_in_the_tree_and_scrolled_to()
+    {
+        using WindowHost host = new WindowHost();
+        List<string> files = [];
+        for (int i = 10; i < 60; i++)
+        {
+            files.Add("Folder" + i + "/Inside/File");
+        }
+
+        host.Add(host.WriteFloppyWithNames("disk.adf", [.. files]));
+        DiskPage page = OpenDisk(host, null);
+        Assert.That(Marked(page), Is.EqualTo(new[] { "/" }));
+
+        string[] visits = ["/Folder59", "/Folder59/Inside", "/Folder10", "/"];
+        for (int i = 0; i < visits.Length; i++)
+        {
+            Task show = page.ShowFolderAsync(visits[i]);
+            WindowHost.Until(() => show.IsCompleted, visits[i]);
+            Dispatcher.UIThread.RunJobs();
+            page.UpdateLayout();
+            Assert.That(Marked(page), Is.EqualTo(new[] { visits[i] }), "only the open folder");
+            Control line = page.FolderTree.TreeContainerFromItem(page.FolderTree.SelectedItem!)!;
+            double top = line.TranslatePoint(default, page.FolderTree)!.Value.Y;
+            Assert.That(top, Is.InRange(-1, page.FolderTree.Bounds.Height - 20), visits[i] + " is on screen");
+        }
+    }
+
+    [AvaloniaTest]
     public void A_file_is_shown_as_text_or_hex_and_the_choice_stays()
     {
         using WindowHost host = new WindowHost();
@@ -452,6 +480,21 @@ public sealed class DiskTabTests
         DialogWindow question = host.Question();
         Assert.That(question.Press(button), Is.True, "the question has a button " + button);
         WindowHost.Until(() => !question.IsVisible, "the question to close");
+    }
+
+    private static List<string> Marked(DiskPage page)
+    {
+        List<string> marked = [];
+        List<Visual> all = [.. page.FolderTree.GetVisualDescendants()];
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] is Border { DataContext: DiskFolderNode node } bar && bar.Classes.Contains("open-bar") && bar.Classes.Contains("open"))
+            {
+                marked.Add(node.Path);
+            }
+        }
+
+        return marked;
     }
 
     private static bool HasArrow(DiskPage page, string path)
