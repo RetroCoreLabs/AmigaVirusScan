@@ -329,7 +329,7 @@ public sealed class DiskScannerTests
     // -------------------------------------------------------------------------------- helpers
 
     // Scrambles the block that holds a text, and gives its place.
-    private static int Scramble(byte[] image, ReadOnlySpan<byte> text)
+    internal static int Scramble(byte[] image, ReadOnlySpan<byte> text)
     {
         int block = image.AsSpan().IndexOf(text) / 512 * 512;
         Assert.That(BinaryPrimitives.ReadUInt32BigEndian(image.AsSpan(block)), Is.EqualTo(8), "a data block of the Old File System");
@@ -343,9 +343,9 @@ public sealed class DiskScannerTests
         return block;
     }
 
-    private delegate void Fill(IFileSystemDriver disk);
+    internal delegate void Fill(IFileSystemDriver disk);
 
-    private static byte[] Floppy(Fill fill)
+    internal static byte[] Floppy(Fill fill)
     {
         AmigaFloppyDriverProvider provider = new();
         MemoryStream stream = Expandable(provider.CreateBlank("amiga-880k", new Dictionary<string, string> { ["diskName"] = "Test" }));

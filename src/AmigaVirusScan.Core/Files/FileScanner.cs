@@ -122,9 +122,11 @@ public static class FileScanner
         while (folders.TryPop(out (string Path, int Depth) folder))
         {
             DirectoryEntry[] entries;
+            HashSet<int>? hidden;
             try
             {
                 entries = disk.ListDirectory(folder.Path);
+                hidden = DoubleNames.Find(disk, folder.Path, entries);
             }
             catch (Exception error) when (IsDiskError(error))
             {
@@ -137,6 +139,13 @@ public static class FileScanner
             {
                 FileMetadata entry = entries[i].Metadata;
                 string path = folder.Path == "/" ? "/" + entries[i].Name : folder.Path + "/" + entries[i].Name;
+
+                if (hidden is not null && hidden.Contains(i))
+                {
+                    notChecked.Add(path + ": " + DoubleNames.Reason);
+                    all.Add(new ScannedFile(path, entry.Size, ScannedFileState.NotChecked, DoubleNames.Reason) { IsFolder = entry.IsDirectory });
+                    continue;
+                }
 
                 // A link leads to a file or folder that is met by its own name too.
                 if (entry.FileType is "HARD LINK" or "SOFT LINK")
@@ -217,7 +226,7 @@ public static class FileScanner
     // A file with scrambled blocks cannot be read from the disk itself: the reader refuses blocks whose type or
     // checksum is wrong. When it can be read from the unscrambled copy, the virus was the reason; when not, the
     // first error stands.
-    private static byte[] ReadFile(IFileSystemDriver disk, IFileSystemDriver? unscrambled, string path, out bool wasScrambled)
+    internal static byte[] ReadFile(IFileSystemDriver disk, IFileSystemDriver? unscrambled, string path, out bool wasScrambled)
     {
         wasScrambled = false;
         try
@@ -250,7 +259,7 @@ public static class FileScanner
     }
 
     // InvalidDataException (damage on the disk) is not an IOException.
-    private static bool IsDiskError(Exception error) => error is IOException or InvalidDataException;
+    internal static bool IsDiskError(Exception error) => error is IOException or InvalidDataException;
 
     /// <summary>
     /// Tells whether a file is packed in one of the ways that show at its start: LhA and LZX archives,

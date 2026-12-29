@@ -103,6 +103,41 @@ public static class FileOpener
     /// <summary>
     /// Tells whether an error is the "used by another process" kind that passes by itself.
     /// </summary>
+    /// <summary>
+    /// Gives a file another name, and waits a moment when another program holds it, as <see cref="Open"/> does.
+    /// </summary>
+    /// <param name="from">
+    /// The file.
+    /// </param>
+    /// <param name="to">
+    /// Its new name.
+    /// </param>
+    /// <param name="replace">
+    /// True to replace a file that has the new name already; with false that is an error.
+    /// </param>
+    public static void Move(string from, string to, bool replace)
+    {
+        long startedAt = Environment.TickCount64;
+        while (true)
+        {
+            try
+            {
+                File.Move(from, to, replace);
+                return;
+            }
+            catch (Exception error) when ((error is IOException held && IsHeldByAnotherProgram(held) || IsTargetHeld(error, to, replace))
+                && Environment.TickCount64 - startedAt < (long)s_retryLimit.TotalMilliseconds)
+            {
+                Thread.Sleep(s_retryPause);
+            }
+        }
+    }
+
+    // When the file to be replaced is held by another program, Windows answers "access denied" instead of "in use". It
+    // says the same for a file that is write-protected; waiting does not help there.
+    private static bool IsTargetHeld(Exception error, string to, bool replace)
+        => replace && error is UnauthorizedAccessException && File.Exists(to) && (File.GetAttributes(to) & FileAttributes.ReadOnly) == 0;
+
     private static bool IsHeldByAnotherProgram(IOException error)
     {
         // The Win32 error number is the low 16 bits of HResult.
