@@ -79,17 +79,19 @@ public sealed class ThemePickerTests
     }
 
     [AvaloniaTest]
-    public void Following_Windows_ends_only_when_the_picked_theme_needs_it_and_the_status_line_says_so()
+    public void A_pick_ends_following_Windows_and_the_status_line_says_so()
     {
         using WindowHost host = new WindowHost();
         ThemeManager themes = ThemeManager.Instance;
         ThemeChoices picker = host.Window.Frame.ThemePicker.Choices;
 
-        // Windows is light and so is this theme: it shows, and Follow Windows can stay on.
+        // Windows is light and so is this theme; it is a pick all the same.
         Click(picker, themes.Find("Glacier")!);
         Assert.That(themes.ActiveThemeId, Is.EqualTo("Glacier"));
-        Assert.That(themes.Mode, Is.EqualTo(ThemeMode.FollowWindows));
+        Assert.That(themes.Mode, Is.EqualTo(ThemeMode.Light));
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("Glacier").And.Contain("Follow Windows is now off"));
 
+        themes.SetMode(ThemeMode.FollowWindows, persist: false);
         Click(picker, themes.Find("WorkbenchBlue")!);
         Assert.That(themes.ActiveThemeId, Is.EqualTo("WorkbenchBlue"));
         Assert.That(themes.Mode, Is.EqualTo(ThemeMode.Dark));

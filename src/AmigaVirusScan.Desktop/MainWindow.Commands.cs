@@ -140,7 +140,7 @@ public partial class MainWindow
         AddCommand("ui.error.dismiss", "Takes away the error strip.", () => Frame.ErrorMessage = null);
         AddCommand(
             "ui.theme.set",
-            "Sets the colour theme by its id and puts it on screen. ui_state lists the ids. Follow Windows is turned off when Windows would not show that theme.",
+            "Sets the colour theme by its id and puts it on screen. ui_state lists the ids. Follow Windows is turned off by it.",
             ["theme"],
             v => SetTheme(v[0]!));
         AddCommand(
@@ -271,20 +271,14 @@ public partial class MainWindow
         ThemeDefinition theme = themes.Find(id)
             ?? throw new ArgumentException("There is no theme " + id + ". ui_state lists them.");
 
-        // While following Windows, RetroFrame's SetTheme only remembers a dark theme for the day
-        // Windows is set to dark (and a light one the other way round): the click changes nothing on
-        // screen. Apply also switches to always dark or always light, so the theme is shown.
+        // A pick ends Follow Windows. Say so, because the next change of Windows is then not followed any more.
+        bool wasFollowing = themes.IsFollowingWindows;
+        themes.SetTheme(theme.Id);
         string? note = null;
-        if (themes.IsFollowingWindows && themes.IsDarkInUse == theme.IsLight)
+        if (wasFollowing && !themes.IsFollowingWindows)
         {
-            themes.Apply(theme.Id);
-            note = theme.DisplayName + " is a " + (theme.IsLight ? "light" : "dark") + " theme and Windows is set to "
-                + (theme.IsLight ? "dark" : "light") + ", so Follow Windows is now off.";
+            note = theme.DisplayName + " is picked, so Follow Windows is now off.";
             Frame.StatusText = note;
-        }
-        else
-        {
-            themes.SetTheme(theme.Id);
         }
 
         if (themes.ActiveThemeId != theme.Id)
