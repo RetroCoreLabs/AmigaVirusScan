@@ -31,7 +31,8 @@ same advisory.
  - **The Amiga virus library.** It is downloaded from aminet.net over HTTPS and is refused unless its
    SHA-256 is the one written in the program. It runs on an emulated processor with 64 MB of memory
    of its own and no way to files or network. A way out of that is in scope.
- - **Writing.** A repair writes the first 1024 bytes of the named image, and a backup beside it.
+ - **Writing.** A repair writes the first 1024 bytes of the named image, or a new image in its place when files are
+   repaired, and a backup beside it.
    Anything that makes it write to another place or another file is in scope.
  - **The control server in the window program.** It listens on `127.0.0.1:5723`, on the same
    computer only, and answers only requests addressed to `127.0.0.1` or `localhost`. A way to reach

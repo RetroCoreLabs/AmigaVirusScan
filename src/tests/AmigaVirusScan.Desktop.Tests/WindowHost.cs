@@ -10,7 +10,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using AmigaVirusScan.Core;
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using NUnit.Framework;
 using RetroFrame.Avalonia.Controls;
 using RetroIO.Storage.Core;
@@ -76,8 +79,8 @@ internal sealed class WindowHost : IDisposable
     /// Writes a floppy with files on it: two clean ones and, when asked, two with the word the test library
     /// calls a virus.
     /// </summary>
-    public string WriteFloppyWithFiles(string name, bool infected)
-        => WriteFiles(name, new AmigaFloppyDriver(), new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()), infected);
+    public string WriteFloppyWithFiles(string name, bool infected, bool virusFile = false)
+        => WriteFiles(name, new AmigaFloppyDriver(), new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()), infected, virusFile);
 
     /// <summary>
     /// Writes a small hard disk with the same files.
@@ -88,7 +91,7 @@ internal sealed class WindowHost : IDisposable
         return WriteFiles(name, new AmigaHardDiskDriver(), provider.CreateBlank(provider.BlankLayouts[0].Id, new Dictionary<string, string>()), infected);
     }
 
-    private string WriteFiles(string name, IFileSystemDriver disk, byte[] blank, bool infected)
+    private string WriteFiles(string name, IFileSystemDriver disk, byte[] blank, bool infected, bool virusFile = false)
     {
         using MemoryStream stream = new MemoryStream();
         stream.Write(blank);
@@ -105,6 +108,11 @@ internal sealed class WindowHost : IDisposable
             {
                 disk.WriteFile(root + "/C/Dir", "BAD"u8.ToArray());
                 disk.WriteFile(root + "/C/Copy", "BAD too"u8.ToArray());
+            }
+
+            if (virusFile)
+            {
+                disk.WriteFile(root + "/Virus", "VIRUS:Example"u8.ToArray());
             }
         }
 
@@ -222,7 +230,18 @@ internal sealed class WindowHost : IDisposable
         public int LargestFile => 1_000_000;
 
         public FileCheck CheckFile(ReadOnlySpan<byte> content)
-            => content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, virus) : new FileCheck(AmigaFileKind.Data, "Data file");
+            // A file that starts with VIRUS: is a virus as a whole; the rest of the line is its name.
+            => content.StartsWith("VIRUS:"u8) ? new FileCheck(AmigaFileKind.FileVirus, System.Text.Encoding.ASCII.GetString(content[6..]).Split('\n')[0])
+                : content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, virus) : new FileCheck(AmigaFileKind.Data, "Data file");
+
+        // The word is taken out, which leaves a clean file.
+        public FileRepair RepairFile(ReadOnlySpan<byte> content)
+        {
+            int at = content.IndexOf("BAD"u8);
+            return at < 0
+                ? new FileRepair(null, "Data file", "There is no virus in it.")
+                : new FileRepair([.. content[..at], .. content[(at + 3)..]], virus, string.Empty);
+        }
 
         public BootCheck CheckBootBlock(ReadOnlySpan<byte> block) => new BootCheck(false, "Unknown");
     }
@@ -236,5 +255,30 @@ internal sealed class WindowHost : IDisposable
         code.CopyTo(block, BootBlock.CodeOffset);
         BootBlock.WriteChecksum(block);
         return block;
+    }
+}
+
+/// <summary>
+/// Reads the list a question shows.
+/// </summary>
+internal static class DialogLines
+{
+    public static List<string> Items(this DialogWindow question)
+    {
+        List<string> lines = new List<string>();
+        Dispatcher.UIThread.RunJobs();
+        List<Visual> all = [.. question.GetVisualDescendants()];
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] is Border { Name: "DialogList", Child: StackPanel panel })
+            {
+                for (int j = 0; j < panel.Children.Count; j++)
+                {
+                    lines.Add(((TextBlock)panel.Children[j]).Text ?? string.Empty);
+                }
+            }
+        }
+
+        return lines;
     }
 }

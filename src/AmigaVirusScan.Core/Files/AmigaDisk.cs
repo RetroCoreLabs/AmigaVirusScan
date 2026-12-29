@@ -70,7 +70,7 @@ public static class AmigaDisk
     public static IFileSystemDriver? OpenFloppy(AdfImage image, out string whyNot)
     {
         ArgumentNullException.ThrowIfNull(image);
-        return OpenFloppy(WholeTracks(image).ToArray(), out whyNot);
+        return OpenFloppy(WholeTracks(image).ToArray(), readOnly: true, out whyNot);
     }
 
     /// <summary>
@@ -86,23 +86,24 @@ public static class AmigaDisk
     {
         ArgumentNullException.ThrowIfNull(image);
         byte[]? copy = SaddamScrambling.Undo(WholeTracks(image));
-        return copy is null ? null : OpenFloppy(copy, out _);
+        return copy is null ? null : OpenFloppy(copy, readOnly: true, out _);
     }
 
     // An image is whole tracks. Some have a few stray bytes after the last one, which belong to
     // no sector (one of 901,121 bytes was met), and RetroIO wants an exact floppy size.
-    private static ReadOnlySpan<byte> WholeTracks(AdfImage image)
+    internal static ReadOnlySpan<byte> WholeTracks(AdfImage image)
     {
         int cylinder = image.Length < AdfImage.HighDensitySize ? CylinderSize : 2 * CylinderSize;
         return image.Data.Slice(0, image.Length - image.Length % cylinder);
     }
 
-    private static AmigaFloppyDriver? OpenFloppy(byte[] tracks, out string whyNot)
+    // A change is made in the bytes that are given.
+    internal static AmigaFloppyDriver? OpenFloppy(byte[] tracks, bool readOnly, out string whyNot)
     {
         AmigaFloppyDriver driver = new();
         try
         {
-            driver.Mount(new MemoryStream(tracks, writable: false), readOnly: true);
+            driver.Mount(new MemoryStream(tracks, writable: !readOnly), readOnly);
             whyNot = string.Empty;
             return driver;
         }
@@ -129,11 +130,17 @@ public static class AmigaDisk
     public static IFileSystemDriver? OpenHardDisk(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        FileStream stream = FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return OpenHardDisk(path, null);
+    }
+
+    // With a stream it is that one that is opened, to be changed.
+    internal static AmigaHardDiskDriver? OpenHardDisk(string path, FileStream? change)
+    {
+        FileStream stream = change ?? FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         AmigaHardDiskDriver driver = new();
         try
         {
-            driver.Mount(stream, readOnly: true);
+            driver.Mount(stream, readOnly: change is null);
             return driver;
         }
         catch (InvalidDataException)

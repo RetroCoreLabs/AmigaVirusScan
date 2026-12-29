@@ -68,6 +68,20 @@ public readonly record struct FileCheck(AmigaFileKind Kind, string Name)
 }
 
 /// <summary>
+/// What came of taking a virus out of a file.
+/// </summary>
+/// <param name="Content">
+/// The file without that virus, or <see langword="null"/> when it could not be taken out.
+/// </param>
+/// <param name="Virus">
+/// The name of the virus.
+/// </param>
+/// <param name="Problem">
+/// Why it could not be taken out; empty when it was.
+/// </param>
+public readonly record struct FileRepair(byte[]? Content, string Virus, string Problem);
+
+/// <summary>
 /// The answer about one boot block.
 /// </summary>
 /// <param name="IsVirus">
@@ -110,6 +124,21 @@ public interface IVirusLibrary
     /// The library could not finish on this file.
     /// </exception>
     FileCheck CheckFile(ReadOnlySpan<byte> content);
+
+    /// <summary>
+    /// Takes a virus that attached itself to a program (<see cref="AmigaFileKind.LinkVirus"/>) out of it.
+    /// </summary>
+    /// <param name="content">
+    /// Every byte of the infected file. It is not changed.
+    /// </param>
+    /// <returns>
+    /// The program without that virus, or why it could not be done. There can be another virus under the first,
+    /// so the result must be checked again.
+    /// </returns>
+    /// <exception cref="VirusLibraryException">
+    /// The library could not finish on this file.
+    /// </exception>
+    FileRepair RepairFile(ReadOnlySpan<byte> content);
 
     /// <summary>
     /// Checks a boot block.

@@ -42,8 +42,12 @@ public static class SaddamScrambling
     /// The copy; <see langword="null"/> when no block is scrambled. A block that starts with <c>IRAK</c> and
     /// whose checksum is wrong after unscrambling is left as it was.
     /// </returns>
-    public static byte[]? Undo(ReadOnlySpan<byte> disk)
+    public static byte[]? Undo(ReadOnlySpan<byte> disk) => Undo(disk, out _);
+
+    // Also counts the blocks that were put right.
+    internal static byte[]? Undo(ReadOnlySpan<byte> disk, out int blocks)
     {
+        blocks = 0;
         byte[]? copy = null;
         for (int at = 0; at + BlockSize <= disk.Length; at += BlockSize)
         {
@@ -53,6 +57,7 @@ public static class SaddamScrambling
                 continue;
             }
 
+            blocks++;
             copy ??= disk.ToArray();
             Span<byte> restored = copy.AsSpan(at, BlockSize);
             BinaryPrimitives.WriteUInt32BigEndian(restored, DataBlockType);

@@ -40,6 +40,7 @@ WANTED = {
     "Light-list": "window-light.png",
     "RetroDark-list": "window-dark.png",
     "Light-question": "repair-question.png",
+    "Light-repair-files": "repair-files-question.png",
     "Light-settings": "settings.png",
     "Light-infected-files": "infected-files.png",
     "Light-directory": "directory.png",

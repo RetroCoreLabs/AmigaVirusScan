@@ -1,14 +1,15 @@
 # The command-line program
 
 `amigavirusscan-cli.exe` (`amigavirusscan-cli` on Linux and the Mac) runs inside a terminal window or a script. It checks one disk image or whole
-folders, repairs infected boot blocks, and tells a script the result through its exit code. For looking
+folders, removes viruses from boot blocks and files, and tells a script the result through its exit code. For looking
 through disks by hand, the [window program](WINDOW-PROGRAM.md) is easier.
 
 ```text
 amigavirusscan-cli scan <file or folder>... [-r] [-v] [-p] [--boot-only] [--json]
 amigavirusscan-cli info <file>
 amigavirusscan-cli repair <file or folder>... [--install auto|1x|2x | --clear | --from <file>]
-                                              [--flags 0..7] [--no-backup] [--force] [--dry-run] [-r]
+                                              [--flags 0..7] [--delete-viruses] [--boot-only]
+                                              [--no-backup] [--force] [--dry-run] [-r]
 amigavirusscan-cli extract <file> <output file>
 amigavirusscan-cli library [download | --viruses]
 amigavirusscan-cli database [--viruses | --all]
@@ -111,8 +112,12 @@ Prints everything about one image, with a hex dump of its boot block.
 
 ## repair
 
-Replaces the boot block of floppy images when it is a virus or suspicious. Infected files are not
-repaired, and hard disk images are left alone.
+Takes viruses out of the files on floppy and hard disk images, and replaces the boot block of a floppy when
+it is a virus or suspicious. Files are repaired with the Amiga virus library, which
+[`library download`](#library) gets once.
+
+A file that is nothing but a virus can only be deleted. That is done only with `--delete-viruses`; without
+it the file is named and stays, and the exit code is `1`.
 
 | Option | What it does |
 |---|---|
@@ -121,13 +126,16 @@ repaired, and hard disk images are left alone.
 | `--clear` | writes a boot block with no code: the disk no longer boots |
 | `--from <file>` | writes the boot block from a 1024-byte file, for example one made with `extract` |
 | `--flags 0..7` | the file system flags to write; by default the disk keeps its own |
+| `--delete-viruses` | deletes files that are nothing but a virus |
+| `--boot-only` | repairs only the boot block, not files |
 | `--no-backup` | does not save the old boot block |
 | `--force` | also replaces boot blocks that are not a virus |
 | `--dry-run` | says what would be done, changes nothing |
 | `-r`, `--recursive` | also looks in sub-folders |
 
-The old boot block is saved beside the image as `<name>.bootblock.bak`. An earlier backup is never
-overwritten. Compressed images are left alone.
+The old boot block is saved beside the image as `<name>.bootblock.bak`. When files are repaired, the whole
+image as it was is always kept as `<name>.before-repair.bak`. An earlier backup is never
+overwritten. Compressed and extended images are not changed.
 
 ```text
 > amigavirusscan-cli repair "Utilities 3.adf"
@@ -136,6 +144,20 @@ REPAIRED     Utilities 3.adf
              Installed the standard Kickstart 1.x boot block (file system flags 0).
              Now: CLEAN: Standard boot block (Kickstart 1.x)
              Old boot block saved in Utilities 3.adf.bootblock.bak
+
+1 image(s): 1 repaired, 0 left alone, 0 failed.
+```
+
+A disk with two viruses in files:
+
+```text
+> amigavirusscan-cli repair "Weird Dreams.adf" --delete-viruses
+REPAIRED     Weird Dreams.adf
+             Was: 2 infected files (Butonic 3.00 and others). Boot block: Unknown boot code
+             /\A0\A0\A0: the whole file is Butonic 3.00, deleted. Its line in s/startup-sequence is taken out.
+             /l/Disk-Validator: the whole file is Saddam 1, deleted.
+             Now: UNKNOWN: Unknown boot code
+             The image as it was is saved in Weird Dreams.adf.before-repair.bak
 
 1 image(s): 1 repaired, 0 left alone, 0 failed.
 ```
@@ -164,7 +186,7 @@ Says what the built-in list of known boot blocks holds. `--viruses` lists the na
 | Code | Meaning |
 |---|---|
 | `0` | no virus and no suspicious boot code found, or everything found was repaired |
-| `1` | a virus or suspicious boot code was found |
+| `1` | a virus or suspicious boot code was found; after `repair`: infected files are still there |
 | `2` | wrong command line, or a file could not be read or written |
 
 A script that stops when a collection has an infected disk:
@@ -185,6 +207,6 @@ if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 
 ## What it does not do
 
-It does not repair infected files, and does not look inside packed ones. It does not repair compressed
-images. What a repair can and cannot bring back is in
+It does not look inside packed files. It does not repair compressed images, and not every infected file can be
+repaired. What a repair can and cannot bring back is in
 [How detection and repair work](DETECTION-AND-REPAIR.md#what-a-repair-gives-back-and-what-it-cannot).

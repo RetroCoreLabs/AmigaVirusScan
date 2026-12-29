@@ -225,7 +225,17 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets a value indicating whether the boot block should be repaired: a virus or suspicious boot code in it.
     /// </summary>
-    public bool NeedsRepair => Result != null && Result.NeedsRepair;
+    public bool NeedsBootRepair => Disk is { NeedsBootRepair: true };
+
+    /// <summary>
+    /// Gets a value indicating whether files should be repaired: they are infected, or the Saddam virus scrambled them.
+    /// </summary>
+    public bool NeedsFileRepair => Disk is { NeedsFileRepair: true };
+
+    /// <summary>
+    /// Gets a value indicating whether the boot block or a file should be repaired.
+    /// </summary>
+    public bool NeedsRepair => NeedsBootRepair || NeedsFileRepair;
 
     /// <summary>
     /// Gets the side-panel group the row belongs to.

@@ -6,6 +6,7 @@
 //
 
 using System;
+using System.Globalization;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 
@@ -62,6 +63,7 @@ public sealed class XvsLibrary : IVirusLibrary
     private const int AllocObjectOffset = -48;
     private const int CheckBootBlockOffset = -66;
     private const int CheckFileOffset = -96;
+    private const int RepairFileOffset = -102;
 
     private const uint BootInfoObject = 1;
     private const uint FileInfoObject = 3;
@@ -134,7 +136,8 @@ public sealed class XvsLibrary : IVirusLibrary
         AmigaMachine machine = Machine();
         Lay(machine, content);
 
-        // struct xvsFileInfo: buffer, length, name, then the type as one byte.
+        // struct xvsFileInfo: buffer, length, name, then the type as one byte. After it come "the buffer was
+        // changed", the error of a repair, a private byte, and the start and length of a repaired file.
         machine.At(_fileInfo, 24).Clear();
         machine.Write32(_fileInfo, AmigaMachine.Buffer);
         machine.Write32(_fileInfo + 4, (uint)content.Length);
@@ -142,6 +145,46 @@ public sealed class XvsLibrary : IVirusLibrary
         byte kind = machine.At(_fileInfo + 12, 1)[0];
         return new FileCheck((AmigaFileKind)kind, machine.ReadText(machine.Read32(_fileInfo + 8)));
     }
+
+    /// <inheritdoc/>
+    public FileRepair RepairFile(ReadOnlySpan<byte> content)
+    {
+        // The repair goes on from what the check left in the structure and in the buffer.
+        FileCheck check = CheckFile(content);
+        if (check.Kind != AmigaFileKind.LinkVirus)
+        {
+            return new FileRepair(null, check.Name, "There is no virus in it that can be taken out.");
+        }
+
+        AmigaMachine machine = Machine();
+        if ((Call(RepairFileOffset, a0: _fileInfo) & 0xFFFF) == 0)
+        {
+            return new FileRepair(null, check.Name, WhyNotRepaired(machine.At(_fileInfo + 14, 1)[0]));
+        }
+
+        // The repaired file is a part of the buffer, not a new one.
+        uint start = machine.Read32(_fileInfo + 16);
+        uint length = machine.Read32(_fileInfo + 20);
+        if (start < AmigaMachine.Buffer || length == 0 || length > LargestFile
+            || start - AmigaMachine.Buffer > (uint)LargestFile - length)
+        {
+            throw new VirusLibraryException("The virus library gave a repaired file that is not in its buffer.");
+        }
+
+        return new FileRepair(machine.At(start, (int)length).ToArray(), check.Name, string.Empty);
+    }
+
+    // The error numbers XVSERR_... of xvs.h.
+    private static string WhyNotRepaired(byte error) => error switch
+    {
+        1 => "The virus library does not repair this kind of file.",
+        2 => "The program is cut short, so it cannot be repaired.",
+        3 => "The program has a part the virus library does not know, so it cannot be repaired.",
+        4 => "The program is damaged, so it cannot be repaired.",
+        5 => "The virus library ran out of memory.",
+        6 => "The virus library cannot take this virus out.",
+        _ => "The virus library could not repair it (error " + error.ToString(CultureInfo.InvariantCulture) + ").",
+    };
 
     /// <inheritdoc/>
     public BootCheck CheckBootBlock(ReadOnlySpan<byte> block)

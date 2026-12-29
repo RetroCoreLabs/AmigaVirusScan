@@ -40,6 +40,7 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 - Knows 3,078 boot blocks by name, 352 of them viruses, and looks at what unknown boot code does.
 - Checks every file on a disk with `xvs.library`, the library Amiga virus killers use. It is not part of the download: the program gets it from Aminet when you say yes.
 - Replaces an infected boot block with a standard one. The old one is saved first.
+- Takes viruses out of infected programs, and deletes files that are nothing but a virus when you say so. The image as it was is always kept.
 
 ![A disk with two infected files, named with their virus.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/infected-files.png)
 
@@ -47,7 +48,7 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## What it does not do
 
-- Infected files are named, not repaired.
+- Some infected files cannot be repaired. They are named and stay as they are.
 - Packed files (`.lha`, `.lzx`, `.dms`, PowerPacker) are not opened.
 - PFS and SFS partitions are not checked.
 - Some viruses and trojans are missed: *no virus found* does not mean *safe*.

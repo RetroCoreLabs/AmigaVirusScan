@@ -109,7 +109,7 @@ Scanning never changes a file.
 
 **In the window:** start `AmigaVirusScan.exe`, drop the folder on it, and press `Scan`.
 
-![The window after scanning a folder with six example disk images. Two need repair and one has infected files.](images/readme/window-light.png)
+![The window after scanning a folder with six example disk images. Three need repair, one of them because of infected files.](images/readme/window-light.png)
 
 ## 4. Read the result
 
@@ -118,10 +118,7 @@ Scanning never changes a file.
 | **Clean**, **Not bootable**, **Known** | Nothing. |
 | **Unknown** | Usually a game's or demo's own loader. Leave it, unless you have a reason not to. |
 | **Suspicious** | Read what the boot code does before you repair. Old virus killers also look like this. |
-| **Virus** | In the boot block: repair it. In files: see below. |
-
-**Infected files** are listed with their names. The programs do not repair them. Take the disk out of
-use, or replace the files from a clean copy.
+| **Virus** | Repair it: [the boot block](#5-clean-a-boot-block) or [the files](#6-clean-infected-files). |
 
 ## 5. Clean a boot block
 
@@ -139,7 +136,26 @@ use, or replace the files from a clean copy.
 Only the first 1024 bytes of the image change. The old ones are saved beside it, as
 `Utilities 3.adf.bootblock.bak`.
 
-## 6. If a game no longer starts
+## 6. Clean infected files
+
+**In the window:** select the disk and press `Repair...`. The question names every file and what happens to it.
+
+![The question before infected files are repaired: one is deleted, two are repaired.](images/readme/repair-files-question.png)
+
+A virus attached to a program is taken out. A file that is nothing but a virus can only be deleted;
+*Repair, delete nothing* leaves it on the disk.
+
+**In a terminal:**
+
+```powershell
+.\amigavirusscan-cli.exe repair "Games 7.adf" --dry-run
+.\amigavirusscan-cli.exe repair "Games 7.adf" --delete-viruses
+```
+
+The whole image as it was is kept beside the new one, as `Games 7.adf.before-repair.bak`. To undo the repair,
+delete the new image and give the old one its name back.
+
+## 7. If a game no longer starts
 
 Many games kept their own loader in the boot block. The virus wrote itself over that loader, so it
 was already gone before the repair. Take the boot block from a clean copy of the same disk:

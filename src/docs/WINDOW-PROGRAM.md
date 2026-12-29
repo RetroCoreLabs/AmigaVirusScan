@@ -41,9 +41,9 @@ with its virus:
 
 - The report below also lists files that could not be read, for example on a damaged disk. Those were
   not checked.
-- Infected files are not repaired. Replace them from a clean copy.
+- `Repair...` takes the viruses out of the files: see [Repairing](#repairing).
 - Files *scrambled by the Saddam virus* cannot be read on an Amiga without the virus. The program
-  unscrambles them in memory to check them; on the disk they stay as they are.
+  unscrambles them in memory to check them; a repair puts them right on the floppy too.
 - A virus inside a packed file (`.lha`, `.dms`, PowerPacker, ...) is not found.
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.
@@ -117,7 +117,22 @@ A disk that has no AmigaDOS file system, as many games do, cannot be opened. The
 
 ## Repairing
 
-The question before a repair:
+**Infected files.** The question names every file, those that will be deleted first:
+
+![The question before infected files are repaired: one is deleted, two are repaired.](images/readme/repair-files-question.png)
+
+| Choice | What happens |
+|---|---|
+| *Repair and delete* | viruses are taken out of programs, and files that are nothing but a virus are deleted |
+| *Repair, delete nothing* | viruses are taken out of programs; the other infected files stay on the disk |
+| *Cancel* | nothing |
+
+A disk that also has an infected boot block gets the standard one at the same time. The whole image as it was is
+always kept beside the new one as `<name>.before-repair.bak`. To undo the repair, delete the new image and give
+the old one its name back. Some files cannot be repaired, for example when they are cut short; the question says so and
+they stay as they are. A tab with the files of the disk is opened again after the repair.
+
+**The boot block.** When only the boot block is concerned, the question is:
 
 ![The question before a repair, with the buttons Install standard boot block, Remove boot code and Cancel.](images/readme/repair-question.png)
 
@@ -127,8 +142,9 @@ The question before a repair:
 | *Remove boot code* | the disk no longer starts by itself; its files stay readable |
 | *Cancel* | nothing |
 
-`Repair all infected...` gives every disk with a virus or suspicious boot code the standard boot
-block, after one question that names the disks.
+`Repair all infected...` takes the viruses out of the files on every disk in the list, and gives every disk with a
+virus or suspicious boot code the standard boot block, after one question for all of them. The question has room
+for 15 lines and says how many more there are; the report of each disk names all its infected files.
 
 The old boot block is saved beside the image as `<name>.bootblock.bak`. To put it back, or to use
 the boot block of a clean copy, choose *Repair > Write boot block from file*. *Repair > Save boot
@@ -147,8 +163,8 @@ block to file* makes such a file from the selected disk.
 | File > Remove from list | `Delete` | takes the selected disk off the list, or every disk in the folder when a folder is selected in the Directory tree; no file is changed |
 | File > Clear list | | empties the list; no file is changed |
 | File > Settings | `Ctrl+,` | opens the Settings tab |
-| Repair > Repair this disk | `Ctrl+R` | replaces the boot block of the selected disk |
-| Repair > Repair all infected disks | | replaces the boot block of every infected disk |
+| Repair > Repair this disk | `Ctrl+R` | takes the viruses out of the files and the boot block of the selected disk |
+| Repair > Repair all infected disks | | does the same for every infected disk in the list |
 | Repair > Write boot block from file | | writes a saved boot block onto the selected disk |
 | Repair > Save boot block to file | | saves the selected disk's boot block |
 | View > Directory | | opens the side panel and goes to the Directory tree |
@@ -187,7 +203,7 @@ The server listens on this computer only and has no login, so any program runnin
 
 ## What it does not do
 
-It does not repair infected files or unpack packed ones. Hard disk partitions with another file system
+It does not unpack packed files, and cannot repair every infected one. Hard disk partitions with another file system
 than AmigaDOS's own (PFS, SFS) are not checked. Compressed images (`.adz`,
-`.adf.gz`) are scanned but not repaired; unpack them first. Files cannot be put onto a disk, changed or
-deleted.
+`.adf.gz`) are scanned but not repaired; unpack them first. Apart from a repair, files on a
+disk cannot be added, changed or deleted.

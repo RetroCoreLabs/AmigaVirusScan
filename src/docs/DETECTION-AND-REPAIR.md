@@ -449,6 +449,8 @@ which files to distrust. It does not change the verdict.
 
 ## 11. Repair
 
+This section is about the boot block; repairing files is in [section 12.6](#126-repairing-files).
+
 A repair replaces the boot block. Only bytes 0..1023 of the image file change; no other byte is
 written. Three things can be written:
 
@@ -604,9 +606,44 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   infected. Among those not named are clean originals and tools, but also some whose file names call
   them trojans.
 
+### 12.6 Repairing files
+
+The steps of `FileRepairer`:
+
+1. **Plan.** Every infected file is worked through in memory; nothing is written.
+   - *Link virus*: `xvsRepairFile` (offset -102) takes the virus out. The result is checked again, because there
+     can be another virus under the first, until the file is clean.
+   - A program that AmigaDOS could load before must still be one afterwards. `AmigaProgram` walks its hunks as the
+     loader does; if anything is wrong, the file is left as it was.
+   - *File virus* and *data virus*: there is nothing to save in the file. It is listed to be deleted, which is
+     done only when the user chose that.
+2. **Change a copy.** The image is copied to a file beside it, and the changes are made there. Protection bits,
+   comment and date of a repaired file stay as they were.
+3. **Compare.** Both disks are read, folder by folder. Every changed file must have the content the plan says,
+   and every other file must be byte for byte the same. If not, the copy is thrown away.
+4. **Swap.** The old image gets the name `<image name>.before-repair.bak` and the copy takes its place. An earlier
+   backup is never overwritten. An error before this point leaves the image as it was.
+
+Some viruses change more on the disk than their own file. That is put back too:
+
+| Virus | What it did | What the repair does |
+|---|---|---|
+| BGS9 | renamed the first program of the start-up script to `A0 A0 A0 20 20 20 A0 20 20 20 A0` (characters that cannot be seen), in `devs` or the main folder, and took its name | deletes the virus and gives the program its name back |
+| Butonic 3.00 | put the line `A0 A0 A0 20 9B 41` in front of `s/startup-sequence`, but left the length in the file's header as it was, so the end of the script is cut off for a reader | takes the line out; the whole script is still in its data block on an Old File System disk |
+| Saddam | scrambled data blocks (section 12.2) | writes the unscrambled blocks back |
+
+If the start-up script starts a deleted file in another way, the program says that the disk may stop there.
+On a hard disk scrambled blocks are not put right, so there a Saddam file stays: without it the scrambled files
+could not be read at all.
+
+Measured on the collection of section 12.5: of 633 link viruses, 616 were taken out and the file was clean
+afterwards. Ten could not be repaired: seven files are cut short and three have a part the library does not know.
+Seven had a file virus under the link virus, so they can only be deleted. No program that could be loaded before
+the repair was broken by it. On three infected floppies the start-up script and the hidden program came back whole.
+
 ## 13. What the tool does not do
 
-- It does not repair infected files.
+- It cannot repair every infected file (section 12.6).
 - It does not unpack packed files (LhA, LZX, DMS, PowerPacker), so a virus inside one is not found.
   The report says how many packed files there were.
 - It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).

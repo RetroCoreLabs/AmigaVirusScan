@@ -72,7 +72,7 @@ public static class FileScanner
 {
     // Real disks are a few levels deep. The limit is for a damaged disk whose folders lead back to
     // themselves.
-    private const int DeepestFolder = 100;
+    internal const int DeepestFolder = 100;
 
     /// <summary>
     /// Told about each file before it is checked.

@@ -48,6 +48,21 @@ public partial class MainWindow : Window
     /// </summary>
     internal const string ClearWord = "Remove boot code";
 
+    /// <summary>
+    /// The button of the repair question when nothing has to be deleted.
+    /// </summary>
+    internal const string RepairWord = "Repair";
+
+    /// <summary>
+    /// The button that also deletes the files that are nothing but a virus.
+    /// </summary>
+    internal const string DeleteWord = "Repair and delete";
+
+    /// <summary>
+    /// The button that repairs what it can and deletes nothing.
+    /// </summary>
+    internal const string KeepWord = "Repair, delete nothing";
+
     internal const string AppTitle = "AmigaVirusScan";
 
     private const string BusyText = "The program is busy adding, scanning or repairing disks. Wait until it is done.";
@@ -729,7 +744,7 @@ public partial class MainWindow : Window
             int withInfectedFiles = 0;
             for (int i = 0; i < scanned.Count; i++)
             {
-                if (scanned[i].NeedsRepair)
+                if (scanned[i].NeedsBootRepair)
                 {
                     needRepair++;
                 }
@@ -1049,14 +1064,32 @@ public partial class MainWindow : Window
     // repairing
     // ---------------------------------------------------------------------------------------
 
-    // "Repair this disk": asks which of the two repairs to do (that question is also the
-    // confirmation), then does it.
+    // "Repair this disk": names what is done with each infected file, or, when it is only about the
+    // boot block, asks which of the two repairs to do. The question is also the confirmation.
     private async Task RepairSelectedAsync()
     {
         DiskRow? row = SelectedRow;
         if (row == null)
         {
             SetError("Select a disk in the list first.");
+            return;
+        }
+
+        if (row.NeedsFileRepair)
+        {
+            RepairPlans? plans = await PlanAsync(new List<DiskRow> { row });
+            if (plans == null)
+            {
+                return;
+            }
+
+            if (plans.Jobs.Count > 0)
+            {
+                await AskAndRepairAsync(plans, "Repair " + row.FileName + "?");
+                return;
+            }
+
+            SetError(plans.Problems.Count > 0 ? plans.Problems[0] : "Nothing in " + row.FileName + " can be repaired. " + string.Join(" ", plans.Notes));
             return;
         }
 
@@ -1078,7 +1111,7 @@ public partial class MainWindow : Window
         {
             text = "This disk is clean: it already has Commodore's standard boot block. There is nothing to repair.\n\n" + text;
         }
-        else if (!row.NeedsRepair)
+        else if (!row.NeedsBootRepair)
         {
             text = "This boot block is NOT known as a virus and does not behave like one. Many games and demos keep their "
                 + "own loader in the boot block; replacing it can stop the disk from starting.\n\n" + text;
@@ -1103,11 +1136,11 @@ public partial class MainWindow : Window
             Action = answer == InstallWord ? RepairAction.InstallStandard : RepairAction.MakeNotBootable,
             Backup = backup,
         };
-        await RepairAsync(new List<DiskRow> { row }, options);
+        await RepairAsync(new List<RepairJob> { new RepairJob(row) { Boot = options } });
     }
 
-    // "Repair all infected disks": every disk with a virus or suspicious boot code gets the
-    // standard boot block, after one confirmation that names them.
+    // "Repair all infected disks": every infected file on every disk, and the standard boot block for each
+    // disk with a virus or suspicious boot code, after one question that names them.
     private async Task RepairAllAsync()
     {
         List<DiskRow> infected = new List<DiskRow>();
@@ -1126,7 +1159,8 @@ public partial class MainWindow : Window
                 continue;
             }
 
-            if (row.Result!.Container != AdfContainer.Plain)
+            // A hard disk has no boot block result, and is plain.
+            if (row.Result != null && row.Result.Container != AdfContainer.Plain)
             {
                 notPlain++;
             }
@@ -1146,40 +1180,191 @@ public partial class MainWindow : Window
             return;
         }
 
-        bool backup = UiSettings.Instance.KeepBackup;
-        List<string> names = new List<string>();
-        int named = Math.Min(infected.Count, 15);
-        for (int i = 0; i < named; i++)
-        {
-            names.Add(infected[i].FileName + "  (" + infected[i].Found + ")");
-        }
-
-        if (named < infected.Count)
-        {
-            names.Add("... and " + (infected.Count - named).ToString(CultureInfo.InvariantCulture) + " more");
-        }
-
-        string word = "Repair " + Count(infected.Count, "disk", "disks");
-        bool yes = await Dialogs.ConfirmAsync(this, new DialogRequest
-        {
-            AppName = AppTitle,
-            Kind = DialogKind.Question,
-            Heading = "Replace the boot block of " + Count(infected.Count, "disk", "disks") + "?",
-            Text = "Each gets Commodore's standard boot block. Only the first 1024 bytes of each file are changed. "
-                + (backup
-                    ? "Each old boot block is saved beside its image as <name>" + BootBlockRepairer.BackupSuffix + "."
-                    : "No backup is kept (switched off in Settings): the old boot blocks cannot be brought back.")
-                + (notPlain == 0 ? string.Empty : "\n\n" + Count(notPlain, "image is", "images are") + " left alone: only plain ADF files are changed, not compressed or extended ones."),
-            Items = names,
-            Buttons = [word],
-            Danger = !backup,
-        });
-        if (!yes)
+        RepairPlans? plans = await PlanAsync(infected);
+        if (plans == null)
         {
             return;
         }
 
-        await RepairAsync(infected, new RepairOptions { Action = RepairAction.InstallStandard, Backup = backup });
+        if (plans.Jobs.Count == 0)
+        {
+            SetError(plans.Problems.Count > 0 ? plans.Problems[0] : "Nothing can be repaired. " + string.Join(" ", plans.Notes));
+            return;
+        }
+
+        await AskAndRepairAsync(
+            plans,
+            "Repair " + Count(plans.Jobs.Count, "disk", "disks") + "?",
+            notPlain == 0 ? string.Empty : "\n\n" + Count(notPlain, "image is", "images are") + " left alone: only plain ADF files are changed, not compressed or extended ones.");
+    }
+
+    // Reads the infected files of the disks and works out what can be done. Changes nothing. Null when it could not be started.
+    private async Task<RepairPlans?> PlanAsync(List<DiskRow> rows)
+    {
+        if (_busy)
+        {
+            SetError(BusyText);
+            return null;
+        }
+
+        IVirusLibrary? library = _library;
+        SetBusy(true);
+        Frame.StatusText = "Looking at the infected files...";
+        try
+        {
+            return await Task.Run(() => PlanAll(rows, library, UiSettings.Instance.KeepBackup));
+        }
+        finally
+        {
+            SetBusy(false);
+            Frame.StatusText = string.Empty;
+        }
+    }
+
+    private static RepairPlans PlanAll(List<DiskRow> rows, IVirusLibrary? library, bool backup)
+    {
+        RepairPlans plans = new RepairPlans();
+        for (int i = 0; i < rows.Count; i++)
+        {
+            DiskRow row = rows[i];
+            RepairJob job = new RepairJob(row);
+            string before = rows.Count == 1 ? string.Empty : row.FileName + " ";
+            if (row.NeedsBootRepair)
+            {
+                job.Boot = new RepairOptions { Action = RepairAction.InstallStandard, Backup = backup };
+                plans.Lines.Add("New boot block: " + before + "(" + row.Result!.Title + ")");
+            }
+
+            if (row.NeedsFileRepair)
+            {
+                try
+                {
+                    job.Files = FileRepairer.Plan(row.Path, library ?? throw new RepairException("The virus library is not loaded."));
+                }
+                catch (Exception ex) when (IsRepairError(ex))
+                {
+                    plans.Problems.Add(row.FileName + " was not repaired: " + ex.Message);
+                }
+            }
+
+            if (job.Files != null)
+            {
+                for (int j = 0; j < job.Files.Items.Count; j++)
+                {
+                    FileRepairItem item = job.Files.Items[j];
+                    string line = before + item.ShownPath + " (" + item.Virus + ")";
+                    switch (item.Step)
+                    {
+                        case FileRepairStep.Delete:
+                            // What cannot be undone on the disk is read first.
+                            plans.Lines.Insert(plans.Deletes++, "Delete: " + line);
+                            break;
+                        case FileRepairStep.TakeOut:
+                            plans.Lines.Add("Repair: " + line);
+                            break;
+                        default:
+                            plans.Lines.Add("Stays: " + line);
+                            break;
+                    }
+
+                    if (item.Note.Length > 0)
+                    {
+                        plans.Notes.Add(before + item.ShownPath + ": " + item.Note);
+                    }
+                }
+
+                if (job.Files.ScrambledBlocks > 0)
+                {
+                    plans.Lines.Add("Unscramble: " + before + Count(job.Files.ScrambledBlocks, "block", "blocks") + " scrambled by the Saddam virus");
+                }
+            }
+
+            // Whether there is anything left to do when nothing may be deleted.
+            plans.HasOtherWork |= job.Boot != null || job.Files?.HasWork(deleteViruses: false) == true;
+            if (job.Boot != null || job.Files?.HasWork(deleteViruses: true) == true)
+            {
+                plans.Jobs.Add(job);
+            }
+        }
+
+        return plans;
+    }
+
+    // One question for all of it. The list names the files, the ones to be deleted first; the deleting has a button of its own.
+    private async Task AskAndRepairAsync(RepairPlans plans, string heading, string remark = "")
+    {
+        // The question does not scroll; more would push its buttons off a small screen.
+        const int MostLines = 15;
+        const int MostNotes = 5;
+        List<string> lines = plans.Lines;
+        if (lines.Count > MostLines)
+        {
+            int more = lines.Count - MostLines;
+            lines = lines.GetRange(0, MostLines);
+            lines.Add("... and " + more.ToString(CultureInfo.InvariantCulture) + " more");
+        }
+
+        List<string> notes = plans.Notes;
+        if (notes.Count > MostNotes)
+        {
+            int more = notes.Count - MostNotes;
+            notes = notes.GetRange(0, MostNotes);
+            notes.Add("... and " + more.ToString(CultureInfo.InvariantCulture) + " more remarks");
+        }
+
+        bool files = false;
+        bool boot = false;
+        for (int i = 0; i < plans.Jobs.Count; i++)
+        {
+            files |= plans.Jobs[i].Files != null;
+            boot |= plans.Jobs[i].Boot != null;
+        }
+
+        bool bootLost = boot && !UiSettings.Instance.KeepBackup;
+        List<string> text = new List<string>();
+        if (files)
+        {
+            text.Add("The whole image as it was is kept beside the new one as <name>" + FileRepairer.BackupSuffix + ".");
+        }
+
+        if (boot)
+        {
+            text.Add(bootLost ? "The old boot block is not kept by itself (switched off in Settings)."
+                : "The old boot block is saved as <name>" + BootBlockRepairer.BackupSuffix + ".");
+        }
+
+        if (plans.Deletes > 0)
+        {
+            // Without other work the only choice is to delete or not, and Cancel is the not.
+            text.Add("A file that is nothing but a virus can only be deleted."
+                + (plans.HasOtherWork ? " \"" + KeepWord + "\" leaves those files on the disk." : string.Empty));
+        }
+
+        text.AddRange(notes);
+        text.AddRange(plans.Problems);
+        string[] buttons = plans.Deletes == 0 ? [RepairWord] : plans.HasOtherWork ? [DeleteWord, KeepWord] : [DeleteWord];
+
+        string? answer = await Dialogs.AskAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = heading,
+            Text = string.Join("\n", text) + remark,
+            Items = lines,
+            Buttons = buttons,
+            Danger = bootLost,
+        });
+        if (answer == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < plans.Jobs.Count; i++)
+        {
+            plans.Jobs[i].DeleteViruses = answer == DeleteWord;
+        }
+
+        await RepairAsync(plans.Jobs);
     }
 
     // "Write boot block from file": puts the 1024 bytes of a file (a backup, or the boot block of
@@ -1240,9 +1425,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        await RepairAsync(
-            new List<DiskRow> { row },
-            new RepairOptions { Action = RepairAction.WriteFromFile, BootBlockFile = file, Backup = backup });
+        await RepairAsync(new List<RepairJob>
+        {
+            new RepairJob(row) { Boot = new RepairOptions { Action = RepairAction.WriteFromFile, BootBlockFile = file, Backup = backup } },
+        });
     }
 
     // "Save boot block to file": writes the selected disk's 1024 bytes to a new file.
@@ -1299,7 +1485,7 @@ public partial class MainWindow : Window
 
         if (row.IsHardDisk)
         {
-            whyNot = row.FileName + " is a hard disk. Only the boot block of floppies is repaired; infected files are shown, not repaired.";
+            whyNot = row.FileName + " is a hard disk. It has no floppy boot block, and no infected files were found on it.";
             return false;
         }
 
@@ -1319,7 +1505,7 @@ public partial class MainWindow : Window
         return true;
     }
 
-    private async Task RepairAsync(List<DiskRow> rows, RepairOptions options)
+    private async Task RepairAsync(List<RepairJob> jobs)
     {
         if (_busy)
         {
@@ -1327,14 +1513,50 @@ public partial class MainWindow : Window
             return;
         }
 
+        // The tab of a disk shows the old files, and holds a hard disk image open. It is closed and opened again.
+        string? inFront = Tabs.SelectedKey;
+        List<(string Path, string Folder)> open = new List<(string Path, string Folder)>();
+        for (int i = 0; i < jobs.Count; i++)
+        {
+            if (jobs[i].Files == null || !_diskPages.TryGetValue(jobs[i].Row.Path, out DiskPage? page))
+            {
+                continue;
+            }
+
+            if (page.IsCopying)
+            {
+                SetError("Files are being copied from " + jobs[i].Row.FileName + ". Repair it when that is done.");
+                return;
+            }
+
+            open.Add((jobs[i].Row.Path, page.Folder));
+        }
+
+        for (int i = 0; i < open.Count; i++)
+        {
+            Tabs.Close(DiskTabStart + open[i].Path);
+        }
+
         SetBusy(true);
         Frame.StatusText = "Repairing...";
         try
         {
             bool checkFiles = UiSettings.Instance.CheckFiles;
-            RepairOutcome outcome = await Task.Run(() => RepairAll(rows, options, new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner)));
+            RepairOutcome outcome = await Task.Run(() => RepairAll(jobs, new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner)));
             Merge(outcome.Rows);
             Refresh();
+            for (int i = 0; i < open.Count; i++)
+            {
+                if (FindRow(open[i].Path) is DiskRow again)
+                {
+                    await OpenDiskAsync(again, open[i].Folder, null);
+                }
+            }
+
+            if (open.Count > 0 && inFront != null)
+            {
+                Tabs.Show(inFront);
+            }
 
             if (outcome.Failures.Count > 0)
             {
@@ -1342,15 +1564,13 @@ public partial class MainWindow : Window
                     + (outcome.Failures.Count == 1 ? string.Empty : "  (and " + Count(outcome.Failures.Count - 1, "more disk", "more disks") + " failed)"));
             }
 
-            if (outcome.Repaired == 1 && rows.Count == 1 && outcome.Last != null)
+            if (outcome.Repaired > 0)
             {
-                Frame.StatusText = "Repaired " + rows[0].FileName + ". " + outcome.Last.Summary
-                    + (outcome.Last.BackupPath == null ? string.Empty : " Old boot block saved as " + Path.GetFileName(outcome.Last.BackupPath) + ".");
+                Frame.StatusText = "Repaired " + (jobs.Count == 1 ? jobs[0].Row.FileName : Count(outcome.Repaired, "disk", "disks")) + "." + outcome.Told();
             }
-            else if (outcome.Repaired > 0)
+            else
             {
-                Frame.StatusText = "Repaired " + Count(outcome.Repaired, "disk", "disks") + "."
-                    + (options.Backup ? " The old boot blocks are saved beside the images." : string.Empty);
+                Frame.StatusText = string.Empty;
             }
         }
         finally
@@ -1361,27 +1581,77 @@ public partial class MainWindow : Window
 
     // Runs on a background thread: repairs each disk and scans it again, so the list shows what
     // is in the file NOW and not what the repair meant to write.
-    private static RepairOutcome RepairAll(List<DiskRow> rows, RepairOptions options, DiskScanner scanner)
+    private static RepairOutcome RepairAll(List<RepairJob> jobs, DiskScanner scanner)
     {
         RepairOutcome outcome = new RepairOutcome();
-        for (int i = 0; i < rows.Count; i++)
+        for (int i = 0; i < jobs.Count; i++)
         {
-            string path = rows[i].Path;
+            RepairJob job = jobs[i];
+            string path = job.Row.Path;
             try
             {
-                AdfImage image = AdfImage.Load(path);
-                outcome.Last = BootBlockRepairer.Repair(image, options);
+                // The files first: the image that is kept then has the old boot block in it too.
+                if (job.Files != null && job.Files.HasWork(job.DeleteViruses))
+                {
+                    FileRepairResult done = FileRepairer.Repair(job.Files, job.DeleteViruses);
+                    outcome.TakenOut += done.TakenOut.Count;
+                    outcome.Deleted += done.Deleted.Count;
+                    outcome.Unscrambled += done.ScrambledBlocks;
+                    outcome.ImageBackup = done.BackupPath;
+                    outcome.ImagesKept++;
+                }
+
+                if (job.Boot != null)
+                {
+                    RepairResult done = BootBlockRepairer.Repair(AdfImage.Load(path), job.Boot);
+                    outcome.BootSummary = done.Summary;
+                    outcome.BootBackup = done.BackupPath;
+                    outcome.BootBlocks++;
+                }
+
                 outcome.Repaired++;
             }
-            catch (Exception ex) when (ex is RepairException or AdfFormatException or IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (IsRepairError(ex))
             {
-                outcome.Failures.Add(rows[i].FileName + " was not repaired: " + ex.Message);
+                outcome.Failures.Add(job.Row.FileName + " was not repaired: " + ex.Message);
             }
 
             outcome.Rows.Add(ScanOne(scanner, path, null));
         }
 
         return outcome;
+    }
+
+    private static bool IsRepairError(Exception error)
+        => error is RepairException or AdfFormatException or VirusLibraryException or IOException or InvalidDataException or UnauthorizedAccessException;
+
+    // One disk and what is to be done with it.
+    private sealed class RepairJob(DiskRow row)
+    {
+        public DiskRow Row { get; } = row;
+
+        public FileRepairPlan? Files { get; set; }
+
+        public bool DeleteViruses { get; set; }
+
+        public RepairOptions? Boot { get; set; }
+    }
+
+    // What can be done with a number of disks, and the lines that say it.
+    private sealed class RepairPlans
+    {
+        public List<RepairJob> Jobs { get; } = new();
+
+        public List<string> Lines { get; } = new();
+
+        // What else happens to a file, or why nothing does.
+        public List<string> Notes { get; } = new();
+
+        public List<string> Problems { get; } = new();
+
+        public int Deletes { get; set; }
+
+        public bool HasOtherWork { get; set; }
     }
 
     // What a run of repairs gave.
@@ -1393,6 +1663,40 @@ public partial class MainWindow : Window
 
         public int Repaired { get; set; }
 
-        public RepairResult? Last { get; set; }
+        public int TakenOut { get; set; }
+
+        public int Deleted { get; set; }
+
+        public int Unscrambled { get; set; }
+
+        public int ImagesKept { get; set; }
+
+        public int BootBlocks { get; set; }
+
+        public string? ImageBackup { get; set; }
+
+        public string? BootSummary { get; set; }
+
+        public string? BootBackup { get; set; }
+
+        // The end of the status line: what was done, and where the old things are.
+        public string Told()
+        {
+            string text = BootBlocks == 1 && Repaired == 1 ? " " + BootSummary : string.Empty;
+            text += TakenOut == 0 ? string.Empty : " Virus taken out of " + Count(TakenOut, "file", "files") + ".";
+            text += Deleted == 0 ? string.Empty : " " + Count(Deleted, "virus file", "virus files") + " deleted.";
+            text += Unscrambled == 0 ? string.Empty : " " + Count(Unscrambled, "scrambled block", "scrambled blocks") + " put right.";
+            if (ImagesKept > 0)
+            {
+                text += ImagesKept == 1 ? " Old image kept as " + Path.GetFileName(ImageBackup) + "." : " The old images are kept beside the new ones.";
+            }
+
+            if (BootBackup != null)
+            {
+                text += BootBlocks == 1 ? " Old boot block saved as " + Path.GetFileName(BootBackup) + "." : " The old boot blocks are saved beside the images.";
+            }
+
+            return text;
+        }
     }
 }

@@ -1,7 +1,7 @@
 # amigavirusscan-cli
 
-A command-line program that finds viruses in Amiga floppy and hard disk images, and removes boot block
-viruses from floppies.
+A command-line program that finds viruses in Amiga floppy and hard disk images, and removes them
+from boot blocks and files.
 
 You need it when there are too many images to look at by hand, or when a script should check them.
 

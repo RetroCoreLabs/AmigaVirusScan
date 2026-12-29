@@ -138,6 +138,15 @@ public sealed class WindowPictures
         Picture(host.Window, folder, theme + "-about");
         host.Window.RunCommand("ui.settings.cancel");
 
+        // The question for a disk with a file to delete. The disk is taken off the list again.
+        string both = host.WriteFloppyWithFiles("Games 7.adf", infected: true, virusFile: true);
+        host.Scan(both);
+        host.Window.Commands["ui.disk.select"].Invoke([both]);
+        host.Window.RunCommand("ui.repair.start");
+        Picture(host.Question(), folder, theme + "-repair-files");
+        host.Answer("Cancel");
+        host.Window.RunCommand("ui.disk.remove");
+
         host.Window.Width = host.Window.MinWidth;
         host.Window.Height = host.Window.MinHeight;
         Picture(host.Window, folder, theme + "-smallest");

@@ -114,6 +114,11 @@ public sealed class DiskScanResult
     /// repaired.
     /// </summary>
     public bool NeedsBootRepair => Boot?.NeedsRepair == true;
+
+    /// <summary>
+    /// <see langword="true"/> when a file on the disk is infected, or was scrambled by the Saddam virus.
+    /// </summary>
+    public bool NeedsFileRepair => InfectedFiles > 0 || Files?.Scrambled > 0;
 }
 
 /// <summary>

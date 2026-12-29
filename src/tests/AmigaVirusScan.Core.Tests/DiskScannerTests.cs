@@ -359,13 +359,13 @@ public sealed class DiskScannerTests
     }
 
     // The files of a new hard disk are on the first level, or in its first partition.
-    private static string Root(IFileSystemDriver disk)
+    internal static string Root(IFileSystemDriver disk)
     {
         DirectoryEntry[] entries = disk.ListDirectory("/");
         return entries.Length > 0 && entries[0].Metadata.IsDirectory ? "/" + entries[0].Name : string.Empty;
     }
 
-    private static byte[] HardDisk(Fill fill)
+    internal static byte[] HardDisk(Fill fill)
     {
         AmigaHardDiskDriverProvider provider = new();
         BlankImageLayout layout = provider.BlankLayouts[0];
@@ -408,7 +408,22 @@ public sealed class DiskScannerTests
                 throw new VirusLibraryException("the library stopped");
             }
 
+            // A file that is a virus as a whole; the rest of the line is its name.
+            if (content.StartsWith("VIRUS:"u8))
+            {
+                return new FileCheck(AmigaFileKind.FileVirus, System.Text.Encoding.ASCII.GetString(content[6..]).Split('\n')[0]);
+            }
+
             return content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+        }
+
+        // The word is taken out, which leaves a clean file.
+        public FileRepair RepairFile(ReadOnlySpan<byte> content)
+        {
+            int at = content.IndexOf("BAD"u8);
+            return at < 0
+                ? new FileRepair(null, "Data file", "There is no virus in it.")
+                : new FileRepair([.. content[..at], .. content[(at + 3)..]], "Example Virus", string.Empty);
         }
 
         public BootCheck CheckBootBlock(ReadOnlySpan<byte> block) => new(block.IndexOf("BAD"u8) >= 0, "Example Virus");

@@ -110,11 +110,11 @@ first start, the command-line program does it with `library download` (103 KB, o
 The library is Amiga machine code. It runs unchanged on an emulated 68020 processor inside
 AmigaVirusScan, where it can reach nothing on your PC. [How that works](src/docs/DETECTION-AND-REPAIR.md#12-viruses-in-files).
 
-Infected files are reported, not repaired: replace them from a clean copy.
+A repair takes viruses out of files too: [what a repair does](#what-a-repair-does).
 
 ## What a repair does
 
-A repair changes only the first 1024 bytes of the image file. The old boot block is saved beside
+**The boot block.** Only the first 1024 bytes of the image file change. The old boot block is saved beside
 the image as `<name>.bootblock.bak`, and the new one is read back and compared after writing.
 
 - **A normal AmigaDOS disk** (Workbench, a utility disk) is fully restored: a standard boot block
@@ -123,6 +123,18 @@ the image as `<name>.bootblock.bak`, and the new one is read back and compared a
   it. The repair removes the virus; it cannot bring the game's loader back. That has to come from
   a clean copy of the same disk (`extract` its boot block, then `repair --from`).
 - By default only *Virus* and *Suspicious* boot blocks are replaced. `--force` replaces any.
+
+**Files on the disk.** The program names every file and what happens to it before it changes anything:
+
+- **A virus attached to a program** is taken out, and the program stays. Of 633 such files in a research
+  collection, 616 came out clean.
+- **A file that is nothing but a virus** can only be deleted. That is a choice of its own: the button
+  *Repair and delete*, or `--delete-viruses` on the command line.
+- **What the virus changed on the disk** is put back when it can be: the program that BGS9 hid and took the
+  place of, the line that Butonic 3.00 put in the start-up script, and blocks that Saddam scrambled.
+- **The whole image as it was** is always kept, as `<name>.before-repair.bak`.
+
+[How that works](src/docs/DETECTION-AND-REPAIR.md#126-repairing-files).
 
 ## Status
 
@@ -138,7 +150,7 @@ Version 0.2.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 259 automatic tests on Windows: 159 for the scanner, 23 for the command line, 77 for the window. They run on Linux
+- 278 automatic tests on Windows: 171 for the scanner, 26 for the command line, 81 for the window. They run on Linux
   and the Mac too, apart from the few that are about one system.
 
 ## How this code was written
@@ -219,7 +231,7 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 
 ## Current limitations
 
-- **Infected files are named, not repaired.**
+- **Not every infected file can be repaired.** Some are cut short or damaged. They are named and stay as they are.
 - **Packed files** (`.lha`, `.lzx`, `.dms`, PowerPacker) are not unpacked, so a virus inside one is not found.
 - **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.

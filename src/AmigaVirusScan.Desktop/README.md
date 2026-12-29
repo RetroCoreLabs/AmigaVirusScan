@@ -1,7 +1,7 @@
 # AmigaVirusScan
 
-A window program that finds viruses in Amiga floppy and hard disk images, and removes boot block
-viruses from floppies.
+A window program that finds viruses in Amiga floppy and hard disk images, and removes them
+from boot blocks and files.
 
 You need it when you want to see what is on your disks: which are infected, what is in a boot block,
 and what a repair would do before it is done.

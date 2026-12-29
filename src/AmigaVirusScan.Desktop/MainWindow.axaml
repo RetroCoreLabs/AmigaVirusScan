@@ -120,8 +120,8 @@
                     <Button Content="Scan again" Tag="ui.scan.again" ToolTip.Tip="Read every file in the list again (F5)"/>
                     <Button Name="OpenButton" Content="Open disk" Tag="ui.disk.open" ToolTip.Tip="Show the files of the selected disk in a tab (Enter)"/>
                     <Border Classes="divider" Width="1" Margin="4,2"/>
-                    <Button Name="RepairButton" Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Replace the boot block of the selected disk (Ctrl+R)"/>
-                    <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Replace the boot block of every disk with a virus or suspicious boot code in it"/>
+                    <Button Name="RepairButton" Classes="accent" Content="Repair..." Tag="ui.repair.start" ToolTip.Tip="Take the viruses out of the selected disk: its files and its boot block (Ctrl+R)"/>
+                    <Button Content="Repair all infected..." Tag="ui.repair.all" ToolTip.Tip="Take the viruses out of the files and boot blocks of every disk in the list"/>
                     <!-- Shown while disks are added, scanned or repaired. -->
                     <ProgressBar Name="BusyBar" IsIndeterminate="True" IsVisible="False" Width="120" VerticalAlignment="Center"/>
                 </WrapPanel>

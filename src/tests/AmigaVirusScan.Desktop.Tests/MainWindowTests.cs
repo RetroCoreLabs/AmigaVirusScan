@@ -248,11 +248,86 @@ public sealed class MainWindowTests
         host.Scan(host.Folder);
 
         host.Window.RunCommand("ui.repair.all");
-        host.Answer("Repair 2 disks");
+        Assert.That(host.Question().Heading, Is.EqualTo("Repair 2 disks?"));
+        host.Answer(MainWindow.RepairWord);
 
         Assert.That(Verdict(host, "bad1.adf"), Is.EqualTo("CLEAN"));
         Assert.That(Verdict(host, "bad2.adf"), Is.EqualTo("CLEAN"));
         Assert.That(File.ReadAllBytes(game), Is.EqualTo(gameBefore), "a game's own loader is left alone");
+    }
+
+    [AvaloniaTest]
+    public void Repair_takes_the_viruses_out_of_the_files_and_keeps_the_old_image()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteFloppyWithFiles("bad.adf", infected: true);
+        byte[] before = File.ReadAllBytes(path);
+        host.Scan(path);
+
+        host.Window.RunCommand("ui.repair.start");
+        Assert.That(host.Question().Items(), Does.Contain("Repair: /C/Dir (Example Virus)").And.Contain("Repair: /C/Copy (Example Virus)"));
+        host.Answer(MainWindow.RepairWord);
+
+        Assert.That(host.Window.Frame.ErrorMessage ?? string.Empty, Is.Empty);
+        Assert.That(host.Window.Rows[0].HasInfectedFiles, Is.False);
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("Virus taken out of 2 files").And.Contain("bad.adf.before-repair.bak"));
+        Assert.That(File.ReadAllBytes(path + FileRepairer.BackupSuffix), Is.EqualTo(before));
+    }
+
+    [AvaloniaTest]
+    public void A_file_that_is_a_virus_is_deleted_only_with_the_button_that_says_so()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteFloppyWithFiles("bad.adf", infected: true, virusFile: true);
+        host.Scan(path);
+
+        host.Window.RunCommand("ui.repair.start");
+        Assert.That(host.Question().Items()[0], Is.EqualTo("Delete: /Virus (Example)"), "deleting is named first");
+        host.Answer(MainWindow.KeepWord);
+        Assert.That(host.Window.Rows[0].InfectedFiles, Has.Count.EqualTo(1));
+
+        host.Window.RunCommand("ui.repair.start");
+        host.Answer(MainWindow.DeleteWord);
+        Assert.That(host.Window.Rows[0].HasInfectedFiles, Is.False);
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("1 virus file deleted"));
+    }
+
+    [AvaloniaTest]
+    public void Repair_all_repairs_floppies_and_hard_disks()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        host.Scan(host.WriteFloppyWithFiles("bad.adf", infected: true), host.WriteHardDisk("bad.hdf", infected: true), host.WriteSuspicious("boot.adf"));
+
+        host.Window.RunCommand("ui.repair.all");
+        host.Answer(MainWindow.RepairWord);
+
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.That(host.Window.Rows[i].NeedsRepair, Is.False, host.Window.Rows[i].FileName);
+        }
+    }
+
+    // The tab holds a hard disk image open, and shows the files as they were.
+    [AvaloniaTest]
+    public void An_open_disk_tab_shows_the_repaired_files()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteHardDisk("bad.hdf", infected: true);
+        host.Scan(path);
+        host.Window.RunCommand("ui.disk.open");
+        WindowHost.Until(() => host.Window.CurrentDisk != null, "the disk tab");
+        DiskPage old = host.Window.CurrentDisk!;
+
+        host.Window.RunCommand("ui.repair.start");
+        host.Answer(MainWindow.RepairWord);
+
+        Assert.That(host.Window.Frame.ErrorMessage ?? string.Empty, Is.Empty);
+        Assert.That(host.Window.Rows[0].HasInfectedFiles, Is.False);
+        WindowHost.Until(() => host.Window.CurrentDisk != null && host.Window.CurrentDisk != old, "the tab to open again");
     }
 
     [AvaloniaTest]
@@ -356,7 +431,8 @@ public sealed class MainWindowTests
         Assert.That(row.IsFault, Is.True);
         Assert.That(row.FilesText, Is.EqualTo("4, 2 infected"));
         Assert.That(row.Report(), Does.Contain("/C/Dir").And.Contain("/C/Copy").And.Contain("Example Virus"));
-        Assert.That(row.NeedsRepair, Is.False, "the boot block is fine, and files are not repaired");
+        Assert.That(row.NeedsBootRepair, Is.False, "the boot block is fine");
+        Assert.That(row.NeedsRepair, Is.True, "but its files are not");
         Assert.That(host.Window.Rows[1].VerdictWord, Is.EqualTo("NO VIRUS"));
         Assert.That(host.Window.Rows[1].IsGood, Is.True);
         Assert.That(host.Window.Frame.StatusText, Does.Contain("1 with infected files"));
@@ -365,7 +441,7 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaTest]
-    public void A_hard_disk_is_never_repaired_and_without_the_library_not_called_clean()
+    public void A_hard_disk_is_without_the_library_not_called_clean_and_has_nothing_to_repair()
     {
         using WindowHost host = new WindowHost();
         string hard = host.WriteHardDisk("disk.hdf", infected: true);

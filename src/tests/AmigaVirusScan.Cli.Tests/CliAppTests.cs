@@ -251,7 +251,7 @@ public sealed class CliAppTests
         JsonElement disk = document.RootElement[0];
         Assert.That(disk.GetProperty("verdict").GetString(), Is.EqualTo("Virus"));
         Assert.That(disk.GetProperty("bootVerdict").GetString(), Is.Not.EqualTo("Virus"));
-        Assert.That(disk.GetProperty("needsRepair").GetBoolean(), Is.False);
+        Assert.That(disk.GetProperty("needsRepair").GetBoolean(), Is.True);
         Assert.That(disk.GetProperty("infectedFiles")[0].GetProperty("path").GetString(), Is.EqualTo("/Tool"));
         Assert.That(disk.GetProperty("infectedFiles")[0].GetProperty("readAbout").GetString(), Is.EqualTo("https://vht-dk.dk/amiga/desc/virus.htm"));
     }
@@ -299,13 +299,57 @@ public sealed class CliAppTests
     }
 
     [Test]
-    public void Repair_leaves_a_hard_disk_alone()
+    public void Repair_takes_the_virus_out_of_a_file_and_keeps_the_old_image()
     {
-        string path = Path.Combine(_folder, "disk.hdf");
-        File.WriteAllBytes(path, new byte[1000]);
+        string path = WriteFloppyWithFile("disk.adf", "/Tool", "one BAD"u8.ToArray());
+        byte[] old = File.ReadAllBytes(path);
 
-        Assert.That(Run("repair", path, "--force"), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(RunWithLibrary("repair", path, "--dry-run"), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_out.ToString(), Does.Contain("WOULD REPAIR").And.Contain("/Tool: Example Virus will be taken out."));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(old));
+
+        Assert.That(RunWithLibrary("repair", path), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_out.ToString(), Does.Contain("/Tool: Example Virus taken out.").And.Contain("NOT BOOTABLE"));
+        Assert.That(File.ReadAllBytes(path + ".before-repair.bak"), Is.EqualTo(old));
+        Assert.That(RunWithLibrary("scan", path), Is.EqualTo(CliApp.ExitClean));
+    }
+
+    [Test]
+    public void Repair_deletes_a_file_that_is_the_virus_only_when_told_to()
+    {
+        string path = WriteFloppyWithFile("disk.adf", "/Tool", "VIRUS:Example"u8.ToArray());
+        byte[] old = File.ReadAllBytes(path);
+
+        Assert.That(RunWithLibrary("repair", path), Is.EqualTo(CliApp.ExitFound));
+        Assert.That(_out.ToString(), Does.Contain("LEFT ALONE").And.Contain("can only be deleted").And.Contain("--delete-viruses"));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(old));
+
+        Assert.That(RunWithLibrary("repair", path, "--delete-viruses"), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(_out.ToString(), Does.Contain("/Tool: the whole file is Example, deleted."));
+        Assert.That(RunWithLibrary("scan", path), Is.EqualTo(CliApp.ExitClean));
+    }
+
+    [Test]
+    public void Repair_with_boot_only_leaves_the_files_as_they_are()
+    {
+        string path = WriteFloppyWithFile("disk.adf", "/Tool", "BAD"u8.ToArray());
+        byte[] old = File.ReadAllBytes(path);
+
+        Assert.That(RunWithLibrary("repair", path, "--boot-only"), Is.EqualTo(CliApp.ExitClean));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(old));
+    }
+
+    [Test]
+    public void Repair_leaves_a_hard_disk_without_infected_files_alone()
+    {
+        AmigaHardDiskDriverProvider provider = new();
+        string path = Path.Combine(_folder, "disk.hdf");
+        byte[] image = provider.CreateBlank(provider.BlankLayouts[0].Id, new Dictionary<string, string>());
+        File.WriteAllBytes(path, image);
+
+        Assert.That(RunWithLibrary("repair", path, "--force"), Is.EqualTo(CliApp.ExitClean));
         Assert.That(_out.ToString(), Does.Contain("LEFT ALONE"));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(image));
     }
 
     // Only with the real library: AMIGAVIRUSSCAN_VIRUS_LIBRARY names a folder with xvslibrary.lha.
@@ -352,7 +396,18 @@ public sealed class CliAppTests
         public int LargestFile => 1_000_000;
 
         public FileCheck CheckFile(ReadOnlySpan<byte> content)
-            => content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+            // A file that starts with VIRUS: is a virus as a whole; the rest of the line is its name.
+            => content.StartsWith("VIRUS:"u8) ? new FileCheck(AmigaFileKind.FileVirus, System.Text.Encoding.ASCII.GetString(content[6..]).Split('\n')[0])
+                : content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+
+        // The word is taken out, which leaves a clean file.
+        public FileRepair RepairFile(ReadOnlySpan<byte> content)
+        {
+            int at = content.IndexOf("BAD"u8);
+            return at < 0
+                ? new FileRepair(null, "Data file", "There is no virus in it.")
+                : new FileRepair([.. content[..at], .. content[(at + 3)..]], "Example Virus", string.Empty);
+        }
 
         public BootCheck CheckBootBlock(ReadOnlySpan<byte> block) => new BootCheck(false, "Unknown");
     }

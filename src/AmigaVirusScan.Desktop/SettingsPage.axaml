@@ -25,7 +25,7 @@
                           Content="Save the old boot block before a repair"
                           IsCheckedChanged="OnTickChanged"/>
                 <TextBlock Classes="help" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"
-                           Text="The old 1024 bytes are saved beside the image as &lt;name&gt;.bootblock.bak. An earlier backup is never overwritten. The backup can be put back with Repair &gt; Write boot block from file."/>
+                           Text="The old 1024 bytes are saved beside the image as &lt;name&gt;.bootblock.bak. An earlier backup is never overwritten. The backup can be put back with Repair &gt; Write boot block from file. When files on a disk are repaired, the whole image as it was is always kept as &lt;name&gt;.before-repair.bak."/>
             </StackPanel>
         </frame:SettingsSection>
     </frame:SettingsTab>

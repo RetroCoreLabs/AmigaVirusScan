@@ -6,6 +6,7 @@
 //
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using AmigaVirusScan.Core;
@@ -29,6 +30,7 @@ namespace AmigaVirusScan.Core.Tests;
 public sealed class FileSamplesTests
 {
     private readonly StringBuilder _lines = new();
+    private readonly List<byte[]> _linkViruses = [];
     private int _files;
     private int _stopped;
 
@@ -61,6 +63,41 @@ public sealed class FileSamplesTests
         TestContext.Out.WriteLine(_files + " files, report in " + report);
         Assert.That(_files, Is.GreaterThan(0));
         Assert.That(_stopped, Is.Zero, "the library stopped on a file; the report says which");
+        RepairOnFloppies(library);
+    }
+
+    // The same files again, now on floppies: every one that can be repaired is clean afterwards, the others are still there.
+    private void RepairOnFloppies(XvsLibrary library)
+    {
+        const int Room = 700_000;
+        string path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "samples.adf");
+        int takenOut = 0;
+        int deleted = 0;
+        int left = 0;
+        int next = 0;
+        while (next < _linkViruses.Count)
+        {
+            int first = next;
+            File.WriteAllBytes(path, DiskScannerTests.Floppy(disk =>
+            {
+                for (int used = 0; next < _linkViruses.Count && (next == first || used + _linkViruses[next].Length < Room); next++)
+                {
+                    disk.WriteFile("/f" + next, _linkViruses[next]);
+                    used += _linkViruses[next].Length;
+                }
+            }));
+
+            FileRepairResult result = FileRepairer.Repair(FileRepairer.Plan(path, library), deleteViruses: true);
+            takenOut += result.TakenOut.Count;
+            deleted += result.Deleted.Count;
+            left += result.Left.Count;
+            Assert.That(result.TakenOut.Count + result.Deleted.Count + result.Left.Count, Is.EqualTo(next - first));
+            Assert.That(new DiskScanner(library).ScanFile(path).InfectedFiles, Is.EqualTo(result.Left.Count));
+            File.Delete(path);
+            File.Delete(path + FileRepairer.BackupSuffix);
+        }
+
+        TestContext.Out.WriteLine("On floppies: " + takenOut + " taken out, " + deleted + " deleted, " + left + " left");
     }
 
     private void Check(XvsLibrary library, string name, byte[] content)
@@ -71,6 +108,11 @@ public sealed class FileSamplesTests
         {
             FileCheck check = library.CheckFile(content);
             answer = check.Kind + "\t" + content.Length + "\t" + name + "\t" + check.Name;
+            if (check.Kind == AmigaFileKind.LinkVirus)
+            {
+                answer += "\t" + Repair(library, content);
+                _linkViruses.Add(content);
+            }
         }
         catch (VirusLibraryException error)
         {
@@ -79,6 +121,30 @@ public sealed class FileSamplesTests
         }
 
         _lines.Append(DiskReport.Visible(answer.Replace('\t', '|'))).Append('\n');
+    }
+
+    // Takes out one virus after another, as there can be several, and says what is left.
+    private static string Repair(XvsLibrary library, byte[] content)
+    {
+        string before = AmigaProgram.WhyNotWhole(content);
+        for (int times = 1; times <= 20; times++)
+        {
+            FileRepair repair = library.RepairFile(content);
+            if (repair.Content is null)
+            {
+                return "NOT REPAIRED\t" + times + "\t" + repair.Problem + "\t" + before;
+            }
+
+            content = repair.Content;
+            FileCheck left = library.CheckFile(content);
+            if (left.Kind != AmigaFileKind.LinkVirus)
+            {
+                return (left.IsVirus ? "STILL A VIRUS" : "REPAIRED") + "\t" + times + "\t" + left.Kind + " " + left.Name + "\t"
+                    + before + "\t" + AmigaProgram.WhyNotWhole(content) + "\t" + content.Length;
+            }
+        }
+
+        return "NO END";
     }
 
     private void CheckArchive(XvsLibrary library, string name, byte[] content)

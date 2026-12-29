@@ -97,8 +97,8 @@ public partial class MainWindow
             whenIdle: true);
 
         // Repairing. Each opens a question on screen first; none changes a file before the answer.
-        AddCommand("ui.repair.start", "Asks how to replace the boot block of the selected disk, then does it.", () => Run(RepairSelectedAsync), whenIdle: true);
-        AddCommand("ui.repair.all", "Asks, then gives every disk with a virus or suspicious boot code the standard boot block.", () => Run(RepairAllAsync), whenIdle: true);
+        AddCommand("ui.repair.start", "Asks, then takes the viruses out of the files on the selected disk and replaces its boot block. The question names every file that is changed or deleted.", () => Run(RepairSelectedAsync), whenIdle: true);
+        AddCommand("ui.repair.all", "Asks, then takes the viruses out of the files on every disk in the list, and gives each disk with a virus or suspicious boot code the standard boot block.", () => Run(RepairAllAsync), whenIdle: true);
         AddCommand(
             "ui.bootblock.write",
             "Asks, then writes the 1024 bytes of a file (a backup, or a boot block from a clean copy) onto the selected disk. Without a file it opens the file picker.",

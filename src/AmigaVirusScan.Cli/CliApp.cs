@@ -382,12 +382,14 @@ public sealed class CliApp
     // ---------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The <c>repair</c> command: replace the boot block of each image that needs it.
+    /// The <c>repair</c> command: take viruses out of the files and replace the boot block of each image that needs it.
     /// </summary>
     private int Repair(ReadOnlySpan<string> args)
     {
         bool recursive = IsSwitchedOn(RecursiveVariable);
         bool backup = !IsSwitchedOn(NoBackupVariable);
+        bool checkFiles = !IsSwitchedOn(BootOnlyVariable);
+        bool deleteViruses = false;
         bool force = false;
         bool dryRun = false;
         RepairAction action = RepairAction.InstallStandard;
@@ -406,6 +408,12 @@ public sealed class CliApp
                     break;
                 case "--no-backup":
                     backup = false;
+                    break;
+                case "--boot-only":
+                    checkFiles = false;
+                    break;
+                case "--delete-viruses":
+                    deleteViruses = true;
                     break;
                 case "--force":
                     force = true;
@@ -460,72 +468,110 @@ public sealed class CliApp
         };
 
         List<string> files = CollectFiles(targets, recursive, out bool missing);
-        BootBlockScanner scanner = new();
+        IVirusLibrary? library = OpenLibrary(checkFiles, out bool libraryBroken);
+        DiskScanner scanner = new(library, checkFiles);
         int repaired = 0;
         int wouldRepair = 0;
         int skipped = 0;
         int failed = missing ? 1 : 0;
+        int stillInfected = 0;
 
         for (int i = 0; i < files.Count; i++)
         {
-            if (files[i].EndsWith(".hdf", StringComparison.OrdinalIgnoreCase))
-            {
-                skipped++;
-                WriteColoured("LEFT ALONE   ", ConsoleColor.DarkGray);
-                _out.WriteLine(files[i]);
-                _out.WriteLine("             A hard disk image. Only the boot block of floppies is repaired; infected files are found by scan, not repaired.");
-                continue;
-            }
-
             try
             {
-                AdfImage image = AdfImage.Load(files[i]);
-                ScanResult before = scanner.Scan(image);
+                DiskScanResult before = scanner.ScanFile(files[i]);
+                FileRepairPlan? plan = before.NeedsFileRepair ? FileRepairer.Plan(files[i], library!) : null;
+                bool repairFiles = plan is not null && plan.HasWork(deleteViruses);
 
                 // Without --force only a virus or suspicious boot block is replaced. A game's own
                 // loader must not be wiped just because the disk was in the folder.
-                if (!before.NeedsRepair && !force)
+                bool repairBoot = before.NeedsBootRepair || (force && before.Boot is not null);
+                if (plan is not null && (plan.Items.Count > plan.TakeOuts + (deleteViruses ? plan.Deletes : 0)))
+                {
+                    stillInfected++;
+                }
+
+                if (!repairFiles && !repairBoot)
                 {
                     skipped++;
                     WriteColoured("LEFT ALONE   ", ConsoleColor.DarkGray);
                     _out.WriteLine(files[i]);
-                    _out.WriteLine("             " + VerdictWord(before.Verdict) + ": " + before.Title + ". Add --force to replace it anyway.");
+                    _out.WriteLine("             " + DiskReport.VerdictWord(before) + ": " + DiskReport.Title(before) + "."
+                        + (before.Boot is null || plan is not null ? string.Empty : " Add --force to replace the boot block anyway."));
+                    PrintPlan(plan, deleteViruses, done: false);
                     continue;
                 }
 
                 if (dryRun)
                 {
-                    BootBlockRepairer.BuildNewBlock(image.BootBlockBytes, options, out string wouldDo);
                     wouldRepair++;
                     WriteColoured("WOULD REPAIR ", ConsoleColor.Yellow);
                     _out.WriteLine(files[i]);
-                    _out.WriteLine("             Found: " + before.Title);
-                    _out.WriteLine("             " + wouldDo.Replace("Installed", "Would install", StringComparison.Ordinal)
-                        .Replace("Removed", "Would remove", StringComparison.Ordinal)
-                        .Replace("Wrote", "Would write", StringComparison.Ordinal));
+                    _out.WriteLine("             Found: " + DiskReport.Title(before));
+                    PrintPlan(plan, deleteViruses, done: false);
+                    if (repairBoot)
+                    {
+                        BootBlockRepairer.BuildNewBlock(AdfImage.Load(files[i]).BootBlockBytes, options, out string wouldDo);
+                        _out.WriteLine("             " + wouldDo.Replace("Installed", "Would install", StringComparison.Ordinal)
+                            .Replace("Removed", "Would remove", StringComparison.Ordinal)
+                            .Replace("Wrote", "Would write", StringComparison.Ordinal));
+                    }
+
                     continue;
                 }
 
-                RepairResult result = BootBlockRepairer.Repair(image, options);
-                ScanResult after = scanner.ScanFile(files[i]);
-                repaired++;
-
-                WriteColoured("REPAIRED     ", ConsoleColor.Green);
-                _out.WriteLine(files[i]);
-                _out.WriteLine("             Was: " + before.Title);
-                _out.WriteLine("             " + result.Summary);
-                _out.WriteLine("             Now: " + VerdictWord(after.Verdict) + ": " + after.Title);
-                if (result.BackupPath is not null)
+                // The files first: the copy that is kept then has the old boot block in it too.
+                FileRepairResult? filesDone = repairFiles ? FileRepairer.Repair(plan!, deleteViruses) : null;
+                RepairResult? bootDone = null;
+                string bootProblem = string.Empty;
+                try
                 {
-                    _out.WriteLine("             Old boot block saved in " + result.BackupPath);
+                    bootDone = repairBoot ? BootBlockRepairer.Repair(AdfImage.Load(files[i]), options) : null;
+                }
+                catch (Exception error) when (filesDone is not null && error is RepairException or IOException or UnauthorizedAccessException)
+                {
+                    // What was done with the files is still told.
+                    bootProblem = "The boot block was not repaired: " + error.Message;
                 }
 
-                if (before.LamerDamagedBlocks.Count > 0)
+                DiskScanResult after = scanner.ScanFile(files[i]);
+                if (bootProblem.Length == 0)
                 {
-                    _out.WriteLine("             " + ScanReport.LamerLine(before));
+                    repaired++;
+                    WriteColoured("REPAIRED     ", ConsoleColor.Green);
+                }
+                else
+                {
+                    failed++;
+                    WriteColoured("FAILED       ", ConsoleColor.Magenta);
+                }
+
+                _out.WriteLine(files[i]);
+                _out.WriteLine("             Was: " + DiskReport.Title(before));
+                PrintPlan(plan, deleteViruses, done: true);
+                if (bootDone is not null || bootProblem.Length > 0)
+                {
+                    _out.WriteLine("             " + (bootDone?.Summary ?? bootProblem));
+                }
+
+                _out.WriteLine("             Now: " + DiskReport.VerdictWord(after) + ": " + DiskReport.Title(after));
+                if (filesDone?.BackupPath is not null)
+                {
+                    _out.WriteLine("             The image as it was is saved in " + filesDone.BackupPath);
+                }
+
+                if (bootDone?.BackupPath is not null)
+                {
+                    _out.WriteLine("             Old boot block saved in " + bootDone.BackupPath);
+                }
+
+                if (before.Boot?.LamerDamagedBlocks.Count > 0)
+                {
+                    _out.WriteLine("             " + ScanReport.LamerLine(before.Boot));
                 }
             }
-            catch (Exception error) when (error is AdfFormatException or RepairException or IOException or UnauthorizedAccessException)
+            catch (Exception error) when (error is AdfFormatException or RepairException or VirusLibraryException or IOException or InvalidDataException or UnauthorizedAccessException)
             {
                 failed++;
                 WriteColoured("FAILED       ", ConsoleColor.Magenta);
@@ -545,7 +591,33 @@ public sealed class CliApp
             skipped,
             failed,
             wouldRepair));
-        return failed > 0 ? ExitError : ExitClean;
+        if (stillInfected > 0)
+        {
+            _out.WriteLine(stillInfected.ToString(CultureInfo.InvariantCulture) + " image(s) " + (dryRun ? "would still have" : "still have") + " infected files."
+                + (deleteViruses ? string.Empty : " Add --delete-viruses to delete files that are a virus as a whole."));
+        }
+
+        return failed > 0 || libraryBroken ? ExitError : stillInfected > 0 && !dryRun ? ExitFound : ExitClean;
+    }
+
+    // One line for each infected file and what is done with it.
+    private void PrintPlan(FileRepairPlan? plan, bool deleteViruses, bool done)
+    {
+        if (plan is null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < plan.Items.Count; i++)
+        {
+            _out.WriteLine("             " + plan.Items[i].Describe(deleteViruses, done));
+        }
+
+        if (plan.ScrambledBlocks > 0)
+        {
+            _out.WriteLine("             " + plan.ScrambledBlocks.ToString("N0", CultureInfo.InvariantCulture)
+                + " block(s) scrambled by the Saddam virus " + (done ? "put right." : "will be put right."));
+        }
     }
 
     // ---------------------------------------------------------------------------------------
@@ -777,6 +849,7 @@ public sealed class CliApp
         writer.WriteString("file", disk.Path);
         writer.WriteString("verdict", disk.Verdict == DiskVerdict.Virus || disk.Boot is null ? disk.Verdict.ToString() : disk.Boot.Verdict.ToString());
         writer.WriteBoolean("hardDisk", disk.IsHardDisk);
+        writer.WriteBoolean("needsRepair", disk.NeedsBootRepair || disk.NeedsFileRepair);
         WriteJsonFiles(writer, disk);
         if (disk.Boot is not null)
         {
@@ -839,7 +912,6 @@ public sealed class CliApp
         writer.WriteString("bootVerdict", result.Verdict.ToString());
         writer.WriteString("title", result.Title);
         writer.WriteString("explanation", result.Explanation);
-        writer.WriteBoolean("needsRepair", result.NeedsRepair);
         writer.WriteBoolean("bootable", result.Bootable);
         writer.WriteString("diskType", result.DiskType);
         writer.WriteNumber("imageBytes", result.ImageLength);
@@ -1050,7 +1122,7 @@ public sealed class CliApp
         _out.Write(
             """
             amigavirusscan-cli - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images,
-            and removes boot block viruses from floppies
+            and removes them
 
             USAGE
               amigavirusscan-cli scan <file or folder>... [options]
@@ -1074,7 +1146,7 @@ public sealed class CliApp
 
               Files are checked with the Amiga virus library, which is downloaded once with
               "library download". Without it only boot blocks are checked. Packed files (LhA, LZX,
-              PowerPacker, ...) are not unpacked. Infected files are reported, not repaired.
+              PowerPacker, ...) are not unpacked.
 
               Verdicts:
                 CLEAN         Commodore's standard boot block, byte for byte
@@ -1088,7 +1160,11 @@ public sealed class CliApp
 
             INFO - everything about one image, with a hex dump of its boot block
 
-            REPAIR - replace the boot block of images with a VIRUS or SUSPICIOUS verdict
+            REPAIR - take viruses out of files, and replace the boot block of images with a VIRUS or
+                     SUSPICIOUS boot block
+                  --delete-viruses         delete files that are nothing but a virus; without this
+                                           they are named and stay
+                  --boot-only              only the boot block, not files (or set AMIGAVIRUSSCAN_BOOT_ONLY=1)
                   --install <auto|1x|2x>   write Commodore's standard boot block (the default).
                                            auto = 1.x code for an Old File System disk, 2.x code otherwise
                   --clear                  write a boot block with no code: the disk no longer boots
@@ -1099,8 +1175,11 @@ public sealed class CliApp
                   --dry-run                say what would be done, change nothing
               -r, --recursive              also look in sub-folders
 
-              Only the first 1024 bytes of the image change. The old boot block is saved beside the
-              image as <name>.bootblock.bak. Only plain .adf files are changed, not compressed ones.
+              When files are repaired, the whole image as it was is always kept beside the new one as
+              <name>.before-repair.bak. A boot block repair changes only the first 1024 bytes, and saves
+              the old ones as <name>.bootblock.bak. Compressed and extended .adf files are not changed.
+
+              Repairing files needs the Amiga virus library, as scanning them does.
 
               A disk that had its own boot code (many games) lost that code when the virus wrote
               itself over it. Repair removes the virus; it cannot bring the game's loader back.
