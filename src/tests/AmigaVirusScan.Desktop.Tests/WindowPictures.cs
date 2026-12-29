@@ -118,6 +118,8 @@ public sealed class WindowPictures
 
         host.Window.RunCommand("ui.settings.open", "Scanning");
         Picture(host.Window, folder, theme + "-settings");
+        host.Window.RunCommand("ui.settings.open", "Storage");
+        Picture(host.Window, folder, theme + "-storage");
         host.Window.RunCommand("ui.about.open");
         Picture(host.Window, folder, theme + "-about");
         host.Window.RunCommand("ui.settings.cancel");

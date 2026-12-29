@@ -429,7 +429,10 @@ public sealed class MainWindowTests
         host.Window.RunCommand("ui.about.open");
 
         Assert.That(host.Window.OpenSettingsPage!.Tab.SelectedSection, Is.EqualTo("About"));
-        Assert.That(MainWindow.AboutText(), Does.Contain("Jason and Jordan Smith"));
+        Assert.That(host.Window.OpenSettingsPage.Tab.AboutPage!.IsEffectivelyVisible, Is.True);
+        AboutLine[] credits = [.. AboutProgram.Groups()[0].Lines];
+        Assert.That(credits[0].Text, Does.Contain("Jason and Jordan Smith"));
+        Assert.That(credits[1].Text, Does.Contain("Georg Wittmann, Alex van Niel and Jan Erik Olausen"));
     }
 
     // At the smallest window size no button may be cut off. What scrolls is left out: it can be

@@ -44,6 +44,7 @@
   <!-- The picture the window shows in its title bar and on the taskbar. -->
   <ItemGroup>
     <AvaloniaResource Include="Assets\AmigaVirusScan-icon.png" />
+    <AvaloniaResource Include="Assets\AmigaVirusScan-512.png" />
   </ItemGroup>
 
   <ItemGroup>

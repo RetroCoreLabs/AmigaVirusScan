@@ -89,6 +89,7 @@ public partial class MainWindow
                 Command = _commands["ui.virus.read"],
                 CommandParameter = pages[i].Virus,
             };
+            link.Classes.Add("link");
             ToolTip.SetTip(link, "Opens " + pages[i].Address + " in the web browser");
             DetailLinks.Children.Add(link);
         }

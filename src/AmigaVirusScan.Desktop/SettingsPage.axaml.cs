@@ -28,6 +28,16 @@ public partial class SettingsPage : UserControl
     /// </summary>
     internal const string StorageTitle = "Storage";
 
+    // The folders this program uses; the data root of the house programs can hold more.
+    private static readonly StorageFolder[] s_folders =
+    [
+        new StorageFolder("Data folder", folders => folders.Home),
+        new StorageFolder("Settings", folders => folders.Settings),
+        new StorageFolder("Themes", folders => folders.Themes),
+        new StorageFolder("Virus library", folders => XvsPackage.FolderIn(folders.Home)),
+        new StorageFolder("Logs", folders => folders.Logs),
+    ];
+
     // True while the boxes are being filled from the saved settings, so that filling them does not
     // count as the user changing something.
     private bool _populating;
@@ -39,9 +49,9 @@ public partial class SettingsPage : UserControl
     {
         InitializeComponent();
 
-        Storage = new StorageSettings(AppFiles.Folders);
+        Storage = new StorageSettings(AppFiles.Folders, null, s_folders);
         Tab.Sections.Add(new SettingsSection { Title = StorageTitle, Content = Storage });
-        Tab.About = MainWindow.AboutText();
+        Tab.AboutPage = AboutProgram.Page();
 
         _populating = true;
         SubFoldersCheck.IsChecked = UiSettings.Instance.IncludeSubFolders;

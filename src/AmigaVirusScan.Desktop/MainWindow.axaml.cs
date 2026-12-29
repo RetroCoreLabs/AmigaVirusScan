@@ -47,7 +47,7 @@ public partial class MainWindow : Window
     /// </summary>
     internal const string ClearWord = "Remove boot code";
 
-    private const string AppTitle = "AmigaVirusScan";
+    internal const string AppTitle = "AmigaVirusScan";
 
     private const string BusyText = "The program is busy adding, scanning or repairing disks. Wait until it is done.";
 
@@ -141,31 +141,6 @@ public partial class MainWindow : Window
     /// Gets the selected disk, or null.
     /// </summary>
     internal DiskRow? SelectedRow => DiskGrid.SelectedItem as DiskRow;
-
-    /// <summary>
-    /// Builds the text of the About section: one fact per line.
-    /// </summary>
-    /// <returns>
-    /// The text.
-    /// </returns>
-    internal static string AboutText()
-    {
-        BootBlockDatabase database = BootBlockDatabase.LoadEmbedded();
-        string built = BuildIdentity.Built.Length == 0 ? string.Empty : "Built " + BuildIdentity.Built + "\n";
-        return AppTitle + "\n"
-            + "Finds viruses in Amiga floppy and hard disk images, and removes them from the boot block of floppies.\n"
-            + "Version " + BuildIdentity.Version + "\n"
-            + built
-            + "Knows " + database.EntryCount.ToString("N0", CultureInfo.InvariantCulture) + " boot blocks, "
-            + database.VirusCount.ToString("N0", CultureInfo.InvariantCulture) + " of them viruses.\n"
-            + "The list of known boot blocks is the database of Amiga Bootblock Reader 6.0 by Jason and Jordan Smith.\n"
-            + "https://github.com/jasonthesmith79/AmigaBootBlockReader\n"
-            + "Files are checked by xvs.library, by Georg Wittmann, Alex van Niel and Jan Erik Olausen. It is downloaded from Aminet and is not part of this program.\n"
-            + XvsPackage.Page + "\n"
-            + "The pages about viruses are those of the Amiga Virus Encyclopedia of Virus Help Team, on the web.\n"
-            + VirusPages.Index + "\n"
-            + "Copyright (c) 1985-2026 Ronny Hansen, RetroCore Labs. MIT licence.";
-    }
 
     /// <summary>
     /// Shows the state of the MCP server in the bottom row.
