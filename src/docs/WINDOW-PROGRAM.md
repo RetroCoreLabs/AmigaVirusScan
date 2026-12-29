@@ -20,6 +20,9 @@ The window with six example images:
    dump. The text can be selected and copied.
 6. To clean the selected disk, press `Repair...`.
 
+Click a heading in any list to sort by it, and click again to turn the order round. Drag the edge of a heading
+to make that column wider or narrower.
+
 Scanning never changes a file. A repair always asks first.
 
 ## Checking the files on a disk
@@ -67,7 +70,7 @@ One row for each verdict, with the number of disks. Click a row to see only thos
   computer or on the network, for example `D:\Amiga` or `\\server\disks`. Folders without a disk image
   are left out.
 - Open a disk that has been scanned to see its folders and files, and what was found in each file.
-- The dot of a folder has the colour of the worst disk in it.
+- The dot on the picture of a folder has the colour of the worst disk in it.
 - Select a line to read about it in the lower half. The disk it is on is selected in the list too.
 - Drag the right edge of the side panel to make it wider, or the line above *Directory* to give the
   tree more room. Point at a long line to see all of it.
@@ -84,8 +87,9 @@ the disk; it does not have to be scanned first.
 
 ![The tab of an opened disk: its folders left, the files of one folder right, an infected file selected and shown below.](images/readme/disk.png)
 
-- Left are the folders, right the files of the open folder. The open folder has a coloured bar and a bold name. Double-click a folder to go into it;
-  `Backspace` goes back up.
+- Left are the folders, right the files of the open folder. The picture of the open folder is filled with colour, and its
+  name is bold. Double-click a folder to go into it; `Backspace` goes back up.
+- The picture in front of a file is chosen by its name: program, text, picture, sound, packed file or any other.
 - For each file the list has its size, the date it was changed, its protection letters, what the scan found, and
   its comment. An infected file is red, and so is a folder with one in it.
 - The selected file is shown below, as text or as hex. The program picks the one that fits the file; once

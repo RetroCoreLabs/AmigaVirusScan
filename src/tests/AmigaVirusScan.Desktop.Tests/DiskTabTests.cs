@@ -488,7 +488,7 @@ public sealed class DiskTabTests
         List<Visual> all = [.. page.FolderTree.GetVisualDescendants()];
         for (int i = 0; i < all.Count; i++)
         {
-            if (all[i] is Border { DataContext: DiskFolderNode node } bar && bar.Classes.Contains("open-bar") && bar.Classes.Contains("open"))
+            if (all[i] is Border { DataContext: DiskFolderNode node } bar && bar.Classes.Contains("open-tile") && bar.IsVisible)
             {
                 marked.Add(node.Path);
             }

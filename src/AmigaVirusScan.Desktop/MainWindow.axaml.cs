@@ -16,6 +16,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -96,6 +97,9 @@ public partial class MainWindow : Window
 
         VersionText.Text = "v" + BuildIdentity.Version;
         DiskGrid.ItemsSource = _shown;
+
+        // "Files" is a number with a word after it: 9 comes before 10, and disks that were not checked first.
+        DiskGrid.Columns[3].CustomSortComparer = new RowOrder<DiskRow>((a, b) => (a.Disk?.Files?.FilesChecked ?? -1).CompareTo(b.Disk?.Files?.FilesChecked ?? -1));
         DiskGrid.SelectionChanged += OnDiskSelected;
 
         Browser = address => Launcher.LaunchUriAsync(address);
@@ -289,6 +293,7 @@ public partial class MainWindow : Window
                 Text = count == 0 ? FilterName(filter) : FilterName(filter) + " (" + count.ToString("N0", CultureInfo.InvariantCulture) + ")",
                 Key = filter.ToString(),
                 Icon = FilterIcon(filter),
+                Colour = FilterColour(filter),
                 Indent = 1,
                 IsSelected = filter == _filter,
                 Status = FilterStatus(filter, count),
@@ -374,8 +379,23 @@ public partial class MainWindow : Window
         _ => LineIcons.Close,
     };
 
+    // One colour for each row, so they are quick to find. None of them is green, amber or red: those are the dot's.
+    private static ItemColour FilterColour(DiskFilter filter) => filter switch
+    {
+        DiskFilter.All => ItemColour.Violet,
+        DiskFilter.NotScanned => ItemColour.Blue,
+        DiskFilter.Virus => ItemColour.Pink,
+        DiskFilter.Suspicious => ItemColour.Magenta,
+        DiskFilter.Unknown => ItemColour.Indigo,
+        DiskFilter.Known => ItemColour.Blue,
+        DiskFilter.Clean => ItemColour.Teal,
+        DiskFilter.NotBootable => ItemColour.Slate,
+        DiskFilter.NotChecked => ItemColour.Magenta,
+        _ => ItemColour.Slate,
+    };
+
     // The dot beside a side-panel row: red when there are viruses or unreadable files, amber when
-    // there is suspicious boot code, none otherwise.
+    // there is suspicious boot code, green for clean disks, none otherwise.
     private static ItemStatus FilterStatus(DiskFilter filter, int count)
     {
         if (count == 0)
@@ -389,6 +409,7 @@ public partial class MainWindow : Window
             DiskFilter.Unreadable => ItemStatus.Fault,
             DiskFilter.Suspicious => ItemStatus.Warning,
             DiskFilter.NotChecked => ItemStatus.Warning,
+            DiskFilter.Clean => ItemStatus.On,
             _ => ItemStatus.None,
         };
     }

@@ -88,10 +88,8 @@
                         <TreeDataTemplate ItemsSource="{Binding Children}">
                             <!-- The panel is narrow: a long line ends in dots, and the tip shows it in full. -->
                             <DockPanel HorizontalSpacing="8" Background="Transparent" ToolTip.Tip="{Binding Tip}">
-                                <Ellipse Classes="status-dot" VerticalAlignment="Center"
-                                         Classes.on="{Binding IsGood}"
-                                         Classes.warning="{Binding IsWarning}"
-                                         Classes.fault="{Binding IsFault}"/>
+                                <!-- The picture says what it is, the dot in its corner what was found there. -->
+                                <frame:ItemTile Kind="{Binding Tile}" Status="{Binding Status}"/>
                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Note}" Classes="secondary" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             </DockPanel>
@@ -169,28 +167,36 @@
                         </ContextMenu>
                     </DataGrid.ContextMenu>
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Verdict" Width="150" MinWidth="140" SortMemberPath="VerdictWord">
+                        <DataGridTemplateColumn Header="Verdict" Width="150" MinWidth="48" SortMemberPath="VerdictWord">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,8,0" VerticalAlignment="Center">
-                                        <!-- Green, amber or red by the theme's status colours; no class = neutral. -->
-                                        <Ellipse Classes="status-dot" VerticalAlignment="Center"
-                                                 Classes.on="{Binding IsGood}"
-                                                 Classes.warning="{Binding IsWarning}"
-                                                 Classes.fault="{Binding IsFault}"/>
-                                        <TextBlock Text="{Binding VerdictWord}" VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                    <!-- Green, amber or red by the theme's status colours; no class = neutral. -->
+                                    <Border Classes="status-label" Margin="8,0"
+                                            Classes.on="{Binding IsGood}"
+                                            Classes.warning="{Binding IsWarning}"
+                                            Classes.fault="{Binding IsFault}">
+                                        <TextBlock Text="{Binding VerdictWord}" TextTrimming="CharacterEllipsis"/>
+                                    </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="File" Binding="{Binding FileName}" Width="200" MinWidth="140"/>
-                        <!-- Every column has a smallest width. Without one the grid squeezes columns to
-                             nothing in a small window; with it the list scrolls sideways instead. -->
-                        <DataGridTextColumn Header="Found" Binding="{Binding Found}" Width="2*" MinWidth="320"/>
-                        <DataGridTextColumn Header="Files" Binding="{Binding FilesText}" Width="140" MinWidth="110"/>
-                        <DataGridTextColumn Header="Disk type" Binding="{Binding DiskType}" Width="190" MinWidth="190"/>
-                        <DataGridTextColumn Header="Boots" Binding="{Binding Boots}" Width="84" MinWidth="84"/>
-                        <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="*" MinWidth="160"/>
+                        <DataGridTemplateColumn Header="File" Width="230" MinWidth="48" SortMemberPath="FileName">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <DockPanel HorizontalSpacing="8" Margin="8,0" VerticalAlignment="Center">
+                                        <frame:ItemTile Kind="{Binding Kind}"/>
+                                        <TextBlock Text="{Binding FileName}" ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <!-- Plain widths, no star: a star column with a smallest width stops the user from resizing
+                             any column as soon as the list is wider than the window. -->
+                        <DataGridTextColumn Header="Found" Binding="{Binding Found}" Width="320" MinWidth="48"/>
+                        <DataGridTextColumn Header="Files" Binding="{Binding FilesText}" Width="110" MinWidth="48"/>
+                        <DataGridTextColumn Header="Disk type" Binding="{Binding DiskType}" Width="190" MinWidth="48"/>
+                        <DataGridTextColumn Header="Boots" Binding="{Binding Boots}" Width="84" MinWidth="48"/>
+                        <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="320" MinWidth="48"/>
                     </DataGrid.Columns>
                 </DataGrid>
 

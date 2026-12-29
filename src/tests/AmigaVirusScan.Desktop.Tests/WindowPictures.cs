@@ -111,6 +111,8 @@ public sealed class WindowPictures
                 Picture(host.Question(), folder, theme + "-copy-infected");
                 host.Question().Press("Cancel");
                 WindowHost.Until(() => !host.Window.CurrentDisk!.IsCopying, "the question to close");
+                host.Window.RunCommand("ui.browse.view", "hex");
+                Picture(host.Window, folder, theme + "-disk-hex");
                 host.Window.RunCommand("ui.browse.view", "text");
                 host.Window.Commands["ui.browse.folder"].Invoke(["/"]);
                 WindowHost.Until(() => host.Window.CurrentDisk!.Folder == "/", "the top folder");

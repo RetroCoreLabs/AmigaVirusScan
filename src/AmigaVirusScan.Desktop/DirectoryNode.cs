@@ -10,6 +10,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using AmigaVirusScan.Core;
+using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -132,6 +134,21 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
     /// Gets a value indicating whether there is a virus or something unreadable here (red dot).
     /// </summary>
     public bool IsFault { get; private set; }
+
+    /// <summary>
+    /// Gets what the line is, for its picture and colour.
+    /// </summary>
+    public ItemKind Tile => Kind switch
+    {
+        DirectoryNodeKind.Disk => FileKinds.Of(Disk!),
+        DirectoryNodeKind.AmigaFile => FileKinds.Of(File!.Path),
+        _ => ItemKind.UserFolder,
+    };
+
+    /// <summary>
+    /// Gets the state the dot in the corner of the picture shows.
+    /// </summary>
+    public ItemStatus Status => IsFault ? ItemStatus.Fault : IsWarning ? ItemStatus.Warning : IsGood ? ItemStatus.On : ItemStatus.None;
 
     /// <summary>
     /// Gets a value indicating whether the line is something on an Amiga disk.

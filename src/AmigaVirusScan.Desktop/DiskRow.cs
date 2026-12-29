@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using AmigaVirusScan.Core;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -143,6 +144,11 @@ internal sealed class DiskRow
     /// Gets a value indicating whether the image is a hard disk.
     /// </summary>
     public bool IsHardDisk => Disk is { IsHardDisk: true };
+
+    /// <summary>
+    /// Gets whether it is a floppy or a hard disk, for its picture and colour.
+    /// </summary>
+    public ItemKind Kind => FileKinds.Of(this);
 
     /// <summary>
     /// Gets the infected files, shown under the row when it is selected.

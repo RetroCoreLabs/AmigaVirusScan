@@ -8,6 +8,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -16,10 +17,15 @@ using System.Threading.Tasks;
 using AmigaVirusScan.Core;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Markup.Xaml.MarkupExtensions;
+using Avalonia.Media;
 using Avalonia.VisualTree;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -36,8 +42,15 @@ internal sealed partial class DiskPage : UserControl
     // How far the pointer moves with the button down before it counts as dragging.
     private const double DragDistance = 6;
 
+    private static readonly FuncDataTemplate<string> s_textLine = new((line, _) => Line(line));
+
+    private static readonly FuncDataTemplate<string> s_hexLine = new((line, _) => HexLine(line));
+
     private readonly DiskBrowser _disk;
     private readonly DiskFolderNode _top;
+
+    // The lines of the list. The list itself stays the same, so the order the user picked stays too.
+    private readonly ObservableCollection<DiskFileRow> _lines = new();
     private readonly Dictionary<string, ScannedFile> _scan = new(StringComparer.Ordinal);
     private DiskScanResult? _scanned;
     private DiskFolderNode _folder;
@@ -74,6 +87,8 @@ internal sealed partial class DiskPage : UserControl
         _top.Expanded = opened => _ = ReadAsync(opened);
         FolderTree.ItemsSource = new[] { _top };
         FolderTree.SelectionChanged += OnFolderSelected;
+        FileGrid.ItemsSource = _lines;
+        SetOrder();
         FileGrid.SelectionChanged += OnFileSelected;
         FileGrid.DoubleTapped += OnFileDoubleTapped;
         FileGrid.AddHandler(KeyDownEvent, OnFileKey, RoutingStrategies.Tunnel);
@@ -441,8 +456,13 @@ internal sealed partial class DiskPage : UserControl
 
         Rows = rows;
         _filling = true;
-        FileGrid.ItemsSource = rows;
         FileGrid.SelectedItems.Clear();
+        _lines.Clear();
+        for (int i = 0; i < rows.Count; i++)
+        {
+            _lines.Add(rows[i]);
+        }
+
         for (int i = 0; i < rows.Count; i++)
         {
             if (selected.Contains(rows[i].Item.Path))
@@ -457,6 +477,30 @@ internal sealed partial class DiskPage : UserControl
         ListHint.Text = _folder.Error != null ? "This folder cannot be read. " + _folder.Error : "This folder is empty.";
         ListHint.IsVisible = rows.Count == 0;
         OnFileSelected(null, null);
+    }
+
+    // A click on a heading sorts by that column, with the folders together. Size and date sort by their value.
+    private void SetOrder()
+    {
+        Comparison<DiskFileRow>[] orders =
+        [
+            (a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase),
+            (a, b) => a.Item.Size.CompareTo(b.Item.Size),
+            (a, b) => Nullable.Compare(a.Item.Changed, b.Item.Changed),
+            (a, b) => string.CompareOrdinal(a.Protection, b.Protection),
+            (a, b) => string.Compare(a.Scan, b.Scan, StringComparison.OrdinalIgnoreCase),
+            (a, b) => string.Compare(a.Comment, b.Comment, StringComparison.OrdinalIgnoreCase),
+        ];
+        for (int i = 0; i < orders.Length; i++)
+        {
+            Comparison<DiskFileRow> order = orders[i];
+            FileGrid.Columns[i].CustomSortComparer = new RowOrder<DiskFileRow>((a, b) =>
+            {
+                int first = b.Item.IsFolder.CompareTo(a.Item.IsFolder);
+                first = first != 0 ? first : order(a, b);
+                return first != 0 ? first : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            });
+        }
     }
 
     private int InfectedIn(string folder)
@@ -643,6 +687,7 @@ internal sealed partial class DiskPage : UserControl
             ShownLines = withNote;
         }
 
+        Lines.ItemTemplate = IsHex ? s_hexLine : s_textLine;
         Lines.ItemsSource = ShownLines;
         if (Lines.ItemCount > 0)
         {
@@ -652,6 +697,40 @@ internal sealed partial class DiskPage : UserControl
         ViewChoice.IsVisible = _content != null;
         TextChoice.IsChecked = !IsHex;
         HexChoice.IsChecked = IsHex;
+    }
+
+    private static TextBlock Line(string? text)
+    {
+        TextBlock line = new TextBlock { Text = text, TextWrapping = TextWrapping.NoWrap };
+        line.Classes.Add("mono");
+        return line;
+    }
+
+    // The place in the file is quiet, the bytes are plain and the letters have a colour.
+    private static TextBlock HexLine(string? text)
+    {
+        TextBlock line = Line(null);
+
+        // A line is the place, two spaces, 50 letters for the sixteen bytes, and then the same bytes as letters.
+        int bytes = text?.IndexOf("  ", StringComparison.Ordinal) ?? -1;
+        int letters = bytes + 52;
+        if (bytes < 0 || text!.Length < letters)
+        {
+            line.Text = text;
+            return line;
+        }
+
+        line.Inlines!.Add(Part(text.Substring(0, bytes), ThemeKeys.TextMuted));
+        line.Inlines.Add(Part(text.Substring(bytes, letters - bytes), ThemeKeys.Text));
+        line.Inlines.Add(Part(text.Substring(letters), ThemeKeys.Item(ItemColour.Teal)));
+        return line;
+    }
+
+    private static Run Part(string text, string colour)
+    {
+        Run run = new Run(text);
+        run[!TextElement.ForegroundProperty] = new DynamicResourceExtension(colour);
+        return run;
     }
 
     // Ctrl+C puts the selected lines on the clipboard.

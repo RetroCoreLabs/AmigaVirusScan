@@ -20,6 +20,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -206,7 +207,7 @@ public partial class MainWindow
             GiveCommands(page);
             page.DragStarted = (pressed, items) => Run(() => DragOutAsync(page, pressed, items));
             Tabs.Open(key, row.FileName, page);
-            Tabs.SetIcon(key, LineIcons.Make(disk.IsHardDisk ? LineIcons.Drive : LineIcons.DiskPack));
+            Tabs.SetIcon(key, new ItemTile { Kind = disk.IsHardDisk ? ItemKind.HardDisk : ItemKind.FloppyDisk });
             Tabs.SetDetail(key, disk.Label.Length == 0 ? row.Folder : DiskReport.Visible(disk.Label));
             page.SetScan(FindRow(row.Path)?.Disk);
             folder ??= "/";

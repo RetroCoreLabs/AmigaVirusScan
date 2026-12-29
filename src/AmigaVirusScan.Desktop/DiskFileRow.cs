@@ -7,8 +7,7 @@
 
 using System.Globalization;
 using AmigaVirusScan.Core;
-using Avalonia.Media;
-using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -17,8 +16,6 @@ namespace AmigaVirusScan.Desktop;
 /// </summary>
 internal sealed class DiskFileRow
 {
-    private static readonly Geometry s_fileIcon = StreamGeometry.Parse(LineIcons.Page);
-
     /// <summary>
     /// Initializes a new instance of the <see cref="DiskFileRow"/> class.
     /// </summary>
@@ -51,11 +48,6 @@ internal sealed class DiskFileRow
     }
 
     /// <summary>
-    /// Gets the picture of a folder.
-    /// </summary>
-    public static Geometry FolderIcon { get; } = StreamGeometry.Parse(LineIcons.Folder);
-
-    /// <summary>
     /// Gets the file or folder.
     /// </summary>
     public DiskItem Item { get; }
@@ -66,9 +58,9 @@ internal sealed class DiskFileRow
     public ScannedFile? Scanned { get; }
 
     /// <summary>
-    /// Gets the picture in front of the name.
+    /// Gets what kind of thing it is, for its picture and colour.
     /// </summary>
-    public Geometry Icon => Item.IsFolder ? FolderIcon : s_fileIcon;
+    public ItemKind Kind => Item.IsFolder ? ItemKind.UserFolder : FileKinds.Of(Item.Path);
 
     /// <summary>
     /// Gets the name, with characters nobody can see written out.
@@ -99,6 +91,16 @@ internal sealed class DiskFileRow
     /// Gets what the scan found, in words; empty when the disk was not scanned.
     /// </summary>
     public string Scan { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether there is something to say in the Scan column.
+    /// </summary>
+    public bool HasScan => Scan.Length > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the file was checked and no virus was found.
+    /// </summary>
+    public bool IsGood => Scanned?.State == ScannedFileState.NoVirus && !IsInfected && !IsWarning;
 
     /// <summary>
     /// Gets a value indicating whether there is a virus in the file, or in a file inside the folder.

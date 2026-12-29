@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop;
 
@@ -45,7 +46,7 @@ public partial class MainWindow
         Frame.Work = null;
         Frame.Work = Tabs;
         Tabs.Open(DisksTab, "Disks", DisksPage, pinned: true);
-        Tabs.SetIcon(DisksTab, LineIcons.Make(LineIcons.DiskPack));
+        Tabs.SetIcon(DisksTab, new ItemTile { Icon = LineIcons.DiskPack, Colour = ItemColour.Violet });
         Tabs.MayClose = MayCloseTab;
         Tabs.Closed += OnTabClosed;
         Closing += OnClosingWithSettings;
@@ -98,7 +99,7 @@ public partial class MainWindow
         }
 
         Tabs.Open(SettingsKey, "Settings", _settingsPage);
-        Tabs.SetIcon(SettingsKey, LineIcons.Make(LineIcons.Gear));
+        Tabs.SetIcon(SettingsKey, new ItemTile { Icon = LineIcons.Gear, Colour = ItemColour.Slate });
         if (!string.IsNullOrEmpty(section))
         {
             _settingsPage.Tab.SelectedSection = section;
