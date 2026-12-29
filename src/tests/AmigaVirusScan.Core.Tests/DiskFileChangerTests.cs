@@ -127,6 +127,96 @@ public sealed class DiskFileChangerTests
         Assert.That(entries[1], Does.Match("^\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d  ").And.Contain("/a: deleted.").And.Contain("/b: deleted."));
     }
 
+    // For a collection of real floppies: name its folder in AMIGAVIRUSSCAN_SAMPLES. On copies of some of them a file is
+    // renamed and then deleted, for at most 40 seconds. The images themselves are only read.
+    [Test]
+    public void On_copies_of_real_floppies_a_file_is_renamed_and_deleted()
+    {
+        string? samples = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_SAMPLES");
+        if (string.IsNullOrEmpty(samples))
+        {
+            Assert.Ignore("AMIGAVIRUSSCAN_SAMPLES is not set");
+            return;
+        }
+
+        string[] images = Directory.GetFiles(samples, "*.adf", SearchOption.AllDirectories);
+        long end = Environment.TickCount64 + 40_000;
+        int done = 0;
+        int refused = 0;
+        List<string> wrong = [];
+        for (int i = 0; i < images.Length && Environment.TickCount64 < end; i += 7)
+        {
+            string copy = Path.Combine(_folder, "copy.adf");
+            File.Copy(images[i], copy, overwrite: true);
+            File.SetAttributes(copy, FileAttributes.Normal);
+            string? file = FirstFile(copy);
+            if (file is null)
+            {
+                continue;
+            }
+
+            byte[] old = File.ReadAllBytes(copy);
+            try
+            {
+                string folder = file.Substring(0, file.LastIndexOf('/') + 1);
+                DiskChangeResult first = DiskFileChanger.Rename(copy, file, "Renamed here", []);
+                DiskFileChanger.Delete(copy, [folder + "Renamed here"], first.Fingerprint);
+                if (Names(copy, folder.Length == 1 ? "/" : folder.TrimEnd('/')).Contains("Renamed here") || !File.ReadAllBytes(first.BackupPath!).AsSpan().SequenceEqual(old))
+                {
+                    wrong.Add(images[i]);
+                }
+
+                File.Delete(first.BackupPath!);
+                done++;
+            }
+            catch (Exception error) when (error is RepairException or IOException)
+            {
+                refused++;
+                TestContext.Out.WriteLine("refused: " + Path.GetFileName(images[i]) + " " + DiskReport.Visible(file) + ": " + error.Message);
+                if (Directory.GetFiles(_folder).Length != 1)
+                {
+                    wrong.Add(images[i] + " left files behind");
+                }
+            }
+        }
+
+        TestContext.Out.WriteLine(done + " floppies changed, " + refused + " refused");
+        Assert.That(wrong, Is.Empty);
+        Assert.That(done, Is.GreaterThan(0));
+    }
+
+    // The first file of the disk; null when it has none, or no file system.
+    private static string? FirstFile(string path)
+    {
+        try
+        {
+            using DiskBrowser disk = DiskBrowser.Open(path);
+            Stack<string> folders = new();
+            folders.Push("/");
+            while (folders.TryPop(out string? folder))
+            {
+                IReadOnlyList<DiskItem> items = disk.List(folder);
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (items[i].IsFolder && !items[i].IsLink)
+                    {
+                        folders.Push(items[i].Path);
+                    }
+                    else if (!items[i].IsFolder && !items[i].IsLink && items[i].WhyNot is null)
+                    {
+                        return items[i].Path;
+                    }
+                }
+            }
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or AdfFormatException or RepairException)
+        {
+            // Many games have no file system at all.
+        }
+
+        return null;
+    }
+
     // C with List and Dir, and a protected ReadMe.
     private string Write(bool hardDisk, out string root)
     {

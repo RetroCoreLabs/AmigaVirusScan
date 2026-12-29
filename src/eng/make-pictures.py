@@ -47,6 +47,9 @@ WANTED = {
     "Light-disk": "disk.png",
     "Light-library": "library-question.png",
     "Light-log": "log.png",
+    "Light-disk-menu": "disk-menu.png",
+    "Light-delete-file": "delete-question.png",
+    "Light-rename-file": "rename-question.png",
     "WorkbenchBlue-infected-files": "window-workbench.png",
 }
 

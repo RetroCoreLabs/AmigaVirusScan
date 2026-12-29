@@ -7,6 +7,8 @@
 
 using System;
 using System.IO;
+using Avalonia;
+using Avalonia.Input;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Media.Imaging;
@@ -128,6 +130,20 @@ public sealed class WindowPictures
                 host.Window.RunCommand("ui.disk.open");
                 WindowHost.Until(() => host.Window.CurrentDisk is { Virus: not null } page && page.ShownLines.Count > 0, "the disk tab");
                 Picture(host.Window, folder, theme + "-disk");
+                DiskPage opened = host.Window.CurrentDisk!;
+                Point onFile = DiskTabTests.CentreOf(host, opened, "Dir");
+                host.Window.MouseDown(onFile, MouseButton.Right);
+                host.Window.MouseUp(onFile, MouseButton.Right);
+                WindowHost.Until(() => opened.FileMenu.IsOpen, "the menu");
+                Picture(host.Window, folder, theme + "-disk-menu");
+                opened.FileMenu.Close();
+                WindowHost.Until(() => !opened.FileMenu.IsOpen, "the menu to close");
+                host.Window.RunCommand("ui.browse.delete");
+                Picture(host.Question(), folder, theme + "-delete-file");
+                host.Answer("Cancel");
+                host.Window.Commands["ui.browse.rename"].Invoke(["Directory"]);
+                Picture(host.Question(), folder, theme + "-rename-file");
+                host.Answer("Cancel");
                 host.Window.Commands["ui.browse.copy"].Invoke([host.Folder]);
                 Picture(host.Question(), folder, theme + "-copy-infected");
                 host.Question().Press("Cancel");

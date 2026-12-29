@@ -120,6 +120,14 @@ in Windows Explorer, or the file manager of Linux or the Mac.
 Right-click a file in the list and choose `Rename...` (`F2`) or `Delete...` (`Delete`). Several selected files can be
 deleted together. This works on floppies and on hard disks. Folders cannot be renamed or deleted.
 
+![The right-click menu of the file list: Copy to PC, Copy whole disk, Rename, Delete and Unscramble.](images/readme/disk-menu.png)
+
+The question before a file is renamed, and the one before a file is deleted:
+
+![The question for a new name, with the name in a box and the buttons Rename and Cancel.](images/readme/rename-question.png)
+
+![The question before a file is deleted: it names the file and says where the old image is kept.](images/readme/delete-question.png)
+
 - The program asks first. The whole image as it was before your first change is kept beside the new one as
   `<name>.before-change.bak`. As long as the window is open and nothing else changes the image, later changes do not
   make more copies.

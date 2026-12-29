@@ -704,7 +704,7 @@ public sealed class DiskTabTests
         throw new AssertionException("No line for " + path + " in the tree");
     }
 
-    private static Point CentreOf(WindowHost host, DiskPage page, string name)
+    internal static Point CentreOf(WindowHost host, DiskPage page, string name)
     {
         page.UpdateLayout();
         List<Visual> all = [.. page.FileGrid.GetVisualDescendants()];

@@ -155,6 +155,9 @@ A virus attached to a program is taken out. A file that is nothing but a virus c
 The whole image as it was is kept beside the new one, as `Games 7.adf.before-repair.bak`. To undo the repair,
 delete the new image and give the old one its name back.
 
+What was changed on which disk is written in a log. In the window `Ctrl+L` shows it; in a terminal the last line of a repair says
+where the file is.
+
 ## 7. If a game no longer starts
 
 Many games kept their own loader in the boot block. The virus wrote itself over that loader, so it

@@ -640,6 +640,15 @@ If the start-up script starts a deleted file in another way, the program says th
 On a hard disk scrambled blocks are not put right, so there a Saddam file stays: without it the scrambled files
 could not be read at all.
 
+Renaming and deleting files from the list in the window (`DiskFileChanger`) goes through steps 2 to 4 as well: the renamed
+file must have its new name and its old content, a deleted one must be gone, and every other file must be the same. Blocks
+that Saddam scrambled stay as they are. The old image gets the name `<image name>.before-change.bak`. The SHA-256 of
+the changed image is remembered while the window is open; as long as the image still has it, the next change keeps no
+further copy.
+
+Every change is added to the log, `changes.log` (`ChangeLog`), as soon as it is done. The window and the command line write in the same
+file, each entry in one piece.
+
 Measured on the collection of section 12.5: of 633 link viruses, 616 were taken out and the file was clean
 afterwards. Ten could not be repaired: seven files are cut short and three have a part the library does not know.
 Seven had a file virus under the link virus, so they can only be deleted. No program that could be loaded before

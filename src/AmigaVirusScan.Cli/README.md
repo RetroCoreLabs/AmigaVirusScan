@@ -9,6 +9,7 @@ You need it when there are too many images to look at by hand, or when a script 
 - Repair infected images, or see first what a repair would do.
 - Check every file on the disks too, once the Amiga virus library is downloaded (`library download`).
 - Take the boot block out of one image and write it onto another.
+- See in a log what was repaired on which disk, and when.
 - Get the results as JSON, and a yes or no as the exit code.
 
 ```powershell

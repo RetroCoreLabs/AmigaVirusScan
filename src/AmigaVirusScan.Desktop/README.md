@@ -11,6 +11,8 @@ and what a repair would do before it is done.
 - Open a disk in a tab, look at its files as text or hex, and copy them to the PC.
 - Read why a disk got its verdict, with a hex dump of the boot block.
 - Repair one disk, or all infected ones at once.
+- Rename, delete and unscramble files on a disk.
+- See in the log what was changed on which disk, and when.
 
 The window with six example images:
 

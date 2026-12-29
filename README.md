@@ -19,7 +19,7 @@
 
 | Program | What it is | Where it runs | Guide |
 |---|---|---|---|
-| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair | Windows, Linux, Mac; 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
+| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair, rename and delete files | Windows, Linux, Mac; 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
 | [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan-cli.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, Linux, Mac; 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
 
 Both use the same scanning code, so they always agree about a disk. Each is a single file with
@@ -42,13 +42,18 @@ The Directory tree in the side panel goes from the folder you added down to each
 
 ![The window with the Directory tree in the side panel: a folder, the disks in it, and one disk opened down to an infected file.](src/docs/images/readme/directory.png)
 
-Open a disk to go through its folders, read a file as text or hex, and copy files to the PC:
+Open a disk to go through its folders, read a file as text or hex, and copy files to the PC. A right-click on a file
+renames, deletes or unscrambles it:
 
-![The tab of an opened disk: its folders left, the files of one folder right, an infected file selected and shown below.](src/docs/images/readme/disk.png)
+![The tab of an opened disk: its folders left, the files of one folder right, and the right-click menu with Copy to PC, Copy whole disk, Rename, Delete and Unscramble.](src/docs/images/readme/disk-menu.png)
 
 A repair asks first, and says what it will change:
 
 ![The question before a repair, with the buttons Install standard boot block, Remove boot code and Cancel.](src/docs/images/readme/repair-question.png)
+
+A log keeps what was changed on which disk, and where the old image is:
+
+![The Log tab with four entries: files deleted, a file renamed, a virus taken out and a boot block replaced.](src/docs/images/readme/log.png)
 
 It comes with light and dark themes, and one that looks like Workbench:
 
@@ -78,7 +83,9 @@ images on a PC, a whole collection at once, without starting any of them.
 - **Check a whole collection** - point it at a folder of `.adf` and `.hdf` files and get one verdict for each disk.
 - **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
 - **Look at the files and get them out** - open a disk in the window, read a file as text or hex, and copy files, folders or the whole disk to the PC.
-- **Clean an infected image** - the virus is replaced by Commodore's standard boot block. The old one is saved first.
+- **Rename and delete files** - on floppy and hard disk images, from the list of an opened disk.
+- **Clean an infected image** - a boot block virus is replaced by Commodore's standard boot block, and viruses are taken out of files. What was there before is saved first.
+- **Look up what was changed** - a log lists every repair, deleted, renamed and unscrambled file, and replaced boot block, with the time.
 - **See what a boot block is** - 3,078 boot blocks are known by name: viruses, game loaders, intros, utilities.
 - **Judge an unknown boot block** - the machine code is searched for the two things a boot block virus does: survive a reset, and write to disks.
 - **Find damaged blocks** - blocks that the Lamer Exterminator virus has overwritten are listed.
@@ -153,7 +160,7 @@ Version 0.3.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 301 automatic tests on Windows: 187 for the scanner, 27 for the command line, 87 for the window. They run on Linux
+- 302 automatic tests on Windows: 188 for the scanner, 27 for the command line, 87 for the window. They run on Linux
   and the Mac too, apart from the few that are about one system.
 
 ## How this code was written
