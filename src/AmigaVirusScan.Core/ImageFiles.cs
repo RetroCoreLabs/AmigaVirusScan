@@ -91,7 +91,10 @@ public static class ImageFiles
                 string[] below = recursive ? Directory.GetDirectories(next) : [];
                 for (int i = 0; i < below.Length; i++)
                 {
-                    folders.Push(below[i]);
+                    if (!LeadsBack(below[i]))
+                    {
+                        folders.Push(below[i]);
+                    }
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -102,5 +105,15 @@ public static class ImageFiles
 
         found.Sort(StringComparer.OrdinalIgnoreCase);
         files.AddRange(found);
+    }
+
+    // A link to a folder is followed, but not one to a folder it stands in itself: that would go round and round, and
+    // list every image many times.
+    private static bool LeadsBack(string folder)
+    {
+        DirectoryInfo link = new(folder);
+        return link.LinkTarget != null
+            && link.ResolveLinkTarget(returnFinalTarget: true) is { } target
+            && FilePaths.IsInside(link.FullName, target.FullName);
     }
 }

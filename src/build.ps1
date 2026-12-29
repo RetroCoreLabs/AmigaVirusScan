@@ -1,21 +1,22 @@
 <#
 .SYNOPSIS
-  Builds and tests everything, then makes each program as ONE .exe with everything embedded.
+  Builds and tests everything, then makes each program as ONE file with everything embedded.
 
 .DESCRIPTION
-  This is THE build. A PC, the build on every push (.github/workflows/build.yml) and the release
-  made from a tag (.github/workflows/release.yml) all run this one script, so they cannot differ.
+  This is THE build. A PC, the build on every push and the release made from a tag (both through
+  .github/workflows/programs.yml) all run this one script, so they cannot differ. It runs on Windows,
+  Linux and the Mac, and makes the programs for the system it runs on.
 
   Result, in src\publish:
 
     AmigaVirusScan.exe       the window program
     amigavirusscan-cli.exe   the command-line program
 
-  Each .exe holds the .NET runtime, every library and the boot block database. Nothing has to be
+  On Linux and the Mac the names are the same without .exe. Each file holds the .NET runtime, every library and the boot block database. Nothing has to be
   installed and nothing may lie beside it. The switches that do this are in the two project files
   and in Directory.Build.props, so a plain "dotnet publish -r win-x64" gives the same file.
 
-  The script stops with an error when a program comes out as anything but exactly one .exe.
+  The script stops with an error when a program comes out as anything but exactly one file.
 
   "dotnet build" alone still makes the usual bin folders with loose .dll files. The tests run from
   those; they are not the programs to use or hand out.
@@ -24,8 +25,12 @@
   The version written into the programs, for example 1.2.3 or 1.2.3-rc.1. The release passes the
   tag without its leading v. Default: the VersionPrefix in Directory.Build.props.
 
+.PARAMETER Runtime
+  What to make the programs for: win-x64, linux-x64, osx-x64 (Mac with Intel) or osx-arm64 (Mac with
+  Apple silicon). Default: the system and processor this runs on.
+
 .PARAMETER Output
-  Where the finished .exe files go. Default: the folder publish beside this script.
+  Where the finished programs go. Default: the folder publish beside this script.
 
 .PARAMETER SkipTests
   Do not run the tests first. The default is to run them and stop when one fails.
@@ -37,23 +42,28 @@
 #>
 param(
     [string]$Version = '',
+    [string]$Runtime = '',
     [string]$Output = '',
     [switch]$SkipTests
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$runtime = 'win-x64'
+$processor = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+$here = $(if ($IsLinux) { 'linux-' } elseif ($IsMacOS) { 'osx-' } else { 'win-' }) + $processor
+if (-not $Runtime) { $Runtime = $here }
+if ($Runtime -notin 'win-x64', 'linux-x64', 'osx-x64', 'osx-arm64') { throw "there is no program for $Runtime" }
+$end = if ($Runtime -like 'win-*') { '.exe' } else { '' }
 if (-not $Output) { $Output = Join-Path $root 'publish' }
 # A relative folder is meant from where the caller stands, not from the script's own folder.
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 
 $programs = @(
-    @{ Project = 'AmigaVirusScan.Desktop'; Exe = 'AmigaVirusScan.exe' },
-    @{ Project = 'AmigaVirusScan.Cli';     Exe = 'amigavirusscan-cli.exe' }
+    @{ Project = 'AmigaVirusScan.Desktop'; Exe = "AmigaVirusScan$end" },
+    @{ Project = 'AmigaVirusScan.Cli';     Exe = "amigavirusscan-cli$end" }
 )
 
-# An .exe that is running cannot be replaced. Say so now, not after minutes of building. Nothing is
+# A program that is running cannot be replaced. Say so now, not after minutes of building. Nothing is
 # closed here: the window may hold somebody's list of disks.
 foreach ($p in $programs) {
     $target = Join-Path $Output $p.Exe
@@ -81,15 +91,15 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'a test failed; no program was made' }
     }
 
-    # ------------------------------------------------------------ one .exe for each program
+    # ------------------------------------------------------------ one file for each program
     New-Item -ItemType Directory -Force $Output | Out-Null
     foreach ($p in $programs) {
         # A folder of its own for each program, emptied first, so that every file found in it was
         # made by this publish and a loose file cannot hide among older ones.
-        $stage = Join-Path $root "$($p.Project)/bin/Release/publish-$runtime"
+        $stage = Join-Path $root "$($p.Project)/bin/Release/publish-$Runtime"
         if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 
-        $publishArgs = @($p.Project, '-c', 'Release', '-r', $runtime, '-o', $stage, '-nodeReuse:false')
+        $publishArgs = @($p.Project, '-c', 'Release', '-r', $Runtime, '-o', $stage, '-nodeReuse:false')
         if ($Version) { $publishArgs += "-p:Version=$Version" }
         dotnet publish @publishArgs
         if ($LASTEXITCODE -ne 0) { throw "the publish of $($p.Project) failed" }
@@ -98,7 +108,9 @@ try {
         if ($files.Count -ne 1 -or $files[0].Name -ne $p.Exe) {
             throw "$($p.Project) must come out as the one file $($p.Exe), but the publish made: $($files.Name -join ', ')"
         }
-        if ($Version) {
+        # Only a Windows program carries its version where it can be read from outside. For the others the
+        # command-line program is asked below, and eng/check-download.ps1 asks the window program.
+        if ($Version -and $Runtime -eq 'win-x64' -and $here -like 'win-*') {
             $stamped = $files[0].VersionInfo.ProductVersion
             if (($stamped -split '\+')[0] -ne $Version) { throw "$($p.Exe) says version $stamped, not $Version" }
         }
@@ -107,8 +119,12 @@ try {
     }
 
     # The command-line program can prove that it starts; the window program would open a window.
-    & (Join-Path $Output 'amigavirusscan-cli.exe') version
-    if ($LASTEXITCODE -ne 0) { throw 'amigavirusscan-cli.exe does not start' }
+    if ($Runtime -eq $here) {
+        $said = & (Join-Path $Output "amigavirusscan-cli$end") version
+        $said
+        if ($LASTEXITCODE -ne 0) { throw 'the command-line program does not start' }
+        if ($Version -and "$said" -notlike "*amigavirusscan-cli $Version*") { throw "the command-line program does not say version $Version" }
+    }
 
     ''
     'One file each:'

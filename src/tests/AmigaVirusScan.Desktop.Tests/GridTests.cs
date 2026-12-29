@@ -15,6 +15,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using NUnit.Framework;
@@ -112,6 +114,18 @@ public sealed class GridTests
         }
 
         Assert.Fail("No line in three colours");
+    }
+
+    // The hex dump and the report have columns: a narrow letter must be as wide as a broad one, on every system.
+    [AvaloniaTest]
+    public void The_report_is_in_a_font_with_equal_letters()
+    {
+        using WindowHost host = new WindowHost();
+        SelectableTextBlock report = host.Window.DetailText;
+        Typeface font = new Typeface(report.FontFamily);
+        double narrow = new TextLayout("iiiiiiiiii", font, 13, Brushes.Black).WidthIncludingTrailingWhitespace;
+        double broad = new TextLayout("WWWWWWWWWW", font, 13, Brushes.Black).WidthIncludingTrailingWhitespace;
+        Assert.That(narrow, Is.GreaterThan(0).And.EqualTo(broad).Within(0.01), report.FontFamily.ToString());
     }
 
     private static void AddDisks(WindowHost host)

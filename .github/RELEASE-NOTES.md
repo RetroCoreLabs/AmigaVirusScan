@@ -4,15 +4,22 @@ Finds viruses in disk images of Amiga floppies and hard disks, in the boot block
 
 ## Download
 
-For 64-bit Windows. Each program is **one file**, with nothing to install.
+For Windows, Linux and the Mac, 64-bit. Each program is **one file**.
 
 | File | What it is |
 |---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program |
-| `amigavirusscan-cli-win-x64.exe` | the command-line program |
-| `SHA256SUMS.txt` | the checksum of both |
+| `AmigaVirusScan-win-x64.exe` | the window program for Windows |
+| `amigavirusscan-cli-win-x64.exe` | the command-line program for Windows |
+| `AmigaVirusScan-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
+| `amigavirusscan-cli-linux-x64.tar.gz` | the command-line program for Linux |
+| `AmigaVirusScan-osx-arm64.zip` | the window program for a Mac with Apple silicon |
+| `amigavirusscan-cli-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
+| `AmigaVirusScan-osx-x64.zip` | the window program for a Mac with an Intel processor |
+| `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
+| `SHA256SUMS.txt` | the checksum of each file |
 
 The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
+A Mac refuses to open them until you type one command: [how to start it on a Mac, and on Linux](https://retrocorelabs.github.io/AmigaVirusScan/src/docs/GET-STARTED/#mac).
 
 ## What it does
 

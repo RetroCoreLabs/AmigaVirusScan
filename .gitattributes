@@ -7,6 +7,10 @@
 *.bb binary
 *.png binary
 *.ico binary
+*.icns binary
+# A shell script with Windows line ends does not run on Linux.
+*.sh text eol=lf
+*.desktop text eol=lf
 # The boot block database files are stored exactly as their authors published them
 # (Windows-1252 text, their own line ends). The embedded copy must stay byte for byte
 # the same, so git must not rewrite line ends in them.

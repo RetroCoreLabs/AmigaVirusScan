@@ -253,7 +253,7 @@ public partial class MainWindow : Window
             }
 
             _shown.Add(row);
-            if (selectedPath != null && string.Equals(row.Path, selectedPath, StringComparison.OrdinalIgnoreCase))
+            if (selectedPath != null && string.Equals(row.Path, selectedPath, FilePaths.Comparison))
             {
                 again = row;
             }
@@ -450,7 +450,7 @@ public partial class MainWindow : Window
     {
         for (int i = 0; i < _rows.Count; i++)
         {
-            if (string.Equals(_rows[i].Path, pathOrName, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(_rows[i].Path, pathOrName, FilePaths.Comparison))
             {
                 return _rows[i];
             }
@@ -497,7 +497,7 @@ public partial class MainWindow : Window
             int at = -1;
             for (int r = 0; r < _rows.Count; r++)
             {
-                if (string.Equals(_rows[r].Path, row.Path, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(_rows[r].Path, row.Path, FilePaths.Comparison))
                 {
                     at = r;
                     break;
@@ -608,7 +608,7 @@ public partial class MainWindow : Window
             List<string> notRead = new List<string>();
             List<string> files = await Task.Run(() => FindFiles(targets, recursive, notRead));
             RememberFolders(targets, files);
-            HashSet<string> listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> listed = new HashSet<string>(FilePaths.Comparer);
             for (int i = 0; i < _rows.Count; i++)
             {
                 listed.Add(_rows[i].Path);
@@ -653,8 +653,8 @@ public partial class MainWindow : Window
     // counts as its folder. A target without any disk image is not kept.
     private void RememberFolders(List<string> targets, List<string> files)
     {
-        HashSet<string> named = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
-        HashSet<string> known = new HashSet<string>(_added, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> named = new HashSet<string>(files, FilePaths.Comparer);
+        HashSet<string> known = new HashSet<string>(_added, FilePaths.Comparer);
         for (int i = 0; i < targets.Count; i++)
         {
             string folder = named.Contains(targets[i])
@@ -757,7 +757,7 @@ public partial class MainWindow : Window
     {
         DiskScanner scanner = new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner);
         List<DiskRow> rows = new List<DiskRow>(files.Count);
-        Dictionary<string, bool> reachable = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, bool> reachable = new Dictionary<string, bool>(FilePaths.Comparer);
         for (int i = 0; i < files.Count; i++)
         {
             // Asked once for each folder: a network share that is gone can take many seconds to say so, for every file.

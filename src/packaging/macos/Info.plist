@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Makes AmigaVirusScan.app of the window program. src/build.ps1 puts the version in place of __VERSION__. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>AmigaVirusScan</string>
+    <key>CFBundleDisplayName</key>
+    <string>AmigaVirusScan</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.retrocorelabs.amigavirusscan</string>
+    <key>CFBundleExecutable</key>
+    <string>AmigaVirusScan</string>
+    <key>CFBundleIconFile</key>
+    <string>AmigaVirusScan.icns</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>__VERSION__</string>
+    <key>CFBundleVersion</key>
+    <string>__VERSION__</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Ronny Hansen, RetroCore Labs</string>
+</dict>
+</plist>

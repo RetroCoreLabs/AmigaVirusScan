@@ -16,8 +16,9 @@ cd src
 .\build.ps1
 ```
 
-It builds, runs the tests and makes each program as one `.exe` with everything embedded, in
-`src/publish`. GitHub runs the same script on every push and for every release. While you work on
+It builds, runs the tests and makes each program as one file with everything embedded, in
+`src/publish`. It works on Windows, and on Linux and the Mac with PowerShell 7. GitHub runs the same script on all
+three, on every push and for every release (`.github/workflows/programs.yml`). While you work on
 the code, `dotnet build` and `dotnet test` do as usual.
 
 ### Packages from three other repositories

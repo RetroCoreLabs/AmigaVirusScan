@@ -104,8 +104,8 @@ tracks, and each entry is twelve bytes: the type (0 plain, 1 raw), the room in b
 read, the boot block is checked like any other. The files are checked only when every track is in the Amiga's
 normal format. The image is never changed.
 
-Opening a file is retried every 20 ms for up to 2 seconds when Windows reports a sharing
-violation (error 32) or a lock violation (error 33). A file that was just copied or written is
+Opening a file is retried every 20 ms for up to 2 seconds when the system says that another
+program holds it: error 32 or 33 on Windows, 11 on Linux, 35 on a Mac. A file that was just copied or written is
 often held for a moment by the PC's own virus scanner. After 2 seconds the original error is
 passed on unchanged.
 

@@ -189,8 +189,8 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
     public static List<DirectoryNode> Build(IReadOnlyList<DiskRow> rows, IReadOnlyList<string> added)
     {
         List<DirectoryNode> top = new List<DirectoryNode>();
-        Dictionary<string, DirectoryNode> folders = new Dictionary<string, DirectoryNode>(StringComparer.OrdinalIgnoreCase);
-        Dictionary<string, string> homes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, DirectoryNode> folders = new Dictionary<string, DirectoryNode>(FilePaths.Comparer);
+        Dictionary<string, string> homes = new Dictionary<string, string>(FilePaths.Comparer);
         for (int i = 0; i < rows.Count; i++)
         {
             if (!homes.TryGetValue(rows[i].Folder, out string? home))
@@ -221,11 +221,10 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
     /// The folder it may be in.
     /// </param>
     /// <returns>
-    /// <see langword="true"/> when it is. Letter case makes no difference.
+    /// <see langword="true"/> when it is. Letter case counts where the file system tells it apart, see <see cref="FilePaths"/>.
     /// </returns>
     public static bool IsInside(string folder, string outer)
-        => folder.StartsWith(outer, StringComparison.OrdinalIgnoreCase)
-            && (folder.Length == outer.Length || System.IO.Path.EndsInDirectorySeparator(outer) || folder[outer.Length] == System.IO.Path.DirectorySeparatorChar);
+        => FilePaths.IsInside(folder, outer);
 
     /// <summary>
     /// Adds the disks at or below this line to a list.

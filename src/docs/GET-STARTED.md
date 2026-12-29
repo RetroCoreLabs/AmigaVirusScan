@@ -8,15 +8,56 @@ Download them from the [latest release](https://github.com/RetroCoreLabs/AmigaVi
 
 | File | What it is |
 |---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program |
-| `amigavirusscan-cli-win-x64.exe` | the command-line program, for a terminal or a script |
+| `AmigaVirusScan-win-x64.exe` | the window program for Windows |
+| `amigavirusscan-cli-win-x64.exe` | the command-line program for Windows |
+| `AmigaVirusScan-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
+| `amigavirusscan-cli-linux-x64.tar.gz` | the command-line program for Linux |
+| `AmigaVirusScan-osx-arm64.zip` | the window program for a Mac with Apple silicon |
+| `amigavirusscan-cli-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
+| `AmigaVirusScan-osx-x64.zip` | the window program for a Mac with an Intel processor |
+| `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
 
-Each is one file that runs on any 64-bit Windows PC. There is nothing to install and nothing else to
-copy. The programs are not signed, so Windows may warn at the first start: choose *More info*, then
-*Run anyway*. `SHA256SUMS.txt` in the release has the checksum of both files.
+Each program is one file, with nothing to install and nothing else to copy. `SHA256SUMS.txt` in the release has
+the checksum of each download. Version 0.1.0 has the Windows files only. The others can be
+[built](#or-build-them-yourself), or taken from the newest green run on the
+[build page](https://github.com/RetroCoreLabs/AmigaVirusScan/actions/workflows/build.yml) when you are signed in to
+GitHub.
+
+### Windows
+
+The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
 
 The guides call the programs `AmigaVirusScan.exe` and `amigavirusscan-cli.exe`. Rename the files to that,
 or type the longer names.
+
+### Linux
+
+```bash
+tar -xzf AmigaVirusScan-linux-x64.tar.gz
+AmigaVirusScan-linux-x64/AmigaVirusScan          # start it from here,
+AmigaVirusScan-linux-x64/install.sh              # or put it in the application menu
+
+tar -xzf amigavirusscan-cli-linux-x64.tar.gz
+amigavirusscan-cli-linux-x64/amigavirusscan-cli help
+```
+
+`install.sh` copies the program and its icon into your home folder; it needs no administrator rights.
+`install.sh --uninstall` takes them away again.
+
+### Mac
+
+Unpack the `.zip` and drag *AmigaVirusScan* to *Applications*. The program is not registered with Apple, so the Mac
+refuses to open it until you take off the mark it puts on every download:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/AmigaVirusScan.app
+
+tar -xzf amigavirusscan-cli-osx-arm64.tar.gz     # osx-x64 on an Intel Mac
+xattr -dr com.apple.quarantine amigavirusscan-cli-osx-arm64
+amigavirusscan-cli-osx-arm64/amigavirusscan-cli help
+```
+
+In the rest of this guide, leave out `.exe` and write `./` for `.\` on Linux and the Mac.
 
 ### Or build them yourself
 
@@ -33,11 +74,12 @@ cd AmigaVirusScan\src
 .\build.ps1
 ```
 
+On Linux and the Mac, use PowerShell 7 (`pwsh`) and write `/` in place of `\`.
+
 The three other repositories hold parts that both programs use; the script packs them into a folder
 where the build finds them.
 
-`src/publish` now holds `AmigaVirusScan.exe` and `amigavirusscan-cli.exe`, each one file as in the
-release.
+`src/publish` now holds the two programs for the system you built on, each one file as in the release.
 
 ## 2. Get the virus library
 

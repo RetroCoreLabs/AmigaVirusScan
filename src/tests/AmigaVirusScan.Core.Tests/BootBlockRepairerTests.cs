@@ -230,8 +230,8 @@ public sealed class BootBlockRepairerTests
 
         IOException? error = Assert.Throws<IOException>(() => AdfImage.Load(path));
 
-        // 32 = ERROR_SHARING_VIOLATION, the low 16 bits of HResult.
-        Assert.That(error!.HResult & 0xFFFF, Is.EqualTo(32));
+        // 32 = ERROR_SHARING_VIOLATION, the low 16 bits of HResult. The others are EWOULDBLOCK on each system.
+        Assert.That(error!.HResult & 0xFFFF, Is.EqualTo(OperatingSystem.IsWindows() ? 32 : OperatingSystem.IsMacOS() ? 35 : 11));
     }
 
     private string WriteImage(string name, byte[] content)

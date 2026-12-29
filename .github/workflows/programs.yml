@@ -1,0 +1,92 @@
+# Build, test and pack the programs on Windows, Linux and both kinds of Mac, each on its own system.
+# build.yml runs this on every push, release.yml for a tag, so a release is made exactly as every push is.
+#
+#   src/build.ps1               builds, tests, and makes each program as ONE file
+#   src/eng/package.ps1         makes the files people download
+#   src/eng/check-download.ps1  unpacks those files and starts both programs from them
+#
+# Three RetroCore Labs repositories this program uses are not on nuget.org: RetroFrame (the window's
+# look), RetroIO (Amiga floppies and hard disks) and RetroCore (the emulated 68020). They are checked
+# out and packed into a folder first (src/eng/pack-siblings.ps1), and the nuget.config source called
+# `local` is pointed at that folder. When the packages are on nuget.org, delete those steps.
+name: programs
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version written into the programs, for example 1.2.3.
+        type: string
+        required: true
+permissions:
+  contents: read
+env:
+  # The branch, tag or commit of each that the build uses. `main` follows whatever they are now.
+  RETROFRAME_REF: main
+  RETROIO_REF: main
+  RETROCORE_REF: main
+jobs:
+  make:
+    name: ${{ matrix.runtime }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runtime: win-x64, os: windows-latest }
+          - { runtime: linux-x64, os: ubuntu-latest }
+          - { runtime: osx-arm64, os: macos-latest }
+          - { runtime: osx-x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: app/src/global.json
+      - uses: actions/checkout@v7
+        with:
+          repository: RetroCoreLabs/RetroFrame
+          ref: ${{ env.RETROFRAME_REF }}
+          path: siblings/RetroFrame
+      - uses: actions/checkout@v7
+        with:
+          repository: RetroCoreLabs/RetroIO
+          ref: ${{ env.RETROIO_REF }}
+          path: siblings/RetroIO
+      - uses: actions/checkout@v7
+        with:
+          repository: RetroCoreLabs/RetroCore
+          ref: ${{ env.RETROCORE_REF }}
+          path: siblings/RetroCore
+      - name: Pack RetroFrame, RetroIO and the 68020 of RetroCore into a feed folder
+        run: |
+          ./app/src/eng/pack-siblings.ps1 -From siblings -Output feed
+          dotnet nuget update source local --source "$PWD/feed" --configfile app/src/nuget.config
+      - name: Build, test, and make each program as one file
+        working-directory: app/src
+        run: ./build.ps1 -Version '${{ inputs.version }}' -Runtime '${{ matrix.runtime }}'
+      - name: Make the downloads
+        working-directory: app/src
+        run: ./eng/package.ps1 -Version '${{ inputs.version }}' -Runtime '${{ matrix.runtime }}'
+      - name: Start both programs from the downloads
+        if: runner.os != 'Linux'
+        working-directory: app/src
+        run: ./eng/check-download.ps1 -Version '${{ inputs.version }}' -Runtime '${{ matrix.runtime }}'
+      - name: Start both programs from the downloads, on a screen in memory
+        if: runner.os == 'Linux'
+        working-directory: app/src
+        run: |
+          if (-not (Get-Command xvfb-run -ErrorAction SilentlyContinue)) {
+            sudo apt-get update -q && sudo apt-get install -yq xvfb
+            if ($LASTEXITCODE -ne 0) { throw 'xvfb cannot be installed' }
+          }
+          xvfb-run -a pwsh ./eng/check-download.ps1 -Version '${{ inputs.version }}' -Runtime '${{ matrix.runtime }}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AmigaVirusScan-${{ matrix.runtime }}
+          path: app/src/release/
+          if-no-files-found: error

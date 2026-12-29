@@ -11,6 +11,9 @@ TestResults/
 ## Single-file executables made by a publish - the build makes them again
 publish/
 
+## The files for a release (src/eng/package.ps1)
+src/release/
+
 # Working notes for coding agents stay on disk, never in the repository
 # (the agent notes file, matched without spelling out the tool name)
 CL?UDE.md

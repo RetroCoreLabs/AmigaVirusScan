@@ -7,6 +7,7 @@
 
 using System;
 using System.Threading.Tasks;
+using AmigaVirusScan.Core;
 using Avalonia;
 using Avalonia.Controls;
 using RetroFrame.Avalonia.Controls;
@@ -55,7 +56,7 @@ public partial class MainWindow
         {
             for (int i = 0; i < Tabs.Keys.Count; i++)
             {
-                if (string.Equals(Tabs.Keys[i], v[0], StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(Tabs.Keys[i], v[0], FilePaths.Comparison))
                 {
                     Tabs.Show(Tabs.Keys[i]);
                     return null;
@@ -68,7 +69,7 @@ public partial class MainWindow
         {
             for (int i = 0; i < Tabs.Keys.Count; i++)
             {
-                if (string.Equals(Tabs.Keys[i], v[0], StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(Tabs.Keys[i], v[0], FilePaths.Comparison))
                 {
                     Tabs.CloseByUser(Tabs.Keys[i]);
                     return null;

@@ -1,6 +1,6 @@
 # The command-line program
 
-`amigavirusscan-cli.exe` runs inside a terminal window or a script. It checks one disk image or whole
+`amigavirusscan-cli.exe` (`amigavirusscan-cli` on Linux and the Mac) runs inside a terminal window or a script. It checks one disk image or whole
 folders, repairs infected boot blocks, and tells a script the result through its exit code. For looking
 through disks by hand, the [window program](WINDOW-PROGRAM.md) is easier.
 
@@ -148,7 +148,7 @@ Saves the 1024-byte boot block of an image to a file.
 
 Says whether the Amiga virus library is there and how many viruses it knows. `library download` gets it
 from aminet.net (103 KB) and keeps it unchanged in the program's data folder, by default
-`%USERPROFILE%\AmigaVirusScan`; the window program uses the same copy. `library --viruses` lists the
+`%USERPROFILE%\AmigaVirusScan` (`~/AmigaVirusScan` on Linux and the Mac); the window program uses the same copy. `library --viruses` lists the
 names it knows.
 
 It is `xvs.library` by Georg Wittmann, Alex van Niel and Jan Erik Olausen, free for non-commercial

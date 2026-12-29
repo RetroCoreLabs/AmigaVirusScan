@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AmigaVirusScan
+Comment=Finds viruses in Amiga floppy and hard disk images
+Exec="__PROGRAM__" %F
+Icon=amigavirusscan
+Terminal=false
+StartupWMClass=AmigaVirusScan
+Categories=System;Security;

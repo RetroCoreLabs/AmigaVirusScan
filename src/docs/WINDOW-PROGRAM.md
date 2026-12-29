@@ -1,6 +1,6 @@
 # The window program
 
-`AmigaVirusScan.exe` opens a window of its own. Drop Amiga floppy and hard disk images on it, press
+`AmigaVirusScan.exe` (`AmigaVirusScan` on Linux and the Mac) opens a window of its own. Drop Amiga floppy and hard disk images on it, press
 Scan to see which ones are infected and in which files, look into their boot blocks, and repair them. For scripts, use the
 [command-line program](COMMAND-LINE.md).
 
@@ -10,7 +10,7 @@ The window with six example images:
 
 ## Your first disk
 
-1. Start `AmigaVirusScan.exe`. There is nothing to install.
+1. Start `AmigaVirusScan.exe`. How to start it on [Linux](GET-STARTED.md#linux) and the [Mac](GET-STARTED.md#mac).
 2. Drop a disk image or a folder anywhere on the window, or press `Add files...`.
    The disks are listed as *NOT SCANNED*; nothing is checked yet.
 3. Press `Scan`.
@@ -102,14 +102,14 @@ The program only reads the disk image here. Nothing on this tab changes it.
 
 `Copy to PC...` copies the selected files and folders to a folder you pick, and `Copy whole disk...`
 copies everything into a new folder named after the image. Files can also be dragged from the list to a folder
-in Windows Explorer.
+in Windows Explorer, or the file manager of Linux or the Mac.
 
 - Before a file with a virus in it is copied, the program asks. *Leave out* copies the rest.
 - Before a file on the PC is replaced, the program asks. *Keep mine* copies only those that are not there yet.
 - Dragging cannot ask, so infected files are not dragged, and neither is more than 64 MB. The buttons do both.
 - A name that Windows does not allow, such as `AUX` or one with a `?` or `*` in it, is changed. The program says which.
 - A file scrambled by the Saddam virus is shown and copied as it was before.
-- The date goes along. Comments and protection letters do not, as Windows has no place for them.
+- The date goes along. Comments and protection letters do not, as files on a PC have no place for them.
 - A file that cannot be read, for example on a damaged disk, is left out, and the rest is copied. The program lists each one with the
   reason.
 
@@ -164,7 +164,7 @@ block to file* makes such a file from the selected disk.
 | Appearance | colour theme; applies at once. Picking a theme turns Follow Windows off |
 | Scanning | look in sub-folders when a folder is added; check the files on each disk; download the virus library |
 | Repair | save the old boot block before a repair |
-| Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan` |
+| Storage | the folder where the program keeps its own files, by default `%USERPROFILE%\AmigaVirusScan`, or `~/AmigaVirusScan` on Linux and the Mac |
 | About | version and credits |
 
 The same window in the *Workbench Blue* theme:

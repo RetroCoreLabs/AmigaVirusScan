@@ -111,7 +111,7 @@ public partial class MainWindow
     // Builds the tree again from the list. Open lines stay open and the selected line stays selected, by address.
     private void RefreshTree()
     {
-        HashSet<string> closed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> closed = new HashSet<string>(FilePaths.Comparer);
         HashSet<string> open = new HashSet<string>(StringComparer.Ordinal);
         NoteExpanded(_tree, open);
         for (int i = 0; i < _tree.Count; i++)
@@ -300,7 +300,7 @@ public partial class MainWindow
     {
         for (int i = 0; i < nodes.Count; i++)
         {
-            if (string.Equals(nodes[i].Address, address, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(nodes[i].Address, address, FilePaths.Comparison))
             {
                 return nodes[i];
             }
@@ -323,7 +323,7 @@ public partial class MainWindow
     {
         DirectoryNodeKind.Folder => DirectoryNode.IsInside(address, node.Address),
         DirectoryNodeKind.AmigaFile => false,
-        _ => address.StartsWith(node.Address + "/", StringComparison.OrdinalIgnoreCase),
+        _ => address.StartsWith(node.Address + "/", FilePaths.Comparison),
     };
 
     private string ListNodes(string? address)

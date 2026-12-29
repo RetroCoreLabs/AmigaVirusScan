@@ -36,6 +36,16 @@ public static class FileOpener
     private const int ErrorLockViolation = 33;
 
     /// <summary>
+    /// EWOULDBLOCK on Linux: another program holds the file, and the open does not wait for it.
+    /// </summary>
+    private const int WouldBlockOnLinux = 11;
+
+    /// <summary>
+    /// EWOULDBLOCK on a Mac, which has another number for it.
+    /// </summary>
+    private const int WouldBlockOnMac = 35;
+
+    /// <summary>
     /// How long to wait between two tries.
     /// </summary>
     private static readonly TimeSpan s_retryPause = TimeSpan.FromMilliseconds(20);
@@ -101,9 +111,6 @@ public static class FileOpener
     }
 
     /// <summary>
-    /// Tells whether an error is the "used by another process" kind that passes by itself.
-    /// </summary>
-    /// <summary>
     /// Gives a file another name, and waits a moment when another program holds it, as <see cref="Open"/> does.
     /// </summary>
     /// <param name="from">
@@ -138,8 +145,15 @@ public static class FileOpener
     private static bool IsTargetHeld(Exception error, string to, bool replace)
         => replace && error is UnauthorizedAccessException && File.Exists(to) && (File.GetAttributes(to) & FileAttributes.ReadOnly) == 0;
 
+    // Tells whether an error is the "used by another process" kind that passes by itself.
     private static bool IsHeldByAnotherProgram(IOException error)
     {
+        // On Linux and the Mac .NET gives the system's own error number.
+        if (!OperatingSystem.IsWindows())
+        {
+            return error.HResult == (OperatingSystem.IsMacOS() ? WouldBlockOnMac : WouldBlockOnLinux);
+        }
+
         // The Win32 error number is the low 16 bits of HResult.
         int code = error.HResult & 0xFFFF;
         return code == ErrorSharingViolation || code == ErrorLockViolation;

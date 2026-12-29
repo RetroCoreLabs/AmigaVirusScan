@@ -265,6 +265,7 @@ public sealed class DirectoryTreeTests
     }
 
     [AvaloniaTest]
+    [Platform("Win", Reason = "only Windows has drive letters")]
     public void A_disk_on_a_drive_that_is_not_there_is_named_as_not_connected_and_the_rest_is_scanned()
     {
         string? letter = null;
@@ -286,8 +287,9 @@ public sealed class DirectoryTreeTests
         Assert.That(host.Window.SelectedNode!.Note, Is.EqualTo("CLEAN"));
     }
 
-    // Built from paths alone: no network is touched.
+    // Built from paths alone: no network is touched. Drive letters and such addresses are there on Windows only.
     [Test]
+    [Platform("Win")]
     public void Network_folders_and_drives_are_top_lines_of_their_own()
     {
         DiskRow[] rows =
@@ -305,6 +307,31 @@ public sealed class DirectoryTreeTests
         Assert.That(top[1].Name, Is.EqualTo(@"\\server\share\Amiga"));
         Assert.That(top[1].Children[0].Children[0].Address, Is.EqualTo(@"\\server\share\Amiga\Games\a.adf"));
         Assert.That(top[2].Name, Is.EqualTo(@"\\server\share\Amiga 2"), "a name that starts the same is not inside it");
+    }
+
+    [Test]
+    [Platform("Linux,MacOsX")]
+    public void Folders_below_the_root_are_top_lines_of_their_own()
+    {
+        DiskRow[] rows = [new DiskRow("/media/usb/Amiga/Games/a.adf"), new DiskRow("/b.adf"), new DiskRow("/media/usb/Amiga 2/c.adf")];
+
+        List<DirectoryNode> top = DirectoryNode.Build(rows, ["/media/usb/Amiga", "/", "/media/usb/Amiga 2"]);
+
+        Assert.That(top, Has.Count.EqualTo(1), "everything is below the root");
+        Assert.That(top[0].Name, Is.EqualTo("/"));
+        List<DiskRow> disks = [];
+        top[0].AddDisks(disks);
+        Assert.That(disks, Is.EquivalentTo(rows));
+    }
+
+    [AvaloniaTest]
+    [Platform("Linux")]
+    public void Two_images_that_differ_in_letter_case_are_two_disks()
+    {
+        using WindowHost host = new WindowHost();
+        host.Scan(host.WriteFloppyWithNames("games.adf", "One"), host.WriteSuspicious("Games.adf"));
+        Assert.That(host.Window.Rows, Has.Count.EqualTo(2));
+        Assert.That(host.Window.Rows[0].VerdictWord, Is.Not.EqualTo(host.Window.Rows[1].VerdictWord));
     }
 
     [AvaloniaTest]

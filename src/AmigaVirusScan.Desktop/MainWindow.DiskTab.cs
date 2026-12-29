@@ -47,10 +47,10 @@ public partial class MainWindow
     // What ui.browse.list and ui.browse.read give at most.
     private const int MostLines = 500;
 
-    private readonly Dictionary<string, DiskPage> _diskPages = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DiskPage> _diskPages = new(FilePaths.Comparer);
 
     // Disks that are being opened, so a second click does not open one twice.
-    private readonly HashSet<string> _opening = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _opening = new(FilePaths.Comparer);
 
     // True while files of this window are dragged: they are not meant for this window.
     private bool _draggingOut;
@@ -593,7 +593,7 @@ public partial class MainWindow
             for (int i = 0; i < copy.Items.Count; i++)
             {
                 // What is inside a dragged folder comes with it.
-                if (string.Equals(Path.GetDirectoryName(copy.Items[i].Target), folder, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(Path.GetDirectoryName(copy.Items[i].Target), folder, FilePaths.Comparison))
                 {
                     paths.Add(copy.Items[i].Target);
                 }

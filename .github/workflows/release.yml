@@ -1,14 +1,13 @@
-# Turn a v* tag into a GitHub release with the two programs, each one single .exe.
+# Turn a v* tag into a GitHub release with the programs for Windows, Linux and the Mac.
 #
-#   publish  tests, publishes both programs, checks that each is ONE file and that the command-line
-#            program starts and reports the version of the tag.
-#   release  only for a tag, and only when publish succeeded: makes the release.
+#   version   reads the version from the tag.
+#   programs  programs.yml: builds, tests, packs, and starts the programs from the packed files, on each
+#             system. The same as on every push.
+#   release   only for a tag, and only when every system succeeded: makes the release.
 #
 # Make a release:   git tag v0.1.0 && git push origin v0.1.0
 # The tag is the release name AND the version of the programs. Started by hand (workflow_dispatch) it
 # does everything except the release itself, which is how to try a change to this file.
-#
-# RetroFrame, RetroIO and RetroCore are packed here for the same reason as in build.yml.
 name: release
 on:
   push:
@@ -16,20 +15,16 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  RETROFRAME_REF: main
-  RETROIO_REF: main
-  RETROCORE_REF: main
 jobs:
-  publish:
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: pwsh
+  # A tag that is not vMAJOR.MINOR.PATCH[-suffix] stops here, before anything is built.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
-      # A tag that is not vMAJOR.MINOR.PATCH[-suffix] stops here, before anything is built.
       - name: Version from the tag
         id: ver
+        shell: pwsh
         run: |
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?)$') { throw "tag '$env:GITHUB_REF_NAME' is not vMAJOR.MINOR.PATCH" }
@@ -37,59 +32,15 @@ jobs:
           } else { $version = '0.0.0-try' }
           "version=$version" >> $env:GITHUB_OUTPUT
           "Building version $version"
-      - uses: actions/checkout@v7
-        with:
-          path: app
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: app/src/global.json
-      - uses: actions/checkout@v7
-        with:
-          repository: RetroCoreLabs/RetroFrame
-          ref: ${{ env.RETROFRAME_REF }}
-          path: siblings/RetroFrame
-      - uses: actions/checkout@v7
-        with:
-          repository: RetroCoreLabs/RetroIO
-          ref: ${{ env.RETROIO_REF }}
-          path: siblings/RetroIO
-      - uses: actions/checkout@v7
-        with:
-          repository: RetroCoreLabs/RetroCore
-          ref: ${{ env.RETROCORE_REF }}
-          path: siblings/RetroCore
-      - name: Pack RetroFrame, RetroIO and the 68020 of RetroCore into a feed folder
-        run: |
-          ./app/src/eng/pack-siblings.ps1 -From siblings -Output feed
-          dotnet nuget update source local --source "$PWD/feed" --configfile app/src/nuget.config
-      # build.ps1 builds, tests, makes both programs and stops unless each is exactly ONE .exe with
-      # the version of the tag in it. It is the same script a PC and build.yml run.
-      - name: Build, test, and make each program as one .exe
-        working-directory: app/src
-        run: ./build.ps1 -Version '${{ steps.ver.outputs.version }}'
-      - name: Name the release files and write their checksums
-        working-directory: app/src
-        run: |
-          $version = '${{ steps.ver.outputs.version }}'
-          New-Item -ItemType Directory release | Out-Null
-          Copy-Item publish/AmigaVirusScan.exe release/AmigaVirusScan-win-x64.exe
-          Copy-Item publish/amigavirusscan-cli.exe release/amigavirusscan-cli-win-x64.exe
-          $said = & ./release/amigavirusscan-cli-win-x64.exe version
-          $said
-          if ("$said" -notlike "*amigavirusscan-cli $version*") { throw "the program does not report version $version" }
-          # A bare line feed ends each line: sha256sum on Linux takes a carriage return for a part of the name.
-          $sums = Get-ChildItem release -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)`n" }
-          Set-Content release/SHA256SUMS.txt -Value ($sums -join '') -NoNewline
-          Get-Content release/SHA256SUMS.txt
-      - uses: actions/upload-artifact@v7
-        with:
-          name: release
-          path: app/src/release/
-          if-no-files-found: error
+
+  programs:
+    needs: version
+    uses: ./.github/workflows/programs.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
 
   release:
-    needs: publish
-    if: github.ref_type == 'tag'
+    needs: programs
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -99,9 +50,26 @@ jobs:
           path: app
       - uses: actions/download-artifact@v8
         with:
-          name: release
           path: release
+          pattern: AmigaVirusScan-*
+          merge-multiple: true
+      - name: Check that every file is there, and write the checksums
+        working-directory: release
+        run: |
+          for file in \
+            AmigaVirusScan-win-x64.exe amigavirusscan-cli-win-x64.exe \
+            AmigaVirusScan-linux-x64.tar.gz amigavirusscan-cli-linux-x64.tar.gz \
+            AmigaVirusScan-osx-arm64.zip amigavirusscan-cli-osx-arm64.tar.gz \
+            AmigaVirusScan-osx-x64.zip amigavirusscan-cli-osx-x64.tar.gz
+          do
+            test -s "$file" || { echo "missing: $file"; exit 1; }
+          done
+          test "$(ls | wc -l)" -eq 8 || { echo "there are other files too:"; ls; exit 1; }
+          sha256sum * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          cat SHA256SUMS.txt
       - name: Create the release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         # The text is .github/RELEASE-NOTES.md; the word TAG in it becomes the tag, so that the

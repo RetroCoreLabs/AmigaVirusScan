@@ -144,7 +144,9 @@ public sealed class DiskBrowserTests
             floppy.WriteFile("/Same", "from the Amiga"u8.ToArray());
         });
         Directory.CreateDirectory(Out);
-        string there = Path.Combine(Out, "same");
+
+        // On Linux "same" and "Same" are two files.
+        string there = Path.Combine(Out, OperatingSystem.IsLinux() ? "Same" : "same");
         File.WriteAllText(there, "mine");
 
         DiskCopy copy = DiskCopy.Plan(disk, disk.List("/"), Out);
@@ -303,6 +305,26 @@ public sealed class DiskBrowserTests
         Assert.That(Path.GetDirectoryName(target), Is.EqualTo(_folder), "inside the chosen folder");
         File.WriteAllText(target, "x");
         Assert.That(Directory.GetFiles(_folder), Is.EqualTo(new[] { Path.Combine(_folder, pc) }), "Windows takes it as it is");
+    }
+
+    // Making a link needs extra rights on Windows.
+    [Test]
+    [Platform("Linux,MacOsX")]
+    public void A_linked_folder_is_searched_but_not_one_that_leads_back()
+    {
+        string disks = Directory.CreateDirectory(Path.Combine(_folder, "Disks")).FullName;
+        string other = Directory.CreateDirectory(Path.Combine(_folder, "Other")).FullName;
+        File.WriteAllText(Path.Combine(disks, "a.adf"), "x");
+        File.WriteAllText(Path.Combine(other, "b.adf"), "x");
+        Directory.CreateSymbolicLink(Path.Combine(disks, "ToOther"), other);
+        Directory.CreateSymbolicLink(Path.Combine(disks, "Back"), disks);
+        List<string> files = [];
+        List<string> notRead = [];
+
+        ImageFiles.AddFromFolder(disks, true, files, notRead);
+
+        Assert.That(files, Is.EqualTo(new[] { Path.Combine(disks, "a.adf"), Path.Combine(disks, "ToOther", "b.adf") }));
+        Assert.That(notRead, Is.Empty);
     }
 
     [Test]

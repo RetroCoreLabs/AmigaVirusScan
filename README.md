@@ -4,7 +4,7 @@
 
 # AmigaVirusScan
 
-**AmigaVirusScan is a pair of Windows programs that find viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and remove boot block viruses.**
+**AmigaVirusScan is a pair of programs for Windows, Linux and the Mac that find viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and remove boot block viruses.**
 
 [![build](https://github.com/RetroCoreLabs/AmigaVirusScan/actions/workflows/build.yml/badge.svg)](https://github.com/RetroCoreLabs/AmigaVirusScan/actions/workflows/build.yml)
 [![release](https://img.shields.io/github/v/release/RetroCoreLabs/AmigaVirusScan)](https://github.com/RetroCoreLabs/AmigaVirusScan/releases)
@@ -19,10 +19,10 @@
 
 | Program | What it is | Where it runs | Guide |
 |---|---|---|---|
-| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair | Windows, 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
-| [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan-cli.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
+| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair | Windows, Linux, Mac; 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
+| [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan-cli.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, Linux, Mac; 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
 
-Both use the same scanning code, so they always agree about a disk. Each is a single `.exe` with
+Both use the same scanning code, so they always agree about a disk. Each is a single file with
 everything inside, the list of known boot blocks included.
 
 ### The window program
@@ -138,7 +138,8 @@ Version 0.1.0, the first release: [download](https://github.com/RetroCoreLabs/Am
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 259 automatic tests: 159 for the scanner, 23 for the command line, 77 for the window.
+- 259 automatic tests on Windows: 159 for the scanner, 23 for the command line, 77 for the window. They run on Linux
+  and the Mac too, apart from the few that are about one system.
 
 ## How this code was written
 
@@ -147,7 +148,8 @@ responsible for what is in the repository. We say so plainly so you know what yo
 
 ## Prerequisites
 
-To run the finished programs: 64-bit Windows, nothing else. To build them:
+To run the finished programs: 64-bit Windows, Linux with a desktop (none is needed for the command-line program), or a
+Mac. Nothing else has to be installed. To build them:
 
 | # | Requirement | Needed for | How to check |
 |---|---|---|---|
@@ -157,7 +159,8 @@ To run the finished programs: 64-bit Windows, nothing else. To build them:
 ## Quick start
 
 Download from the [latest release](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest). Each
-program is one `.exe` with nothing to install.
+program is one file with nothing to install. Version 0.1.0 has the Windows files only; for
+[Linux](src/docs/GET-STARTED.md#linux) and the [Mac](src/docs/GET-STARTED.md#mac), see Get started.
 
 - **The window:** start `AmigaVirusScan-win-x64.exe`, answer *Download* when it asks about the virus
   library, drop a folder of disk images on it and press `Scan`.
@@ -189,8 +192,9 @@ cd AmigaVirusScan\src
 .\build.ps1
 ```
 
-`build.ps1` builds everything, runs the tests and makes the two programs in `src/publish`. Each is
-one `.exe` with everything embedded; the script fails if anything else comes out. The GitHub builds
+On Linux and the Mac the same commands work in PowerShell 7 (`pwsh`), with `/` in place of `\`.
+`build.ps1` builds everything, runs the tests and makes the two programs for the system it runs on, in
+`src/publish`. Each is one file with everything embedded; the script fails if anything else comes out. The GitHub builds
 and the releases run the same script. `.\build.ps1 -SkipTests` leaves the tests out.
 
 Three tests run the scanner over a collection of real boot blocks: the 3,564 sample files of
@@ -210,7 +214,8 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 | `src/tests` | NUnit tests, one project for each of the three above |
 | `src/docs` | the guides |
 | `src/docs-site` | the settings of the documentation site |
-| `src/eng` | scripts: documentation checks, the site's page tree, the pictures |
+| `src/packaging` | what a Mac app and a Linux menu entry need: icons and settings |
+| `src/eng` | scripts: the files of a release, documentation checks, the site's page tree, the pictures |
 
 ## Current limitations
 
@@ -222,7 +227,8 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
   every track is in the Amiga's normal format. They are not repaired.
 - **A new virus can be missed.** The check for unknown code finds 61% of the known viruses when it
   has to do without their names. *Unknown* does not mean *safe*.
-- **Windows only.** No other system has been tested.
+- **Linux and the Mac are new.** The tests pass there and both programs start, but they have been used far less than
+  on Windows. Only 64-bit PCs and Macs; Linux on ARM has no download.
 
 ## About Amiga viruses
 
@@ -245,11 +251,20 @@ Get them from the [Releases page](https://github.com/RetroCoreLabs/AmigaVirusSca
 builds, tests and publishes these files, with the text of `.github/RELEASE-NOTES.md`; if any step
 fails, there is no release.
 
-| File | What it is | How it is built |
-|---|---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program | `windows-latest`, `src/build.ps1` |
-| `amigavirusscan-cli-win-x64.exe` | the command-line program | the same |
-| `SHA256SUMS.txt` | the checksum of both files | `Get-FileHash` |
+| File | What it is |
+|---|---|
+| `AmigaVirusScan-win-x64.exe` | the window program for Windows |
+| `amigavirusscan-cli-win-x64.exe` | the command-line program for Windows |
+| `AmigaVirusScan-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
+| `amigavirusscan-cli-linux-x64.tar.gz` | the command-line program for Linux |
+| `AmigaVirusScan-osx-arm64.zip` | the window program for a Mac with Apple silicon |
+| `amigavirusscan-cli-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
+| `AmigaVirusScan-osx-x64.zip` | the window program for a Mac with an Intel processor |
+| `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
+| `SHA256SUMS.txt` | the checksum of each file |
+
+Each is built, tested and started once on its own system, by `.github/workflows/programs.yml`. Version 0.1.0 has the
+Windows files only.
 
 ```powershell
 git tag v1.2.3
