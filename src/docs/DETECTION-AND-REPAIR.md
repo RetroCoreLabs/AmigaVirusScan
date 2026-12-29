@@ -632,6 +632,10 @@ Some viruses change more on the disk than their own file. That is put back too:
 | Butonic 3.00 | put the line `A0 A0 A0 20 9B 41` in front of `s/startup-sequence`, but left the length in the file's header as it was, so the end of the script is cut off for a reader | takes the line out; the whole script is still in its data block on an Old File System disk |
 | Saddam | scrambled data blocks (section 12.2) | writes the unscrambled blocks back |
 
+Picked files can also be unscrambled by themselves, from the list of files in the window. Every data block carries
+the number of the block with its file's header. The program unscrambles the blocks of one number at a time in memory, and
+the number that makes the picked file whole is the right one. Only those blocks are written.
+
 If the start-up script starts a deleted file in another way, the program says that the disk may stop there.
 On a hard disk scrambled blocks are not put right, so there a Saddam file stays: without it the scrambled files
 could not be read at all.

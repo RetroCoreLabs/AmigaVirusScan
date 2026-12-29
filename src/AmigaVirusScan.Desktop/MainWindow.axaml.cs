@@ -61,6 +61,9 @@ public partial class MainWindow : Window
     /// <summary>
     /// The button that repairs what it can and deletes nothing.
     /// </summary>
+    // A question does not scroll; more lines would push its buttons off a small screen.
+    private const int MostQuestionLines = 15;
+
     internal const string KeepWord = "Repair, delete nothing";
 
     internal const string AppTitle = "AmigaVirusScan";
@@ -1290,27 +1293,25 @@ public partial class MainWindow : Window
         return plans;
     }
 
+    // The first lines of a list, and how many more there are.
+    private static List<string> AtMost(List<string> lines, int most, string more)
+    {
+        if (lines.Count <= most)
+        {
+            return lines;
+        }
+
+        List<string> first = lines.GetRange(0, most);
+        first.Add("... and " + (lines.Count - most).ToString(CultureInfo.InvariantCulture) + more);
+        return first;
+    }
+
     // One question for all of it. The list names the files, the ones to be deleted first; the deleting has a button of its own.
     private async Task AskAndRepairAsync(RepairPlans plans, string heading, string remark = "")
     {
-        // The question does not scroll; more would push its buttons off a small screen.
-        const int MostLines = 15;
         const int MostNotes = 5;
-        List<string> lines = plans.Lines;
-        if (lines.Count > MostLines)
-        {
-            int more = lines.Count - MostLines;
-            lines = lines.GetRange(0, MostLines);
-            lines.Add("... and " + more.ToString(CultureInfo.InvariantCulture) + " more");
-        }
-
-        List<string> notes = plans.Notes;
-        if (notes.Count > MostNotes)
-        {
-            int more = notes.Count - MostNotes;
-            notes = notes.GetRange(0, MostNotes);
-            notes.Add("... and " + more.ToString(CultureInfo.InvariantCulture) + " more remarks");
-        }
+        List<string> lines = AtMost(plans.Lines, MostQuestionLines, " more");
+        List<string> notes = AtMost(plans.Notes, MostNotes, " more remarks");
 
         bool files = false;
         bool boot = false;
@@ -1616,7 +1617,11 @@ public partial class MainWindow : Window
                 outcome.Failures.Add(job.Row.FileName + " was not repaired: " + ex.Message);
             }
 
-            outcome.Rows.Add(ScanOne(scanner, path, null));
+            // A disk nobody has asked to scan stays unscanned.
+            if (job.Row.IsScanned)
+            {
+                outcome.Rows.Add(ScanOne(scanner, path, null));
+            }
         }
 
         return outcome;

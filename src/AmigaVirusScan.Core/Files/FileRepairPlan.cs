@@ -130,6 +130,17 @@ public sealed class FileRepairPlan
     public int ScrambledBlocks { get; }
 
     /// <summary>
+    /// The files whose blocks are put right, when the plan is for picked files only and not for the whole disk; empty otherwise.
+    /// </summary>
+    public IReadOnlyList<string> UnscrambledFiles { get; internal init; } = [];
+
+    // What each of those files is afterwards.
+    internal IReadOnlyList<byte[]> UnscrambledFingerprints { get; init; } = [];
+
+    // Their numbers on the disk, from SaddamScrambling.Files. Null puts every scrambled block right.
+    internal List<uint>? OnlyFiles { get; init; }
+
+    /// <summary>
     /// How many files the virus is taken out of.
     /// </summary>
     public int TakeOuts { get; }

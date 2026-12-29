@@ -194,6 +194,121 @@ public sealed class FileRepairerTests
     }
 
     [Test]
+    public void Only_the_picked_file_is_unscrambled()
+    {
+        byte[] big = new byte[1500];
+        Array.Fill(big, (byte)'x');
+        "BIGFILE"u8.CopyTo(big);
+        "BIGMIDDLE"u8.CopyTo(big.AsSpan(700));
+        byte[] whole = DiskScannerTests.Floppy(disk =>
+        {
+            disk.CreateDirectory("/C");
+            disk.WriteFile("/C/Big", big);
+            disk.WriteFile("/Icon", "FINDMEHERE"u8.ToArray());
+            disk.WriteFile("/Fine", "fine"u8.ToArray());
+        });
+        byte[] iconLeft = (byte[])whole.Clone();
+        DiskScannerTests.Scramble(iconLeft, "FINDMEHERE"u8);
+        byte[] scrambled = (byte[])iconLeft.Clone();
+        DiskScannerTests.Scramble(scrambled, "BIGFILE"u8);
+        DiskScannerTests.Scramble(scrambled, "BIGMIDDLE"u8);
+        string path = Save("disk.adf", scrambled);
+
+        Assert.That(FileRepairer.PlanUnscramble(path, ["/Fine"]).HasWork(false), Is.False);
+
+        FileRepairPlan plan = FileRepairer.PlanUnscramble(path, ["/Fine", "/C/Big"]);
+        Assert.That(plan.UnscrambledFiles, Is.EqualTo(new[] { "/C/Big" }));
+        Assert.That(plan.ScrambledBlocks, Is.EqualTo(2));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(scrambled), "a plan changes nothing");
+
+        FileRepairResult result = FileRepairer.Repair(plan, deleteViruses: false);
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(iconLeft), "the other scrambled file is as it was");
+        Assert.That(File.ReadAllBytes(result.BackupPath!), Is.EqualTo(scrambled));
+
+        FileRepairer.Repair(FileRepairer.PlanUnscramble(path, ["/Icon"]), deleteViruses: false);
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(whole));
+    }
+
+    // For real disks: name a folder with floppies that the Saddam virus was on in AMIGAVIRUSSCAN_SCRAMBLED. Every scrambled
+    // file is put right by itself, on a copy. After the last one the disk is as if all was done at once.
+    [Test]
+    public void Files_of_real_disks_are_unscrambled_one_by_one()
+    {
+        string? folder = Environment.GetEnvironmentVariable("AMIGAVIRUSSCAN_SCRAMBLED");
+        if (string.IsNullOrEmpty(folder))
+        {
+            Assert.Ignore("Set AMIGAVIRUSSCAN_SCRAMBLED to a folder with disk images.");
+        }
+
+        string[] images = Directory.GetFiles(folder!, "*.adf");
+        int disks = 0;
+        int files = 0;
+        for (int i = 0; i < images.Length; i++)
+        {
+            byte[] old = File.ReadAllBytes(images[i]);
+            byte[]? right = SaddamScrambling.Undo(old);
+            if (right is null)
+            {
+                continue;
+            }
+
+            string path = Save("real.adf", old);
+            IReadOnlyList<ScannedFile> all = new DiskScanner(new DiskScannerTests.WordLibrary()).ScanFile(path).Files!.All;
+            int before = files;
+            for (int j = 0; j < all.Count; j++)
+            {
+                if (!all[j].IsScrambled)
+                {
+                    continue;
+                }
+
+                byte[] now = File.ReadAllBytes(path);
+                FileRepairPlan plan = FileRepairer.PlanUnscramble(path, [all[j].Path]);
+                File.Delete(FileRepairer.Repair(plan, deleteViruses: false).BackupPath!);
+                byte[] then = File.ReadAllBytes(path);
+                int changed = 0;
+                for (int at = 0; at < now.Length; at += 512)
+                {
+                    changed += now.AsSpan(at, 512).SequenceEqual(then.AsSpan(at, 512)) ? 0 : 1;
+                }
+
+                Assert.That(changed, Is.EqualTo(plan.ScrambledBlocks).And.GreaterThan(0), images[i] + all[j].Path);
+                files++;
+            }
+
+            byte[] end = File.ReadAllBytes(path);
+            int left = 0;
+            for (int at = 0; at < end.Length; at += 512)
+            {
+                left += end.AsSpan(at, 512).SequenceEqual(right.AsSpan(at, 512)) ? 0 : 1;
+            }
+
+            TestContext.Out.WriteLine(Path.GetFileName(images[i]) + ": " + (files - before) + " files put right, " + left + " scrambled blocks left that are in no file");
+            Assert.That(new DiskScanner(new DiskScannerTests.WordLibrary()).ScanFile(path).Files!.Scrambled, Is.Zero, images[i]);
+            disks++;
+        }
+
+        TestContext.Out.WriteLine(disks + " disks, " + files + " files");
+        Assert.That(files, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void Unscrambling_is_refused_on_a_hard_disk_and_when_the_file_has_become_another()
+    {
+        string hard = Save("disk.hdf", DiskScannerTests.HardDisk(disk => disk.WriteFile(DiskScannerTests.Root(disk) + "/A", "fine"u8.ToArray())));
+        Assert.That(() => FileRepairer.PlanUnscramble(hard, ["/A"]), Throws.TypeOf<RepairException>().With.Message.Contains("floppies only"));
+
+        byte[] image = DiskScannerTests.Floppy(disk => disk.WriteFile("/A", "FINDMEHERE"u8.ToArray()));
+        DiskScannerTests.Scramble(image, "FINDMEHERE"u8);
+        string path = Save("disk.adf", image);
+        FileRepairPlan plan = FileRepairer.PlanUnscramble(path, ["/A"]);
+        byte[] other = DiskScannerTests.Floppy(disk => disk.WriteFile("/A", "another"u8.ToArray()));
+        File.WriteAllBytes(path, other);
+        Assert.That(() => FileRepairer.Repair(plan, deleteViruses: false), Throws.TypeOf<RepairException>());
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(other));
+    }
+
+    [Test]
     public void A_repair_that_would_break_the_program_is_not_done()
     {
         string path = Save("disk.adf", DiskScannerTests.Floppy(disk => disk.WriteFile("/Prog", Program("BADx"u8))));

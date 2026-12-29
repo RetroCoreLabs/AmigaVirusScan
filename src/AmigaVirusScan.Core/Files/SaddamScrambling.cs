@@ -7,6 +7,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 
 namespace AmigaVirusScan.Core;
 
@@ -45,14 +46,36 @@ public static class SaddamScrambling
     public static byte[]? Undo(ReadOnlySpan<byte> disk) => Undo(disk, out _);
 
     // Also counts the blocks that were put right.
-    internal static byte[]? Undo(ReadOnlySpan<byte> disk, out int blocks)
+    internal static byte[]? Undo(ReadOnlySpan<byte> disk, out int blocks) => Undo(disk, null, out blocks);
+
+    // The files that have scrambled blocks, each by the number that its data blocks carry in their second long word:
+    // the block with the header of the file.
+    internal static List<uint> Files(ReadOnlySpan<byte> disk)
+    {
+        List<uint> files = [];
+        for (int at = 0; at + BlockSize <= disk.Length; at += BlockSize)
+        {
+            ReadOnlySpan<byte> block = disk.Slice(at, BlockSize);
+            if (block.StartsWith("IRAK"u8) && IsRightAfterUndoing(block, (uint)at) && !files.Contains(FileOf(block, (uint)at)))
+            {
+                files.Add(FileOf(block, (uint)at));
+            }
+        }
+
+        return files;
+    }
+
+    private static uint FileOf(ReadOnlySpan<byte> block, uint key) => BinaryPrimitives.ReadUInt32BigEndian(block.Slice(4)) ^ key;
+
+    // Only the blocks of some files, by their numbers from Files; all blocks when that is null.
+    internal static byte[]? Undo(ReadOnlySpan<byte> disk, List<uint>? files, out int blocks)
     {
         blocks = 0;
         byte[]? copy = null;
         for (int at = 0; at + BlockSize <= disk.Length; at += BlockSize)
         {
             ReadOnlySpan<byte> block = disk.Slice(at, BlockSize);
-            if (!block.StartsWith("IRAK"u8) || !IsRightAfterUndoing(block, (uint)at))
+            if (!block.StartsWith("IRAK"u8) || !IsRightAfterUndoing(block, (uint)at) || files?.Contains(FileOf(block, (uint)at)) == false)
             {
                 continue;
             }

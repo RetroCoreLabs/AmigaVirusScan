@@ -97,7 +97,8 @@ the disk; it does not have to be scanned first.
   you pick one, it stays. `Ctrl+C` copies the selected lines.
 - Several disks can be open, each in its own tab. A file or folder picked in the Directory tree opens at that place.
 
-The program only reads the disk image here. Nothing on this tab changes it.
+On this tab the program only reads the disk image. The one thing that changes it is
+[Unscramble](#unscrambling-files), and that asks first.
 
 ### Copying files to the PC
 
@@ -113,6 +114,17 @@ in Windows Explorer, or the file manager of Linux or the Mac.
 - The date goes along. Comments and protection letters do not, as files on a PC have no place for them.
 - A file that cannot be read, for example on a damaged disk, is left out, and the rest is copied. The program lists each one with the
   reason.
+
+### Unscrambling files
+
+A file that the Saddam virus scrambled is amber in the list. Right-click it and choose `Unscramble...` to put it right on
+the disk itself. Several selected files are done together. Other files on the disk stay as they are.
+
+- The program asks first. The whole image as it was is kept beside the new one as `<name>.before-repair.bak`.
+- This takes no virus off the disk. When a scan found the Saddam virus on it, the question says so: it can scramble files
+  again on an Amiga. `Repair...` on the *Disks* tab takes it off, and unscrambles everything at once.
+- Only floppies can be unscrambled, not hard disks.
+- When the disk was scanned, `Unscramble...` can be chosen only for a scrambled file.
 
 A disk that has no AmigaDOS file system, as many games do, cannot be opened. The red strip says why.
 
@@ -196,7 +208,7 @@ its address is shown at the bottom right. If another program has the port, a red
 the server stays off.
 
 Every menu item is one tool, for example `ui_scan_add`, `ui_scan_start`, `ui_repair_start` and `ui_state`. The tools
-act on the same window you see. `ui_disk_open`, `ui_browse_list`, `ui_browse_read` and `ui_browse_copy` go through the files of a disk. A repair started this way shows its question on screen like any
+act on the same window you see. `ui_disk_open`, `ui_browse_list`, `ui_browse_read` and `ui_browse_copy` go through the files of a disk, and `ui_browse_unscramble` puts scrambled ones right. A repair started this way shows its question on screen like any
 other, and nothing is changed until it is answered: by you, or by the other program with
 `ui_dialog_answer`.
 

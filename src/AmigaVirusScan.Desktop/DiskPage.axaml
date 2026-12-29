@@ -102,6 +102,8 @@
                     <ContextMenu Name="FileMenu">
                         <MenuItem Header="_Copy to PC..." Tag="ui.browse.copy"/>
                         <MenuItem Header="Copy _whole disk..." Tag="ui.browse.copyall"/>
+                        <Separator/>
+                        <MenuItem Name="UnscrambleItem" Header="_Unscramble..." Tag="ui.browse.unscramble"/>
                     </ContextMenu>
                 </DataGrid.ContextMenu>
             </DataGrid>

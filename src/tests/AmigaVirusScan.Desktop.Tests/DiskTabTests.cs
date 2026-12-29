@@ -211,6 +211,78 @@ public sealed class DiskTabTests
     }
 
     [AvaloniaTest]
+    public void A_scrambled_file_is_unscrambled_from_the_menu_of_the_list([Values] bool scanned)
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteFloppyWithNames("disk.adf", "One", "Two");
+        byte[] whole = File.ReadAllBytes(path);
+        WindowHost.Scramble(path, "fine");
+        byte[] scrambled = File.ReadAllBytes(path);
+        if (scanned)
+        {
+            host.Scan(path);
+        }
+        else
+        {
+            host.Add(path);
+        }
+
+        host.Window.RunCommand("ui.disk.open", "disk.adf");
+        DiskPage page = Front(host);
+        host.Window.Commands["ui.browse.select"].Invoke(["/One"]);
+        WindowHost.Until(() => page.SelectedItems().Count == 1 && !page.IsReading, "the file");
+        Assert.That(page.CanHaveScrambled(), Is.True);
+
+        host.Window.RunCommand("ui.browse.unscramble");
+        Assert.That(host.Question().Press("Cancel"), Is.True);
+        WindowHost.Until(() => Dialogs.Open.Count == 0 && !host.Window.IsBusy, "the question to close");
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(scrambled), "Cancel changes nothing");
+
+        host.Window.RunCommand("ui.browse.unscramble");
+        host.Answer(MainWindow.UnscrambleWord);
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(whole));
+        Assert.That(File.ReadAllBytes(path + FileRepairer.BackupSuffix), Is.EqualTo(scrambled));
+        Assert.That(host.Window.Frame.StatusText, Does.Contain("1 scrambled block put right"));
+
+        page = Front(host);
+        Assert.That(host.Window.Rows[0].IsScanned, Is.EqualTo(scanned), "it is scanned again only when it was scanned before");
+        Assert.That(page.Rows[0].IsGood, Is.EqualTo(scanned));
+
+        host.Window.Commands["ui.browse.select"].Invoke(["/One"]);
+        WindowHost.Until(() => page.SelectedItems().Count == 1 && !page.IsReading, "the file");
+        Assert.That(page.CanHaveScrambled(), Is.Not.EqualTo(scanned), "after a scan it is known that there is nothing to do");
+        host.Window.RunCommand("ui.browse.unscramble");
+        WindowHost.Until(() => !string.IsNullOrEmpty(host.Window.Frame.ErrorMessage), "the message");
+        Assert.That(host.Window.Frame.ErrorMessage, Does.Contain("is not scrambled"));
+    }
+
+    [AvaloniaTest]
+    public void The_right_button_picks_the_file_and_offers_to_unscramble_only_a_scrambled_one()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteFloppyWithNames("disk.adf", "One", "Two");
+        WindowHost.Scramble(path, "fine");
+        host.Scan(path);
+        host.Window.RunCommand("ui.disk.open", "disk.adf");
+        DiskPage page = Front(host);
+
+        for (int i = 0; i < 2; i++)
+        {
+            DiskFileRow row = page.Rows[i];
+            Point at = CentreOf(host, page, row.Name);
+            host.Window.MouseDown(at, MouseButton.Right);
+            host.Window.MouseUp(at, MouseButton.Right);
+            WindowHost.Until(() => page.FileMenu.IsOpen, "the menu");
+            Assert.That(page.SelectedItems()[0].Name, Is.EqualTo(row.Name), "the file under the mouse is picked");
+            Assert.That(page.UnscrambleItem.IsEffectivelyEnabled, Is.EqualTo(row.Scanned!.IsScrambled), row.Name);
+            page.FileMenu.Close();
+            WindowHost.Until(() => !page.FileMenu.IsOpen && !page.IsReading, "the menu to close");
+        }
+    }
+
+    [AvaloniaTest]
     public void The_tree_in_the_side_panel_opens_the_disk_at_the_picked_file()
     {
         using WindowHost host = new WindowHost();

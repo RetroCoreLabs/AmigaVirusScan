@@ -36,6 +36,8 @@ public partial class MainWindow
 
     internal const string KeepThem = "Keep mine";
 
+    internal const string UnscrambleWord = "Unscramble";
+
     private const string DiskTabStart = "disk:";
 
     // Dragged files are copied to the PC's temporary folder first. More than this takes too long with the button held down.
@@ -137,6 +139,11 @@ public partial class MainWindow
             "Copies everything on the disk tab in front to a new folder, named after the image, in a folder on this PC. Without a folder it opens the folder picker. It asks the same questions as ui.browse.copy.",
             ["folder?"],
             v => StartCopy(v[0], whole: true));
+        AddCommand(
+            "ui.browse.unscramble",
+            "Asks, then unscrambles the selected files of the disk tab in front that the Saddam virus scrambled, on the disk itself. Only floppies. The image as it was is kept beside the new one.",
+            () => Run(() => UnscrambleAsync(DiskInFront())),
+            whenIdle: true);
         AddCommand("ui.browse.stop", "Stops the copying of the disk tab in front after the file that is being copied.", () => DiskInFront().StopCopy());
     }
 
@@ -288,6 +295,100 @@ public partial class MainWindow
             e.Handled = true;
             RunCommand("ui.disk.open");
         }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // unscrambling
+    // ---------------------------------------------------------------------------------------
+
+    private async Task UnscrambleAsync(DiskPage page)
+    {
+        List<DiskItem> selected = page.SelectedItems();
+        List<string> files = new List<string>(selected.Count);
+        for (int i = 0; i < selected.Count; i++)
+        {
+            if (!selected[i].IsFolder)
+            {
+                files.Add(selected[i].Path);
+            }
+        }
+
+        if (files.Count == 0)
+        {
+            SetError("Select one or more files in the list first.");
+            return;
+        }
+
+        if (FindRow(page.Disk.Path) is not DiskRow row)
+        {
+            SetError("This disk is not in the list on the Disks tab any more. Add it again first.");
+            return;
+        }
+
+        FileRepairPlan plan;
+        SetBusy(true);
+        try
+        {
+            plan = await Task.Run(() => FileRepairer.PlanUnscramble(row.Path, files));
+        }
+        catch (Exception error) when (IsRepairError(error))
+        {
+            SetError("Nothing was unscrambled: " + error.Message);
+            return;
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+
+        if (!plan.HasWork(deleteViruses: false))
+        {
+            SetError(files.Count == 1 ? DiskReport.Visible(files[0]) + " is not scrambled." : "None of the selected files is scrambled.");
+            return;
+        }
+
+        List<string> lines = new List<string>(plan.UnscrambledFiles.Count);
+        for (int i = 0; i < plan.UnscrambledFiles.Count; i++)
+        {
+            lines.Add(DiskReport.Visible(plan.UnscrambledFiles[i]));
+        }
+
+        string text = "The whole image as it was is kept beside the new one as <name>" + FileRepairer.BackupSuffix + ".";
+        string? virus = SaddamOn(row);
+        if (virus != null)
+        {
+            text += "\n\nThe Saddam virus is still on this disk, in " + DiskReport.Visible(virus)
+                + ". It can scramble files again when the disk is used on an Amiga. \"Repair...\" on the Disks tab takes it off.";
+        }
+
+        bool yes = await Dialogs.ConfirmAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Unscramble " + (lines.Count == 1 ? lines[0] : Count(lines.Count, "file", "files")) + "?",
+            Text = text,
+            Items = lines.Count == 1 ? [] : AtMost(lines, MostQuestionLines, " more"),
+            Buttons = [UnscrambleWord],
+        });
+        if (yes)
+        {
+            await RepairAsync(new List<RepairJob> { new RepairJob(row) { Files = plan } });
+        }
+    }
+
+    // The file that holds the Saddam virus itself, from the last scan; null when none was found.
+    private static string? SaddamOn(DiskRow row)
+    {
+        IReadOnlyList<ScannedFile> all = row.Disk?.Files?.All ?? [];
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i].State == ScannedFileState.Infected && all[i].Detail.StartsWith("Saddam", StringComparison.Ordinal))
+            {
+                return all[i].Path;
+            }
+        }
+
+        return null;
     }
 
     // ---------------------------------------------------------------------------------------

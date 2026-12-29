@@ -93,6 +93,7 @@ internal sealed partial class DiskPage : UserControl
         FileGrid.DoubleTapped += OnFileDoubleTapped;
         FileGrid.AddHandler(KeyDownEvent, OnFileKey, RoutingStrategies.Tunnel);
         FileGrid.AddHandler(PointerPressedEvent, OnFilePressed, RoutingStrategies.Tunnel);
+        FileMenu.Opening += (_, _) => UnscrambleItem.IsEnabled = CanHaveScrambled();
         FileGrid.AddHandler(PointerMovedEvent, OnFileMoved, RoutingStrategies.Tunnel);
         FileGrid.AddHandler(PointerReleasedEvent, (_, _) => _pressed = null, RoutingStrategies.Tunnel);
         Lines.AddHandler(KeyDownEvent, OnLineKey, RoutingStrategies.Tunnel);
@@ -180,6 +181,26 @@ internal sealed partial class DiskPage : UserControl
         }
 
         return items;
+    }
+
+    /// <summary>
+    /// Tells whether a selected file is scrambled by the Saddam virus, or may be because the disk was not scanned.
+    /// </summary>
+    /// <returns>
+    /// False when it is known that there is nothing to unscramble, and on a hard disk, where it cannot be done.
+    /// </returns>
+    internal bool CanHaveScrambled()
+    {
+        IList selected = FileGrid.SelectedItems;
+        for (int i = 0; i < selected.Count && !Disk.IsHardDisk; i++)
+        {
+            if (selected[i] is DiskFileRow { Item.IsFolder: false } row && row.Scanned?.IsScrambled != false)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

@@ -68,7 +68,7 @@ public static class FileRepairer
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(library);
 
-        byte[]? tracks = ReadFloppy(path, out _, out int scrambled);
+        byte[]? tracks = ReadFloppy(path, null, out _, out int scrambled);
         using IFileSystemDriver disk = tracks is null ? OpenHardDisk(path, null) : OpenFloppy(tracks, readOnly: true);
         FileScanResult found = FileScanner.Scan(disk, library);
         FileRepairItem[] items = new FileRepairItem[found.Infected.Count];
@@ -78,6 +78,94 @@ public static class FileRepairer
         }
 
         return new FileRepairPlan(path, items, scrambled, tracks is null);
+    }
+
+    /// <summary>
+    /// Works out how to put right picked files that the Saddam virus scrambled on a floppy. Changes nothing.
+    /// </summary>
+    /// <remarks>
+    /// The virus library is not needed. Viruses in the files, and the virus itself, stay on the disk.
+    /// </remarks>
+    /// <param name="path">
+    /// The disk image.
+    /// </param>
+    /// <param name="files">
+    /// The files, by their path on the Amiga disk. Those that are not scrambled are passed over.
+    /// </param>
+    /// <returns>
+    /// The plan. It has no work when none of the files is scrambled.
+    /// </returns>
+    /// <exception cref="RepairException">
+    /// The files of this image cannot be put right; the message says why.
+    /// </exception>
+    /// <exception cref="AdfFormatException">
+    /// The file is not a disk image.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The image or a file on it cannot be read.
+    /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// A file is damaged in another way too.
+    /// </exception>
+    public static FileRepairPlan PlanUnscramble(string path, IReadOnlyList<string> files)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(files);
+
+        // No file has a number of none, so this gives the floppy as it is.
+        byte[] tracks = ReadFloppy(path, [], out _, out _)
+            ?? throw new RepairException("Scrambled files can be put right on floppies only, not on hard disks.");
+        List<string> names = [];
+        List<byte[]> fingerprints = [];
+        List<uint> chosen = [];
+        byte[]? right = SaddamScrambling.Undo(tracks);
+        if (right is not null)
+        {
+            using IFileSystemDriver raw = OpenFloppy(tracks, readOnly: true);
+            using IFileSystemDriver whole = OpenFloppy(right, readOnly: true);
+            for (int i = 0; i < files.Count; i++)
+            {
+                byte[] content = FileScanner.ReadFile(raw, whole, files[i], out bool wasScrambled);
+                if (wasScrambled)
+                {
+                    names.Add(files[i]);
+                    fingerprints.Add(SHA256.HashData(content));
+                }
+            }
+        }
+
+        // The blocks carry the number of their file and not its name. The right number is the one that makes the file whole.
+        List<uint> numbers = names.Count == 0 ? [] : SaddamScrambling.Files(tracks);
+        bool[] found = new bool[names.Count];
+        for (int i = 0; i < numbers.Count && Array.IndexOf(found, false) >= 0; i++)
+        {
+            using IFileSystemDriver one = OpenFloppy(SaddamScrambling.Undo(tracks, [numbers[i]], out _)!, readOnly: true);
+            for (int j = 0; j < found.Length; j++)
+            {
+                if (!found[j] && TryRead(one, names[j]) is byte[] now && SHA256.HashData(now).AsSpan().SequenceEqual(fingerprints[j]))
+                {
+                    found[j] = true;
+                    if (!chosen.Contains(numbers[i]))
+                    {
+                        chosen.Add(numbers[i]);
+                    }
+                }
+            }
+        }
+
+        int missing = Array.IndexOf(found, false);
+        if (missing >= 0)
+        {
+            throw new RepairException("The scrambled blocks of " + DiskReport.Visible(names[missing]) + " were not found.");
+        }
+
+        int blocks = 0;
+        if (chosen.Count > 0)
+        {
+            SaddamScrambling.Undo(tracks, chosen, out blocks);
+        }
+
+        return new FileRepairPlan(path, [], blocks, isHardDisk: false) { UnscrambledFiles = names, UnscrambledFingerprints = fingerprints, OnlyFiles = chosen };
     }
 
     /// <summary>
@@ -131,7 +219,7 @@ public static class FileRepairer
         try
         {
             File.Copy(path, work, overwrite: false);
-            byte[]? tracks = ReadFloppy(path, out byte[] tail, out int scrambled);
+            byte[]? tracks = ReadFloppy(path, plan.OnlyFiles, out byte[] tail, out int scrambled);
             if (tracks is null)
             {
                 using (FileStream copy = FileOpener.Open(work, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
@@ -157,6 +245,7 @@ public static class FileRepairer
                 using IFileSystemDriver before = OpenFloppy(tracks, readOnly: true);
                 using IFileSystemDriver after = OpenFloppy(changed, readOnly: true);
                 Compare(before, after, takenOut, deleted);
+                CheckUnscrambled(after, plan);
 
                 using FileStream copy = FileOpener.Open(work, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
                 copy.Write(changed);
@@ -409,6 +498,18 @@ public static class FileRepairer
         }
     }
 
+    private static void CheckUnscrambled(IFileSystemDriver disk, FileRepairPlan plan)
+    {
+        for (int i = 0; i < plan.UnscrambledFiles.Count; i++)
+        {
+            string file = plan.UnscrambledFiles[i];
+            if (TryRead(disk, file) is not byte[] now || !SHA256.HashData(now).AsSpan().SequenceEqual(plan.UnscrambledFingerprints[i]))
+            {
+                throw new RepairException(DiskReport.Visible(file) + " is not the file it was when the disk was looked at. The image is unchanged.");
+            }
+        }
+    }
+
     // Protection, comment and date stay as they were.
     private static void Write(IFileSystemDriver disk, string path, byte[] content)
     {
@@ -576,8 +677,8 @@ public static class FileRepairer
     // ---------------------------------------------------------------------------------------
 
     // The whole tracks of a floppy with scrambled blocks put right, or null for a hard disk. The tail is what lies after
-    // the last whole track in some images; it goes back as it was.
-    private static byte[]? ReadFloppy(string path, out byte[] tail, out int scrambledBlocks)
+    // the last whole track in some images; it goes back as it was. With the numbers of files only their blocks are put right.
+    private static byte[]? ReadFloppy(string path, List<uint>? onlyFiles, out byte[] tail, out int scrambledBlocks)
     {
         tail = [];
         scrambledBlocks = 0;
@@ -598,7 +699,7 @@ public static class FileRepairer
 
         ReadOnlySpan<byte> tracks = AmigaDisk.WholeTracks(image);
         tail = image.Data.Slice(tracks.Length).ToArray();
-        byte[]? right = SaddamScrambling.Undo(tracks, out scrambledBlocks);
+        byte[]? right = SaddamScrambling.Undo(tracks, onlyFiles, out scrambledBlocks);
         return right ?? tracks.ToArray();
     }
 
