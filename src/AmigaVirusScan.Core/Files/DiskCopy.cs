@@ -141,7 +141,7 @@ public sealed class DiskCopy
         List<CopyItem> newFolders = [];
         int files = 0;
         int scrambled = 0;
-        int renamed = 0;
+        List<CopyItem> renamed = [];
         int leftOut = 0;
         long bytes = 0;
         int number = 0;
@@ -158,7 +158,7 @@ public sealed class DiskCopy
                         newFolders.Add(item);
                     }
 
-                    renamed += item.IsRenamed ? 1 : 0;
+                    AddRenamed(item, renamed);
                     continue;
                 }
 
@@ -175,7 +175,7 @@ public sealed class DiskCopy
                 files++;
                 bytes += content.Bytes.Length;
                 scrambled += content.WasScrambled ? 1 : 0;
-                renamed += item.IsRenamed ? 1 : 0;
+                AddRenamed(item, renamed);
             }
             catch (Exception error) when (FileScanner.IsDiskError(error) || error is UnauthorizedAccessException)
             {
@@ -200,6 +200,14 @@ public sealed class DiskCopy
         }
 
         return new CopyResult(files, bytes, scrambled, renamed, leftOut, problems, stop.IsCancellationRequested);
+    }
+
+    private static void AddRenamed(CopyItem item, List<CopyItem> renamed)
+    {
+        if (item.IsRenamed)
+        {
+            renamed.Add(item);
+        }
     }
 
     // Written beside the target first and then given its name: a full disk or a pulled plug never leaves half a file

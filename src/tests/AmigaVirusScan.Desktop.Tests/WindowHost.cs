@@ -108,6 +108,31 @@ internal sealed class WindowHost : IDisposable
             }
         }
 
+        return Save(name, stream);
+    }
+
+    /// <summary>
+    /// Writes a floppy with a small file for each name at its top.
+    /// </summary>
+    public string WriteFloppyWithNames(string name, params string[] files)
+    {
+        using MemoryStream stream = new MemoryStream();
+        stream.Write(new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()));
+        stream.Position = 0;
+        using (AmigaFloppyDriver disk = new AmigaFloppyDriver())
+        {
+            disk.Mount(stream, readOnly: false);
+            for (int i = 0; i < files.Length; i++)
+            {
+                disk.WriteFile("/" + files[i], "fine"u8.ToArray());
+            }
+        }
+
+        return Save(name, stream);
+    }
+
+    private string Save(string name, MemoryStream stream)
+    {
         string path = Path.Combine(Folder, name);
         File.WriteAllBytes(path, stream.ToArray());
         return path;

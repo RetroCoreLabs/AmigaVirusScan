@@ -40,6 +40,9 @@ public partial class MainWindow
     // Dragged files are copied to the PC's temporary folder first. More than this takes too long with the button held down.
     private const long MostDragged = 64 * 1024 * 1024;
 
+    // This many changed names are told in the bottom row; more get a list.
+    private const int MostNamed = 3;
+
     // What ui.browse.list and ui.browse.read give at most.
     private const int MostLines = 500;
 
@@ -370,7 +373,7 @@ public partial class MainWindow
                 }
             }, stop));
             page.EndCopy();
-            ShowCopied(result, target);
+            await ShowCopiedAsync(result, target);
         }
         finally
         {
@@ -434,18 +437,52 @@ public partial class MainWindow
         return names;
     }
 
-    private void ShowCopied(CopyResult result, string target)
+    // Few changed names or one file that could not be copied fit in the window itself; more get a list of their own.
+    private async Task ShowCopiedAsync(CopyResult result, string target)
     {
+        List<string> renamed = new List<string>(result.Renamed.Count);
+        for (int i = 0; i < result.Renamed.Count; i++)
+        {
+            renamed.Add(DiskReport.Visible(result.Renamed[i].Source.Name) + " is now " + Path.GetFileName(result.Renamed[i].Target));
+        }
+
         Frame.StatusText = (result.WasStopped ? "Stopped. " : string.Empty)
             + "Copied " + Count(result.Files, "file", "files") + " (" + result.Bytes.ToString("N0", CultureInfo.InvariantCulture) + " bytes) to " + target + "."
             + (result.LeftOut == 0 ? string.Empty : " Left out: " + result.LeftOut.ToString("N0", CultureInfo.InvariantCulture) + ".")
-            + (result.Renamed == 0 ? string.Empty : " Names changed because Windows does not take them: " + result.Renamed.ToString("N0", CultureInfo.InvariantCulture) + ".")
+            + (renamed.Count == 0 ? string.Empty
+                : " Names changed because Windows does not take them: " + (renamed.Count <= MostNamed ? string.Join(", ", renamed) : renamed.Count.ToString("N0", CultureInfo.InvariantCulture)) + ".")
             + (result.Scrambled == 0 ? string.Empty : " Scrambled by the Saddam virus, copied as before: " + result.Scrambled.ToString("N0", CultureInfo.InvariantCulture) + ".");
         if (result.Problems.Count > 0)
         {
             Frame.ErrorMessage = Count(result.Problems.Count, "file or folder", "files or folders") + " could not be copied. " + DiskReport.Visible(result.Problems[0])
                 + (result.Problems.Count == 1 ? string.Empty : " (and " + (result.Problems.Count - 1).ToString("N0", CultureInfo.InvariantCulture) + " more)");
         }
+
+        if (result.Problems.Count <= 1 && renamed.Count <= MostNamed)
+        {
+            return;
+        }
+
+        List<string> lines = new List<string>();
+        for (int i = 0; i < result.Problems.Count; i++)
+        {
+            lines.Add("Not copied: " + DiskReport.Visible(result.Problems[i]));
+        }
+
+        for (int i = 0; i < renamed.Count; i++)
+        {
+            lines.Add("Name changed: " + renamed[i]);
+        }
+
+        await Dialogs.AskAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = result.Problems.Count > 0 ? DialogKind.Error : DialogKind.Information,
+            Heading = "Copied " + Count(result.Files, "file", "files") + ", with remarks",
+            Text = "The files are in " + target + ".",
+            Items = lines,
+            Cancel = "Close",
+        });
     }
 
     private async Task<string?> PickTargetAsync()

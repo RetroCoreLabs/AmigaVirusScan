@@ -205,7 +205,7 @@ public sealed class DiskBrowserTests
 
         CopyResult result = DiskCopy.Plan(disk, disk.List("/"), Out).Run(false, false);
 
-        Assert.That((result.Files, result.Renamed), Is.EqualTo((2, 2)));
+        Assert.That((result.Files, result.Renamed.Count), Is.EqualTo((2, 2)));
         Assert.That(File.Exists(Path.Combine(Out, "a_.txt")) && File.Exists(Path.Combine(Out, "a_ (2).txt")), Is.True);
     }
 

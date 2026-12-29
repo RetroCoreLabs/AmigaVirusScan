@@ -200,6 +200,38 @@ public sealed class DiskTabTests
         Assert.That(Directory.Exists(target), Is.False);
     }
 
+    [AvaloniaTest]
+    public void Names_that_Windows_does_not_take_are_told_after_copying()
+    {
+        using WindowHost host = new WindowHost();
+        host.Add(host.WriteFloppyWithNames("few.adf", "what?", "plain"));
+        host.Add(host.WriteFloppyWithNames("many.adf", "a?", "b?", "c?", "d?"));
+        string target = Path.Combine(host.Folder, "out");
+
+        host.Window.Commands["ui.disk.open"].Invoke(["few.adf"]);
+        DiskPage few = Front(host);
+        host.Window.Commands["ui.browse.copyall"].Invoke([target]);
+        WindowHost.Until(() => !few.IsCopying, "the copy");
+        Assert.That(host.Window.Frame.StatusText, Does.EndWith("does not take them: what? is now what_."));
+
+        host.Window.Commands["ui.disk.open"].Invoke(["many.adf"]);
+        WindowHost.Until(() => host.Window.CurrentDisk is DiskPage page && page != few && page.Rows.Count == 4, "the other disk");
+        host.Window.Commands["ui.browse.copyall"].Invoke([target]);
+        DialogWindow list = host.Question();
+        List<string> lines = [];
+        List<Visual> parts = [.. list.GetVisualDescendants()];
+        for (int i = 0; i < parts.Count; i++)
+        {
+            if (parts[i] is TextBlock { Text: string text } && text.StartsWith("Name changed", StringComparison.Ordinal))
+            {
+                lines.Add(text);
+            }
+        }
+
+        Assert.That(lines, Has.Count.EqualTo(4).And.Contain("Name changed: d? is now d_"));
+        Answer(host, "Close");
+    }
+
     // The grid selects one line as soon as the button goes down; all lines that were selected must be dragged.
     [AvaloniaTest]
     public void Dragging_one_of_several_selected_files_takes_them_all()

@@ -22,7 +22,7 @@ namespace AmigaVirusScan.Core;
 /// How many of them the Saddam virus had scrambled; they were copied as they were before.
 /// </param>
 /// <param name="Renamed">
-/// How many got another name because Windows does not take the Amiga name.
+/// Those that got another name because Windows does not take the Amiga name.
 /// </param>
 /// <param name="LeftOut">
 /// How many were left out because of an answer: the PC had one by that name, or there is a virus in it.
@@ -33,4 +33,4 @@ namespace AmigaVirusScan.Core;
 /// <param name="WasStopped">
 /// True when it was stopped before the end.
 /// </param>
-public sealed record CopyResult(int Files, long Bytes, int Scrambled, int Renamed, int LeftOut, IReadOnlyList<string> Problems, bool WasStopped);
+public sealed record CopyResult(int Files, long Bytes, int Scrambled, IReadOnlyList<CopyItem> Renamed, int LeftOut, IReadOnlyList<string> Problems, bool WasStopped);

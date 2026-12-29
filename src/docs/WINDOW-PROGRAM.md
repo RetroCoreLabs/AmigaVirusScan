@@ -103,10 +103,11 @@ in Windows Explorer.
 - Before a file with a virus in it is copied, the program asks. *Leave out* copies the rest.
 - Before a file on the PC is replaced, the program asks. *Keep mine* copies only those that are not there yet.
 - Dragging cannot ask, so infected files are not dragged, and neither is more than 64 MB. The buttons do both.
-- A name that Windows does not allow, such as `AUX` or one with a `?` or `*` in it, is changed. The bottom row says how many were.
+- A name that Windows does not allow, such as `AUX` or one with a `?` or `*` in it, is changed. The program says which.
 - A file scrambled by the Saddam virus is shown and copied as it was before.
 - The date goes along. Comments and protection letters do not, as Windows has no place for them.
-- A file that cannot be read, for example on a damaged disk, is named with the reason, and the rest is copied.
+- A file that cannot be read, for example on a damaged disk, is left out, and the rest is copied. The program lists each one with the
+  reason.
 
 A disk that has no AmigaDOS file system, as many games do, cannot be opened. The red strip says why.
 
