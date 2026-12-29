@@ -18,10 +18,7 @@ Download them from the [latest release](https://github.com/RetroCoreLabs/AmigaVi
 | `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
 
 Each program is one file, with nothing to install and nothing else to copy. `SHA256SUMS.txt` in the release has
-the checksum of each download. Version 0.1.0 has the Windows files only. The others can be
-[built](#or-build-them-yourself), or taken from the newest green run on the
-[build page](https://github.com/RetroCoreLabs/AmigaVirusScan/actions/workflows/build.yml) when you are signed in to
-GitHub.
+the checksum of each download.
 
 ### Windows
 

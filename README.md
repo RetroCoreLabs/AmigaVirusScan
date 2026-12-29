@@ -126,7 +126,7 @@ the image as `<name>.bootblock.bak`, and the new one is read back and compared a
 
 ## Status
 
-Version 0.1.0, the first release: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
+Version 0.2.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
@@ -159,8 +159,8 @@ Mac. Nothing else has to be installed. To build them:
 ## Quick start
 
 Download from the [latest release](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest). Each
-program is one file with nothing to install. Version 0.1.0 has the Windows files only; for
-[Linux](src/docs/GET-STARTED.md#linux) and the [Mac](src/docs/GET-STARTED.md#mac), see Get started.
+program is one file with nothing to install. The steps below are for Windows; Get started has those for
+[Linux](src/docs/GET-STARTED.md#linux) and the [Mac](src/docs/GET-STARTED.md#mac).
 
 - **The window:** start `AmigaVirusScan-win-x64.exe`, answer *Download* when it asks about the virus
   library, drop a folder of disk images on it and press `Scan`.
@@ -263,8 +263,7 @@ fails, there is no release.
 | `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
 | `SHA256SUMS.txt` | the checksum of each file |
 
-Each is built, tested and started once on its own system, by `.github/workflows/programs.yml`. Version 0.1.0 has the
-Windows files only.
+Each is built, tested and started once on its own system, by `.github/workflows/programs.yml`.
 
 ```powershell
 git tag v1.2.3

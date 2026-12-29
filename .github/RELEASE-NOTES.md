@@ -21,6 +21,19 @@ For Windows, Linux and the Mac, 64-bit. Each program is **one file**.
 The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
 A Mac refuses to open them until you type one command: [how to start it on a Mac, and on Linux](https://retrocorelabs.github.io/AmigaVirusScan/src/docs/GET-STARTED/#mac).
 
+## New in this version
+
+- **Linux and the Mac**, beside Windows.
+- **Open a disk in a tab:** go through its folders, read a file as text or hex, and copy files or the whole disk to the PC.
+- **A Directory tree** in the side panel, from the folder you added down to each file on a disk.
+- **A link for each virus found**, to its page in the Amiga Virus Encyclopedia of Virus Help Team.
+- **Files scrambled by the Saddam virus** are unscrambled in memory and checked. They were reported as damaged before.
+- **Extended ADF images** of copy-protected disks have their boot block checked. They were refused before.
+- Every list can be sorted by its headings, and every column made wider or narrower.
+- A folder that cannot be read, or a drive that is gone, no longer stops the other disks from being scanned.
+
+![The tab of an opened disk: its folders, the files of one folder, and an infected file shown below.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/disk.png)
+
 ## What it does
 
 - Checks one image or a whole collection (`.adf`, `.adz`, `.hdf`) without starting any of them.
