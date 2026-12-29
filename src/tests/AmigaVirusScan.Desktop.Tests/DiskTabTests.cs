@@ -184,6 +184,32 @@ public sealed class DiskTabTests
         Assert.That(open.GetProperty("virus").GetString(), Is.EqualTo("Butonic 3.00"));
     }
 
+    // Green says that nothing is wrong. A scrambled file has no virus, but it cannot be read on an Amiga.
+    [AvaloniaTest]
+    public void A_scrambled_file_without_a_virus_is_amber_and_not_green()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteFloppyWithNames("disk.adf", "One", "Two");
+        WindowHost.Scramble(path, "fine");
+        string fine = host.WriteFloppyWithNames("fine.adf", "One", "Two");
+        host.Scan(path, fine);
+
+        DiskRow disk = host.Window.Rows[0];
+        Assert.That(disk.NeedsFileRepair, Is.True);
+        Assert.That(disk.IsWarning, Is.True, "the disk in the list");
+        Assert.That(disk.IsGood, Is.False);
+        Assert.That(host.Window.Rows[1].IsWarning, Is.False, "a disk with nothing scrambled stays as it was");
+
+        host.Window.RunCommand("ui.disk.open", "disk.adf");
+        DiskPage page = Front(host);
+        int scrambled = page.Rows[0].Scanned!.IsScrambled ? 0 : 1;
+        Assert.That(page.Rows[scrambled].Scan, Is.EqualTo("No virus, scrambled by the Saddam virus"));
+        Assert.That(page.Rows[scrambled].IsWarning, Is.True, "the file in the tab");
+        Assert.That(page.Rows[scrambled].IsGood, Is.False);
+        Assert.That(page.Rows[1 - scrambled].IsGood, Is.True, "the other file is still green");
+    }
+
     [AvaloniaTest]
     public void The_tree_in_the_side_panel_opens_the_disk_at_the_picked_file()
     {

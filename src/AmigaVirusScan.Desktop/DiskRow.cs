@@ -208,14 +208,15 @@ internal sealed class DiskRow
     public string Boots => Result == null ? string.Empty : Result.Bootable ? "yes" : "no";
 
     /// <summary>
-    /// Gets a value indicating whether the verdict is a good one (green dot): clean or known harmless.
+    /// Gets a value indicating whether the verdict is a good one (green dot): clean or known harmless, and no file is scrambled.
     /// </summary>
-    public bool IsGood => Group is DiskFilter.Clean or DiskFilter.Known;
+    public bool IsGood => Group is DiskFilter.Clean or DiskFilter.Known && !NeedsFileRepair;
 
     /// <summary>
-    /// Gets a value indicating whether the disk needs a look (amber dot): suspicious boot code, or files that could not be checked.
+    /// Gets a value indicating whether the disk needs a look (amber dot): suspicious boot code, files that could not be checked,
+    /// or files that the Saddam virus scrambled.
     /// </summary>
-    public bool IsWarning => Group is DiskFilter.Suspicious or DiskFilter.NotChecked;
+    public bool IsWarning => Group is DiskFilter.Suspicious or DiskFilter.NotChecked || (NeedsFileRepair && !IsFault);
 
     /// <summary>
     /// Gets a value indicating whether the verdict is bad (red dot): a virus, or a file that could not be read.

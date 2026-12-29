@@ -150,7 +150,7 @@ Version 0.3.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 278 automatic tests on Windows: 171 for the scanner, 26 for the command line, 81 for the window. They run on Linux
+- 279 automatic tests on Windows: 171 for the scanner, 26 for the command line, 82 for the window. They run on Linux
   and the Mac too, apart from the few that are about one system.
 
 ## How this code was written

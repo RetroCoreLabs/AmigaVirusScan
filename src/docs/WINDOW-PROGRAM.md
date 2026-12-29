@@ -43,7 +43,8 @@ with its virus:
   not checked.
 - `Repair...` takes the viruses out of the files: see [Repairing](#repairing).
 - Files *scrambled by the Saddam virus* cannot be read on an Amiga without the virus. The program
-  unscrambles them in memory to check them; a repair puts them right on the floppy too.
+  unscrambles them in memory to check them; a repair puts them right on the floppy too. Such a file, and the
+  disk it is on, is amber even when no virus is found in it.
 - A virus inside a packed file (`.lha`, `.dms`, PowerPacker, ...) is not found.
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.
