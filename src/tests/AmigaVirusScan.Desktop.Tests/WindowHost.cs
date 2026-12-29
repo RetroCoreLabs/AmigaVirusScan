@@ -112,7 +112,7 @@ internal sealed class WindowHost : IDisposable
     }
 
     /// <summary>
-    /// Writes a floppy with a small file for each name at its top.
+    /// Writes a floppy with a small file for each name. A folder in a name is made when it is not there yet.
     /// </summary>
     public string WriteFloppyWithNames(string name, params string[] files)
     {
@@ -122,8 +122,17 @@ internal sealed class WindowHost : IDisposable
         using (AmigaFloppyDriver disk = new AmigaFloppyDriver())
         {
             disk.Mount(stream, readOnly: false);
+            HashSet<string> folders = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < files.Length; i++)
             {
+                for (int slash = files[i].IndexOf('/'); slash > 0; slash = files[i].IndexOf('/', slash + 1))
+                {
+                    if (folders.Add(files[i].Substring(0, slash)))
+                    {
+                        disk.CreateDirectory("/" + files[i].Substring(0, slash));
+                    }
+                }
+
                 disk.WriteFile("/" + files[i], "fine"u8.ToArray());
             }
         }

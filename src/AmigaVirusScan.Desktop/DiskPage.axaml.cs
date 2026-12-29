@@ -71,7 +71,7 @@ internal sealed partial class DiskPage : UserControl
         _disk = disk;
         _top = new DiskFolderNode(disk.Label.Length == 0 ? Path.GetFileName(disk.Path) : DiskReport.Visible(disk.Label), "/", null);
         _folder = _top;
-        Watch(_top);
+        _top.Expanded = opened => _ = ReadAsync(opened);
         FolderTree.ItemsSource = new[] { _top };
         FolderTree.SelectionChanged += OnFolderSelected;
         FileGrid.SelectionChanged += OnFileSelected;
@@ -82,6 +82,7 @@ internal sealed partial class DiskPage : UserControl
         FileGrid.AddHandler(PointerReleasedEvent, (_, _) => _pressed = null, RoutingStrategies.Tunnel);
         Lines.AddHandler(KeyDownEvent, OnLineKey, RoutingStrategies.Tunnel);
         ShowFile(null);
+        _top.IsExpanded = true;
     }
 
     /// <summary>
@@ -357,14 +358,27 @@ internal sealed partial class DiskPage : UserControl
     // folders
     // ---------------------------------------------------------------------------------------
 
-    // An empty line below the folder lets it be opened; the folders in it are read then.
-    private void Watch(DiskFolderNode node)
+    // Reads a folder, and then in the background the folders in it: the tree shows an arrow at those that have folders
+    // of their own, and nobody can know which these are without looking into them.
+    private async Task ReadAsync(DiskFolderNode node)
     {
-        node.Children.Add(new DiskFolderNode(string.Empty, string.Empty, node));
-        node.Expanded = opened => _ = ReadAsync(opened);
+        await LoadAsync(node);
+        if (!node.IsLookedAhead)
+        {
+            node.IsLookedAhead = true;
+            _ = LookAheadAsync(node);
+        }
     }
 
-    private Task ReadAsync(DiskFolderNode node) => node.Reading ??= ReadNowAsync(node);
+    private async Task LookAheadAsync(DiskFolderNode node)
+    {
+        for (int i = 0; i < node.Children.Count && !_closed; i++)
+        {
+            await LoadAsync(node.Children[i]);
+        }
+    }
+
+    private Task LoadAsync(DiskFolderNode node) => node.Reading ??= ReadNowAsync(node);
 
     private async Task ReadNowAsync(DiskFolderNode node)
     {
@@ -377,14 +391,13 @@ internal sealed partial class DiskPage : UserControl
             node.Error = error.Message;
         }
 
-        node.Children.Clear();
         for (int i = 0; i < node.Items.Count; i++)
         {
             DiskItem item = node.Items[i];
             if (item.IsFolder && item.WhyNot == null)
             {
                 DiskFolderNode child = new DiskFolderNode(DiskReport.Visible(item.Name), item.Path, node);
-                Watch(child);
+                child.Expanded = opened => _ = ReadAsync(opened);
                 node.Children.Add(child);
             }
         }

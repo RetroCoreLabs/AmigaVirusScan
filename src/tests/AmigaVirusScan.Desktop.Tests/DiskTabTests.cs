@@ -78,6 +78,31 @@ public sealed class DiskTabTests
         WindowHost.Until(() => page.Folder == "/C", "the folder picked in the tree");
     }
 
+    // The arrow in front of a folder says that there are folders in it. It must be right from the start and stay so.
+    [AvaloniaTest]
+    public void The_arrow_of_a_folder_in_the_tree_does_not_change_by_going_into_it()
+    {
+        using WindowHost host = new WindowHost();
+        host.Add(host.WriteFloppyWithNames("disk.adf", "With/Inside/Deep/File", "Without/File"));
+        DiskPage page = OpenDisk(host, null);
+        WindowHost.Until(() => HasArrow(page, "/With"), "the arrow of the folder with a folder in it");
+        WindowHost.Until(() => !HasArrow(page, "/Without"), "no arrow at the folder without one");
+
+        string[] visits = ["/Without", "/With", "/With/Inside", "/With/Inside/Deep", "/With", "/"];
+        for (int i = 0; i < visits.Length; i++)
+        {
+            Task show = page.ShowFolderAsync(visits[i]);
+            WindowHost.Until(() => show.IsCompleted, visits[i]);
+            Dispatcher.UIThread.RunJobs();
+            page.UpdateLayout();
+            Assert.That(HasArrow(page, "/With"), Is.True, "With, after going into " + visits[i]);
+            Assert.That(HasArrow(page, "/Without"), Is.False, "Without, after going into " + visits[i]);
+        }
+
+        WindowHost.Until(() => HasArrow(page, "/With/Inside"), "the arrow one level down");
+        Assert.That(HasArrow(page, "/With/Inside/Deep"), Is.False);
+    }
+
     [AvaloniaTest]
     public void A_file_is_shown_as_text_or_hex_and_the_choice_stays()
     {
@@ -427,6 +452,20 @@ public sealed class DiskTabTests
         DialogWindow question = host.Question();
         Assert.That(question.Press(button), Is.True, "the question has a button " + button);
         WindowHost.Until(() => !question.IsVisible, "the question to close");
+    }
+
+    private static bool HasArrow(DiskPage page, string path)
+    {
+        List<Visual> all = [.. page.FolderTree.GetVisualDescendants()];
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i] is Avalonia.Controls.Primitives.ToggleButton arrow && arrow.DataContext is DiskFolderNode node && node.Path == path)
+            {
+                return arrow.IsEffectivelyVisible;
+            }
+        }
+
+        throw new AssertionException("No line for " + path + " in the tree");
     }
 
     private static Point CentreOf(WindowHost host, DiskPage page, string name)

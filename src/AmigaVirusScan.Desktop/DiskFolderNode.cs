@@ -14,7 +14,7 @@ using AmigaVirusScan.Core;
 namespace AmigaVirusScan.Desktop;
 
 /// <summary>
-/// A folder in the tree of a disk tab. What is in it is read when it is opened or shown for the first time.
+/// A folder in the tree of a disk tab. What is in it is read when the folder above it is shown.
 /// </summary>
 internal sealed class DiskFolderNode : INotifyPropertyChanged
 {
@@ -66,7 +66,7 @@ internal sealed class DiskFolderNode : INotifyPropertyChanged
     public DiskFolderNode? Parent { get; }
 
     /// <summary>
-    /// Gets the folders in it. Before it is read there is one empty line, so the folder can be opened.
+    /// Gets the folders in it; empty until it is read.
     /// </summary>
     public ObservableCollection<DiskFolderNode> Children { get; } = new ObservableCollection<DiskFolderNode>();
 
@@ -79,6 +79,11 @@ internal sealed class DiskFolderNode : INotifyPropertyChanged
     /// Gets or sets the reading of the folder; null when nobody asked for it yet.
     /// </summary>
     public Task? Reading { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the folders in it are being read as well, or were read.
+    /// </summary>
+    public bool IsLookedAhead { get; set; }
 
     /// <summary>
     /// Gets or sets everything in the folder; empty until it is read, and when it cannot be read.
