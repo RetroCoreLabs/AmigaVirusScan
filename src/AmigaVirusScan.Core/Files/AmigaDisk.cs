@@ -13,7 +13,7 @@ using RetroIO.Storage.Local.Drivers;
 namespace AmigaVirusScan.Core;
 
 /// <summary>
-/// Opens Amiga disk images with RetroIO, always for reading only.
+/// Opens Amiga disk images and LhA archives with RetroIO, always for reading only.
 /// </summary>
 public static class AmigaDisk
 {
@@ -53,6 +53,100 @@ public static class AmigaDisk
         return stream.Length <= LargestFloppy
             && (stream.ReadAtLeast(start, 4, throwOnEndOfStream: false) < 4 || !start.SequenceEqual("RDSK"u8));
     }
+
+    /// <summary>
+    /// Tells whether a file is an LhA archive (.lha, .lzh), by its content.
+    /// </summary>
+    /// <param name="start">
+    /// The file, or at least its first 7 bytes.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the name of a packing method stands where the first header has it, such as
+    /// <c>-lh5-</c>.
+    /// </returns>
+    public static bool IsArchive(ReadOnlySpan<byte> start)
+        => start.Length >= 7 && start[2] == (byte)'-' && start[3] == (byte)'l' && start[4] is (byte)'h' or (byte)'z' && start[6] == (byte)'-';
+
+    /// <summary>
+    /// Tells whether a file is an LhA archive (.lha, .lzh), by its content.
+    /// </summary>
+    /// <param name="path">
+    /// The file.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> for an archive.
+    /// </returns>
+    /// <exception cref="IOException">
+    /// The file could not be read.
+    /// </exception>
+    public static bool IsArchive(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        using FileStream stream = FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Span<byte> start = stackalloc byte[7];
+        return stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false) == start.Length && IsArchive(start);
+    }
+
+    /// <summary>
+    /// Opens an LhA archive.
+    /// </summary>
+    /// <param name="archive">
+    /// The archive. It is closed together with the result, and at once when it cannot be opened.
+    /// </param>
+    /// <param name="damage">
+    /// What is wrong with the archive when only the files before a damaged place are there; empty otherwise.
+    /// </param>
+    /// <returns>
+    /// The archive, with its files and folders as on a disk.
+    /// </returns>
+    /// <exception cref="InvalidDataException">
+    /// It is not an archive, or damaged from the start.
+    /// </exception>
+    public static IFileSystemDriver OpenArchive(Stream archive, out string damage)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        LhaDriver driver = new();
+        try
+        {
+            driver.Mount(archive, readOnly: true);
+            damage = DamageOf(driver);
+            return driver;
+        }
+        catch (Exception)
+        {
+            driver.Dispose();
+            archive.Dispose();
+            throw;
+        }
+    }
+
+    // The label only says that there is damage. Which file it comes after stands in the facts about the archive.
+    private static string DamageOf(LhaDriver driver)
+    {
+        if (driver.VolumeLabel.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        VolumeInfo? info = driver.GetVolumeInfo();
+        for (int s = 0; info is not null && s < info.Sections.Count; s++)
+        {
+            for (int f = 0; f < info.Sections[s].Fields.Count; f++)
+            {
+                if (info.Sections[s].Fields[f].Label == "Damage")
+                {
+                    return info.Sections[s].Fields[f].Value;
+                }
+            }
+        }
+
+        return "the archive is damaged";
+    }
+
+    // A disk image that lies on a disk or in an archive as a file. Installed games keep their disks like this,
+    // under names such as Disk.1, so the size decides: whole cylinders, as many as a floppy has.
+    internal static bool HasFloppySize(int length)
+        => length % CylinderSize == 0 && (length is >= 80 * CylinderSize and <= 84 * CylinderSize || length == AdfImage.HighDensitySize);
 
     /// <summary>
     /// Opens the file system of a floppy.

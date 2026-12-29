@@ -12,7 +12,7 @@ using System.IO;
 namespace AmigaVirusScan.Core;
 
 /// <summary>
-/// Finds the disk image files in a folder.
+/// Finds the disk image and archive files in a folder.
 /// </summary>
 /// <remarks>
 /// A file the user names is always scanned, whatever it is called: the scanner decides what a file
@@ -24,17 +24,20 @@ public static class ImageFiles
     /// <summary>
     /// The file name endings taken as disk images in a folder. <c>.afd</c> is a common misspelling
     /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images; <c>.hdf</c> is a hard disk.
+    /// <c>.lha</c> and <c>.lzh</c> are archives. <c>.lzx</c> is an archive that cannot be opened: it is taken
+    /// along so that the list says so, instead of leaving it out without a word.
     /// </summary>
-    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz", ".hdf"];
+    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz", ".hdf", ".lha", ".lzh", ".lzx"];
 
     /// <summary>
-    /// Tells whether a file name ends like a disk image.
+    /// Tells whether a file name ends like a disk image or an archive.
     /// </summary>
     /// <param name="path">
     /// The file name or path.
     /// </param>
     /// <returns>
-    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c>, <c>.adf.gz</c> and <c>.hdf</c>, in any letter case.
+    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c>, <c>.adf.gz</c>, <c>.hdf</c>, <c>.lha</c>, <c>.lzh</c> and
+    /// <c>.lzx</c>, in any letter case.
     /// </returns>
     public static bool HasImageEnding(string path)
     {

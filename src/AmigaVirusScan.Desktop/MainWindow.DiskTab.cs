@@ -196,7 +196,9 @@ public partial class MainWindow
         }
 
         string inside = node is { IsOnAmigaDisk: true } ? node.Address.Substring(selected.Path.Length) : string.Empty;
-        if (node?.Kind == DirectoryNodeKind.AmigaFile)
+        string? holder = HolderOf(selected, inside);
+        inside = holder ?? inside;
+        if (node?.Kind == DirectoryNodeKind.AmigaFile || holder != null)
         {
             int slash = inside.LastIndexOf('/');
             Run(() => OpenDiskAsync(selected, slash <= 0 ? "/" : inside.Substring(0, slash), inside.Substring(slash + 1)));
@@ -205,6 +207,22 @@ public partial class MainWindow
         {
             Run(() => OpenDiskAsync(selected, inside.Length == 0 ? null : inside, null));
         }
+    }
+
+    // The archive or disk image on the disk that a path leads to or into; null for none. The tab lists the files of the
+    // disk itself, so this is the file to show there. The outermost one comes first in the list.
+    private static string? HolderOf(DiskRow row, string path)
+    {
+        IReadOnlyList<ScannedFile> all = row.Disk?.Files?.All ?? [];
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i].IsOpened && (path == all[i].Path || path.StartsWith(all[i].Path + "/", StringComparison.Ordinal)))
+            {
+                return all[i].Path;
+            }
+        }
+
+        return null;
     }
 
     // Opens the tab, or shows the one that is open. Without a folder a new tab starts at the top and an open one stays where it is.
@@ -238,7 +256,7 @@ public partial class MainWindow
             GiveCommands(page);
             page.DragStarted = (pressed, items) => Run(() => DragOutAsync(page, pressed, items));
             Tabs.Open(key, row.FileName, page);
-            Tabs.SetIcon(key, new ItemTile { Kind = disk.IsHardDisk ? ItemKind.HardDisk : ItemKind.FloppyDisk });
+            Tabs.SetIcon(key, new ItemTile { Kind = disk.IsArchive ? ItemKind.ArchiveFile : disk.IsHardDisk ? ItemKind.HardDisk : ItemKind.FloppyDisk });
             Tabs.SetDetail(key, disk.Label.Length == 0 ? row.Folder : DiskReport.Visible(disk.Label));
             page.SetScan(FindRow(row.Path)?.Disk);
             folder ??= "/";
@@ -437,6 +455,13 @@ public partial class MainWindow
     // The line of the Disks tab that belongs to a disk tab; null, with the reason on screen, when it was taken off.
     private DiskRow? ListedRow(DiskPage page)
     {
+        // Every change of a disk comes through here.
+        if (page.Disk.IsArchive)
+        {
+            SetError("This is an archive. Archives are only read, never changed.");
+            return null;
+        }
+
         DiskRow? row = FindRow(page.Disk.Path);
         if (row == null)
         {

@@ -31,6 +31,11 @@ public enum ScannedFileState
     /// It could not be checked.
     /// </summary>
     NotChecked,
+
+    /// <summary>
+    /// It is a disk image, and its boot block is not known and behaves like a virus.
+    /// </summary>
+    Suspicious,
 }
 
 /// <summary>
@@ -60,4 +65,15 @@ public sealed record ScannedFile(string Path, long Size, ScannedFileState State,
     /// then checked; on the disk it is still scrambled.
     /// </summary>
     public bool IsScrambled { get; init; }
+
+    /// <summary>
+    /// <see langword="true"/> for an archive or a disk image that was opened. The files in it follow, with
+    /// its path in front of theirs.
+    /// </summary>
+    public bool IsOpened { get; init; }
+
+    /// <summary>
+    /// <see langword="true"/> for a file inside an archive or a disk image that is itself a file on the disk.
+    /// </summary>
+    public bool IsInside { get; init; }
 }

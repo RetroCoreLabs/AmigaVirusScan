@@ -266,11 +266,17 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
                 + "Disk  : " + Disk!.Path + "\n";
             return File.IsFolder ? text : text + "Size  : " + File.Size.ToString("N0", CultureInfo.InvariantCulture) + " bytes\n"
                 + (File.IsScrambled ? "\nThe Saddam virus has scrambled this file on the disk. It was unscrambled in memory and then checked. An Amiga without the virus cannot read it.\n" : string.Empty)
-                + (File.State == ScannedFileState.Packed ? "\nThe file is packed. A virus inside a packed file is not found.\n" : string.Empty);
+                + (File.State == ScannedFileState.Packed ? "\nThe file is packed and cannot be opened. A virus inside it is not found.\n" : string.Empty)
+                + InsideText(File);
         }
 
         return (Note.Length == 0 ? string.Empty : Note + "\n\n") + Address + "\n";
     }
+
+    // For what is in an archive on the disk, or in a disk image kept there as a file.
+    private static string InsideText(ScannedFile file)
+        => (file.IsOpened ? "\nThis file was opened, and the files in it were checked too.\n" : string.Empty)
+            + (file.IsInside && file.State == ScannedFileState.Infected ? "\nIt lies in an archive or in a disk image. What is in those is only read, never repaired.\n" : string.Empty);
 
     // The outermost folder that was added and holds this one.
     private static string HomeOf(string folder, IReadOnlyList<string> added)
@@ -366,6 +372,15 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
             ScannedFile file = files[i];
             string rest = file.Path.Length > skip ? file.Path.Substring(skip + 1) : string.Empty;
             int slash = rest.IndexOf('/');
+            if (slash < 0 && file.IsOpened)
+            {
+                // An archive or disk image that was opened is a line with lines below it. It comes before its files.
+                DirectoryNode opened = OfFile(file, rest);
+                folders[rest] = opened;
+                _children.Add(opened);
+                continue;
+            }
+
             if (slash < 0)
             {
                 // The root itself, when it could not be read, has no name.
@@ -392,7 +407,11 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
 
         for (int i = 0; i < _children.Count; i++)
         {
-            if (_children[i]._files != null)
+            if (_children[i]._files is { Count: 0 })
+            {
+                _children[i]._files = null; // an opened archive without a file
+            }
+            else if (_children[i]._files != null)
             {
                 _children[i].SumUpFiles();
             }
@@ -405,13 +424,15 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
     private int AmigaPathLength { get; init; }
 
     private DirectoryNode OfFile(ScannedFile file, string name) => new DirectoryNode(
-        file.IsFolder ? DirectoryNodeKind.AmigaFolder : DirectoryNodeKind.AmigaFile, DiskReport.Visible(name), Disk!.Path + file.Path)
+        file.IsFolder || file.IsOpened ? DirectoryNodeKind.AmigaFolder : DirectoryNodeKind.AmigaFile, DiskReport.Visible(name), Disk!.Path + file.Path)
     {
         Disk = Disk,
+        AmigaPathLength = file.IsOpened ? file.Path.Length : 0,
+        _files = file.IsOpened ? new List<ScannedFile>() : null,
         File = file,
         Note = NoteOf(file),
         IsGood = file.State == ScannedFileState.NoVirus && !file.IsScrambled,
-        IsWarning = file.State == ScannedFileState.NotChecked || (file.IsScrambled && file.State != ScannedFileState.Infected),
+        IsWarning = file.State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || (file.IsScrambled && file.State != ScannedFileState.Infected),
         IsFault = file.State == ScannedFileState.Infected,
     };
 
@@ -423,21 +444,23 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
             ScannedFileState.Infected => scrambled + file.Detail,
             ScannedFileState.NotChecked => "not checked: " + DiskReport.Visible(file.Detail),
             ScannedFileState.Packed => scrambled + "packed, not looked inside",
+            ScannedFileState.Suspicious => "suspicious boot block: " + file.Detail,
             _ => file.IsScrambled ? scrambled + "no virus found in it" : string.Empty,
         };
     }
 
     private void SumUpFiles()
     {
-        int infected = 0;
-        int doubtful = 0;
+        // The archive or disk image itself, when the line is one.
+        int infected = IsFault ? 1 : 0;
+        int doubtful = IsWarning ? 1 : 0;
         for (int i = 0; i < _files!.Count; i++)
         {
             infected += _files[i].State == ScannedFileState.Infected ? 1 : 0;
-            doubtful += _files[i].State == ScannedFileState.NotChecked || _files[i].IsScrambled ? 1 : 0;
+            doubtful += _files[i].State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || _files[i].IsScrambled ? 1 : 0;
         }
 
-        Note = infected == 0 ? string.Empty : Count(infected, "infected file", "infected files");
+        Note = infected == 0 || IsFault ? Note : Count(infected, "infected file", "infected files");
         IsFault = infected > 0;
         IsWarning = infected == 0 && doubtful > 0;
         IsGood = infected == 0 && doubtful == 0;

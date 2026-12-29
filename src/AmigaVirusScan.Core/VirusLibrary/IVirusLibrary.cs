@@ -48,6 +48,12 @@ public enum AmigaFileKind
     /// A normal program that a virus has attached itself to.
     /// </summary>
     LinkVirus = 6,
+
+    /// <summary>
+    /// A disk image kept as a file, with a virus in its boot block. This number is not the library's: the
+    /// boot block is judged by <see cref="BootBlockScanner"/>.
+    /// </summary>
+    BootBlockVirus = 100,
 }
 
 /// <summary>
@@ -64,7 +70,7 @@ public readonly record struct FileCheck(AmigaFileKind Kind, string Name)
     /// <summary>
     /// <see langword="true"/> when the file is or holds a virus.
     /// </summary>
-    public bool IsVirus => Kind is AmigaFileKind.DataVirus or AmigaFileKind.FileVirus or AmigaFileKind.LinkVirus;
+    public bool IsVirus => Kind is AmigaFileKind.DataVirus or AmigaFileKind.FileVirus or AmigaFileKind.LinkVirus or AmigaFileKind.BootBlockVirus;
 }
 
 /// <summary>

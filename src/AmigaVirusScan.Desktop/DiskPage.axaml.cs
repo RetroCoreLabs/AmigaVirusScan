@@ -213,12 +213,12 @@ internal sealed partial class DiskPage : UserControl
     /// Tells whether a selected file is scrambled by the Saddam virus, or may be because the disk was not scanned.
     /// </summary>
     /// <returns>
-    /// False when it is known that there is nothing to unscramble, and on a hard disk, where it cannot be done.
+    /// False when it is known that there is nothing to unscramble, and on a hard disk or in an archive, where it cannot be done.
     /// </returns>
     internal bool CanHaveScrambled()
     {
         IList selected = FileGrid.SelectedItems;
-        for (int i = 0; i < selected.Count && !Disk.IsHardDisk; i++)
+        for (int i = 0; i < selected.Count && !Disk.IsHardDisk && !Disk.IsArchive; i++)
         {
             if (selected[i] is DiskFileRow { Item.IsFolder: false } row && row.Scanned?.IsScrambled != false)
             {
@@ -254,7 +254,7 @@ internal sealed partial class DiskPage : UserControl
     }
 
     /// <summary>
-    /// Gives the virus the last scan found in a file.
+    /// Gives the virus the last scan found in a file, or in the files inside it when it is an archive or a disk image.
     /// </summary>
     /// <param name="path">
     /// The path on the Amiga disk.
@@ -263,7 +263,23 @@ internal sealed partial class DiskPage : UserControl
     /// The name of the virus, or null.
     /// </returns>
     public string? VirusOf(string path)
-        => _scan.TryGetValue(path, out ScannedFile? file) && file.State == ScannedFileState.Infected ? file.Detail : null;
+        => _scan.TryGetValue(path, out ScannedFile? file) && file.State == ScannedFileState.Infected ? file.Detail
+            : file is { IsOpened: true } ? FirstVirusIn(path) : null;
+
+    // An archive or disk image takes the viruses in it along when it is copied.
+    private string? FirstVirusIn(string holder)
+    {
+        IReadOnlyList<InfectedFile> infected = _scanned?.Files?.Infected ?? [];
+        for (int i = 0; i < infected.Count; i++)
+        {
+            if (infected[i].Path.StartsWith(holder + "/", StringComparison.Ordinal))
+            {
+                return infected[i].Check.Name;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Shows a folder.
@@ -498,7 +514,7 @@ internal sealed partial class DiskPage : UserControl
         {
             DiskItem item = _folder.Items[i];
             _scan.TryGetValue(item.Path, out ScannedFile? scanned);
-            rows.Add(new DiskFileRow(item, item.IsFolder ? null : scanned, item.IsFolder ? InfectedIn(item.Path) : 0));
+            rows.Add(new DiskFileRow(item, item.IsFolder ? null : scanned, item.IsFolder || scanned is { IsOpened: true } ? InfectedIn(item.Path) : 0));
         }
 
         Rows = rows;

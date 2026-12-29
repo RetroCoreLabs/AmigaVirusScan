@@ -45,6 +45,7 @@ WANTED = {
     "Light-infected-files": "infected-files.png",
     "Light-directory": "directory.png",
     "Light-disk": "disk.png",
+    "Light-archive": "archive.png",
     "Light-library": "library-question.png",
     "Light-log": "log.png",
     "Light-disk-menu": "disk-menu.png",

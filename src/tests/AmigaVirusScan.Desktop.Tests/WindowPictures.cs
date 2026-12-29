@@ -92,6 +92,7 @@ public sealed class WindowPictures
             host.WriteSuspicious("bad.adf");
             host.WriteFloppyWithFiles("infected-files.adf", infected: true);
             host.WriteHardDisk("workbench.hdf", infected: false);
+            host.WriteArchive("space-race.lha", infected: true);
             disks = host.Folder;
         }
 
@@ -103,6 +104,13 @@ public sealed class WindowPictures
             {
                 File.Copy(host.WriteFloppyWithFiles("Games 7.adf", infected: true), infected);
                 File.Delete(Path.Combine(host.Folder, "Games 7.adf"));
+            }
+
+            string archive = Path.Combine(disks, "Space Race.lha");
+            if (!File.Exists(archive))
+            {
+                File.Copy(host.WriteArchive("Space Race.lha", infected: true), archive);
+                File.Delete(Path.Combine(host.Folder, "Space Race.lha"));
             }
         }
 
@@ -155,6 +163,18 @@ public sealed class WindowPictures
                 WindowHost.Until(() => host.Window.CurrentDisk!.Folder == "/", "the top folder");
                 Picture(host.Window, folder, theme + "-disk-top");
                 host.Window.Commands["ui.tab.show"].Invoke(["disks"]);
+                break;
+            }
+        }
+
+        // What is in a disk image that is in an archive.
+        for (int i = 0; i < host.Window.Rows.Count; i++)
+        {
+            if (host.Window.Rows[i].IsArchive)
+            {
+                host.Window.Commands["ui.directory.select"].Invoke([host.Window.Rows[i].Path + "/Game/Disk.1/C/Dir"]);
+                WindowHost.Until(() => DirectoryTreeTests.SelectedLine(host) != null, "the picked line in the tree");
+                Picture(host.Window, folder, theme + "-archive");
                 break;
             }
         }

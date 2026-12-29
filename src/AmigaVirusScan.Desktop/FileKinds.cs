@@ -63,9 +63,10 @@ internal static class FileKinds
     /// The line of the disk in the list.
     /// </param>
     /// <returns>
-    /// A hard disk or a floppy. Before the scan the name of the image decides.
+    /// A hard disk, an archive or a floppy. Before the scan the name of the image decides.
     /// </returns>
     public static ItemKind Of(DiskRow disk)
-        => disk.IsHardDisk || (disk.Disk == null && string.Equals(Path.GetExtension(disk.Path), ".hdf", StringComparison.OrdinalIgnoreCase))
+        => disk.IsArchive || (disk.Disk == null && Path.GetExtension(disk.Path).ToUpperInvariant() is ".LHA" or ".LZH" or ".LZX") ? ItemKind.ArchiveFile
+            : disk.IsHardDisk || (disk.Disk == null && string.Equals(Path.GetExtension(disk.Path), ".hdf", StringComparison.OrdinalIgnoreCase))
             ? ItemKind.HardDisk : ItemKind.FloppyDisk;
 }

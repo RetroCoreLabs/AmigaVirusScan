@@ -78,12 +78,8 @@
                     <TreeView.Styles>
                         <Style Selector="TreeViewItem" x:DataType="local:DirectoryNode">
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
-                            <!-- Only the lines on screen are built: a folder can hold a thousand disks. -->
-                            <Setter Property="ItemsPanel">
-                                <ItemsPanelTemplate>
-                                    <VirtualizingStackPanel/>
-                                </ItemsPanelTemplate>
-                            </Setter>
+                            <!-- In a long list only the lines on screen are built: a folder can hold a thousand disks. -->
+                            <Setter Property="ItemsPanel" Value="{Binding ., Converter={x:Static local:LinesPanel.For}}"/>
                         </Style>
                     </TreeView.Styles>
                     <TreeView.ItemTemplate>
@@ -117,7 +113,7 @@
                 <!-- In a narrow window the last buttons go on a second line. -->
                 <WrapPanel Name="ToolButtons" Grid.Row="0" ItemSpacing="8" LineSpacing="8" Margin="0,0,0,12">
                     <Button Content="Add files..." Tag="ui.scan.add" ToolTip.Tip="Add disk images to the list (Ctrl+O)"/>
-                    <Button Content="Add folder..." Tag="ui.scan.addfolder" ToolTip.Tip="Add every disk image in a folder to the list (Ctrl+Shift+O)"/>
+                    <Button Content="Add folder..." Tag="ui.scan.addfolder" ToolTip.Tip="Add every disk image and archive in a folder to the list (Ctrl+Shift+O)"/>
                     <Button Name="ScanButton" Content="Scan" Tag="ui.scan.start" ToolTip.Tip="Check every disk in the list that is not scanned yet"/>
                     <Button Content="Scan again" Tag="ui.scan.again" ToolTip.Tip="Read every file in the list again (F5)"/>
                     <Button Name="OpenButton" Content="Open disk" Tag="ui.disk.open" ToolTip.Tip="Show the files of the selected disk in a tab (Enter)"/>
@@ -206,7 +202,7 @@
                 <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"
                            HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="520" IsHitTestVisible="False"
-                           Text="Drop Amiga floppy (.adf) or hard disk (.hdf) images or a folder here, or use Add files. Then press Scan."/>
+                           Text="Drop Amiga floppy (.adf) or hard disk (.hdf) images, archives (.lha) or a folder here, or use Add files. Then press Scan."/>
 
                 <GridSplitter Grid.Row="2" Height="8" ResizeDirection="Rows" Background="Transparent"/>
 

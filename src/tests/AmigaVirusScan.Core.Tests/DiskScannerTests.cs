@@ -414,8 +414,12 @@ public sealed class DiskScannerTests
                 return new FileCheck(AmigaFileKind.FileVirus, System.Text.Encoding.ASCII.GetString(content[6..]).Split('\n')[0]);
             }
 
-            return content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
+            return Holds(content) ? new FileCheck(AmigaFileKind.LinkVirus, "Example Virus") : new FileCheck(AmigaFileKind.Data, "Data file");
         }
+
+        // The real library does not look through an archive or a disk image either: it checks a file as it is.
+        private static bool Holds(ReadOnlySpan<byte> content)
+            => content.Length < AdfImage.DoubleDensitySize && !AmigaDisk.IsArchive(content) && content.IndexOf("BAD"u8) >= 0;
 
         // The word is taken out, which leaves a clean file.
         public FileRepair RepairFile(ReadOnlySpan<byte> content)

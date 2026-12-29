@@ -251,7 +251,7 @@ public sealed class DirectoryTreeTests
         Assert.That(((DirectoryNode)line!.DataContext!).Address, Is.EqualTo(last));
     }
 
-    private static TreeViewItem? SelectedLine(WindowHost host)
+    internal static TreeViewItem? SelectedLine(WindowHost host)
     {
         TreeView tree = host.Window.FindDescendantOfType<TreeView>()!;
         TreeViewItem? line = tree.FindDescendantOfType<TreeViewItem>(false, t => t.IsSelected);
@@ -371,6 +371,48 @@ public sealed class DirectoryTreeTests
         TestContext.Out.WriteLine(what + ": " + System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds.ToString("F0") + " ms");
     }
 
+    [AvaloniaTest]
+    public void A_disk_image_in_an_archive_is_one_line_with_its_files_below()
+    {
+        using WindowHost host = Host();
+        host.Scan(host.WriteArchive("bad.lha", infected: true), host.WriteArchive("good.lha", infected: false));
+
+        DirectoryNode bad = DirectoryNode.Build(host.Window.Rows, [host.Folder])[0].Children[0].Children[0];
+        Assert.That(Names(bad), Is.EqualTo(new[] { "Disk.1", "Game.slave", "ReadMe" }));
+        Assert.That(Names(bad.Children[0]), Is.EqualTo(new[] { "C", "ReadMe" }));
+        Assert.That(bad.Children[0].IsFault, Is.True);
+        Assert.That(bad.Children[0].Children[0].Children[1].Report(), Does.Contain("lies in an archive or in a disk image"));
+
+        DirectoryNode good = DirectoryNode.Build(host.Window.Rows, [host.Folder])[0].Children[1].Children[0];
+        Assert.That(good.Children[0].IsGood, Is.True);
+        Assert.That(good.Children[0].Report(), Does.Contain("This file was opened"));
+    }
+
+    // Deep down in the last of several disks: the tree opens the lines above it and scrolls to it.
+    [AvaloniaTest]
+    [TestCase(12)]
+    [TestCase(250)]
+    public void A_file_deep_in_an_archive_is_scrolled_into_view_when_it_is_picked(int disks)
+    {
+        using WindowHost host = Host();
+        host.WriteFloppyWithFiles("a.adf", infected: true);
+        for (int i = 0; i < disks; i++)
+        {
+            File.WriteAllBytes(Path.Combine(host.Folder, "b" + i.ToString("D3") + ".adf"), [1]);
+        }
+
+        string path = host.WriteArchive("z.lha", infected: true);
+        host.Scan(host.Folder);
+        host.Window.Commands["ui.directory.select"].Invoke([Path.Combine(host.Folder, "a.adf") + "/C/Dir"]);
+
+        host.Window.Commands["ui.directory.select"].Invoke([path + "/Game/Disk.1/C/Dir"]);
+
+        Dispatcher.UIThread.RunJobs();
+        TreeViewItem? line = SelectedLine(host);
+        Assert.That(line, Is.Not.Null, "the selected line is on screen and drawn as selected");
+        Assert.That(((DirectoryNode)line!.DataContext!).Address, Does.EndWith("/Game/Disk.1/C/Dir"));
+    }
+
     private static WindowHost Host()
     {
         WindowHost host = new WindowHost();
@@ -389,7 +431,7 @@ public sealed class DirectoryTreeTests
         return names;
     }
 
-    private static Rect InWindow(WindowHost host, Control control)
+    internal static Rect InWindow(WindowHost host, Control control)
         => new Rect(control.TranslatePoint(default, host.Window)!.Value, control.Bounds.Size);
 
     private static string? Detail(WindowHost host)

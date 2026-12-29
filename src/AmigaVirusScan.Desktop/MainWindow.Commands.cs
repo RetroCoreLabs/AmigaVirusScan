@@ -55,12 +55,12 @@ public partial class MainWindow
         // Disks and scanning.
         AddCommand(
             "ui.scan.add",
-            "Adds a disk image file or a folder of them to the list. Nothing is scanned until ui.scan.start. Without a path it opens the file picker. " +
+            "Adds a disk image, an archive or a folder of them to the list. Nothing is scanned until ui.scan.start. Without a path it opens the file picker. " +
             "A folder is searched in the background: ui_state says busy until it is done.",
             ["path?"],
             v => AddPath(v[0]),
             whenIdle: true);
-        AddCommand("ui.scan.addfolder", "Opens the folder picker; every disk image in the picked folder is added to the list, not scanned.", () => Run(PickFolderAsync), whenIdle: true);
+        AddCommand("ui.scan.addfolder", "Opens the folder picker; every disk image and archive in the picked folder is added to the list, not scanned.", () => Run(PickFolderAsync), whenIdle: true);
         AddCommand("ui.scan.start", "Scans every disk in the list that is not scanned yet. It runs in the background: ui_state says busy until it is done.", ScanNew, whenIdle: true);
         AddCommand("ui.scan.again", "Reads and scans every file in the list again.", ScanAgain, whenIdle: true);
         AddCommand("ui.scan.clear", "Empties the list. No file is changed.", ClearList, whenIdle: true);

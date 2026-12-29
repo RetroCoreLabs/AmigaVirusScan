@@ -20,6 +20,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using NUnit.Framework;
 using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace AmigaVirusScan.Desktop.Tests;
 
@@ -182,6 +183,42 @@ public sealed class DiskTabTests
         JsonElement open = state.RootElement.GetProperty("openDisk");
         Assert.That(open.GetProperty("selected")[0].GetString(), Is.EqualTo("/C/Dir"));
         Assert.That(open.GetProperty("virus").GetString(), Is.EqualTo("Butonic 3.00"));
+    }
+
+    // An archive is shown like a disk, with what is in the disk images inside it, and nothing changes it.
+    [AvaloniaTest]
+    public void An_archive_is_scanned_opened_and_never_changed()
+    {
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string path = host.WriteArchive("game.lha", infected: true);
+        byte[] before = File.ReadAllBytes(path);
+        host.Add(path);
+        Assert.That(host.Window.Rows[0].Kind, Is.EqualTo(ItemKind.ArchiveFile), "by its name, before the scan");
+        host.Window.RunCommand("ui.scan.start");
+        WindowHost.Until(() => !host.Window.IsBusy, "the scan to end");
+
+        DiskRow row = host.Window.Rows[0];
+        Assert.That(row.DiskType, Is.EqualTo("LhA archive"));
+        Assert.That(row.Kind, Is.EqualTo(ItemKind.ArchiveFile));
+        Assert.That(row.IsFault, Is.True);
+        Assert.That(row.NeedsRepair, Is.False);
+        host.Window.RunCommand("ui.repair.start");
+        WindowHost.Until(() => !string.IsNullOrEmpty(host.Window.Frame.ErrorMessage), "the message");
+        Assert.That(host.Window.Frame.ErrorMessage, Does.Contain("Archives are only read"));
+
+        // A file inside the disk image is picked in the tree. The tab shows the disk image it is in.
+        host.Window.Commands["ui.directory.select"].Invoke([path + "/Game/Disk.1/C/Dir"]);
+        host.Window.RunCommand("ui.disk.open");
+        DiskPage page = Front(host, "/Game");
+        WindowHost.Until(() => page.SelectedItems().Count == 1, "the disk image in the list");
+        Assert.That(page.SelectedItems()[0].Path, Is.EqualTo("/Game/Disk.1"));
+        Assert.That(page.VirusOf("/Game/ReadMe"), Is.Null);
+        Assert.That(page.VirusOf("/Game/Disk.1"), Is.EqualTo("Example Virus"), "copying it is asked about");
+
+        host.Window.RunCommand("ui.browse.delete");
+        WindowHost.Until(() => host.Window.Frame.ErrorMessage?.StartsWith("This is an archive", StringComparison.Ordinal) == true, "the message");
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(before));
     }
 
     // Green says that nothing is wrong. A scrambled file has no virus, but it cannot be read on an Amiga.

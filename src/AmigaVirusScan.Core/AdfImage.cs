@@ -172,6 +172,13 @@ public sealed class AdfImage
     {
         ArgumentNullException.ThrowIfNull(path);
 
+        // Before the size is looked at: an archive is not "too large for a floppy", it is something else.
+        using (FileStream stream = FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Span<byte> start = stackalloc byte[7];
+            RefuseArchive(start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)]);
+        }
+
         long fileSize = new FileInfo(path).Length;
         if (fileSize > LargestImageSize)
         {
@@ -203,6 +210,7 @@ public sealed class AdfImage
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(fileContent);
 
+        RefuseArchive(fileContent);
         AdfContainer container = AdfContainer.Plain;
         byte[] data = fileContent;
 
@@ -232,6 +240,21 @@ public sealed class AdfImage
         }
 
         return new AdfImage(path, data, container, tracksInOwnFormat);
+    }
+
+    // An archive is not a disk. Taken for one, its first 1024 bytes would be judged as a boot block, and a repair
+    // would write over them.
+    private static void RefuseArchive(ReadOnlySpan<byte> start)
+    {
+        if (AmigaDisk.IsArchive(start))
+        {
+            throw new AdfFormatException("This is an LhA archive and not a disk image. The files in it can be checked, but it has no boot block.");
+        }
+
+        if (start.StartsWith("LZX\0"u8))
+        {
+            throw new AdfFormatException("This is an LZX archive, which cannot be opened. Nothing in it was checked.");
+        }
     }
 
     /// <summary>

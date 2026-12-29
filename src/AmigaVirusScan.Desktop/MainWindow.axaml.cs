@@ -867,7 +867,7 @@ public partial class MainWindow : Window
             AppName = AppTitle,
             Kind = DialogKind.Question,
             Heading = "Download the Amiga virus library?",
-            Text = "With it, AmigaVirusScan checks every file on floppies and hard disks for viruses. Without it, only the boot block of floppies is checked.\n\n"
+            Text = "With it, AmigaVirusScan checks every file on floppies and hard disks, and in LhA archives, for viruses. Without it, only the boot block of floppies is checked.\n\n"
                 + "The library is xvs.library " + XvsPackage.TestedVersion + ", by Georg Wittmann, Alex van Niel and Jan Erik Olausen: the same one Amiga virus killers use. "
                 + "It is free for non-commercial use and is not part of this program. It is downloaded from aminet.net ("
                 + (XvsPackage.Size / 1000).ToString(CultureInfo.InvariantCulture) + " KB) and kept unchanged in this program's data folder.\n\n"
@@ -972,7 +972,7 @@ public partial class MainWindow : Window
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Amiga disk images") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf"] },
+                new FilePickerFileType("Amiga disk images and archives") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf", "*.lha", "*.lzh"] },
                 FilePickerFileTypes.All,
             ],
             SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastImageFolder),
@@ -1439,6 +1439,7 @@ public partial class MainWindow : Window
         if (row?.Result == null)
         {
             SetError(row == null ? "Select a disk in the list first." : !row.IsScanned ? NotScannedYet(row)
+                : row.IsArchive ? row.FileName + " is an archive. Only floppies have a boot block to save."
                 : row.IsHardDisk ? row.FileName + " is a hard disk. Only floppies have a boot block to save." : row.FileName + " could not be read, so there is no boot block to save.");
             return;
         }
@@ -1484,9 +1485,18 @@ public partial class MainWindow : Window
             return false;
         }
 
+        if (row.IsArchive)
+        {
+            whyNot = row.FileName + " is an archive. Archives are only read, never changed."
+                + (row.HasInfectedFiles ? " Leave out the infected files after unpacking it, or delete the archive." : string.Empty);
+            return false;
+        }
+
         if (row.IsHardDisk)
         {
-            whyNot = row.FileName + " is a hard disk. It has no floppy boot block, and no infected files were found on it.";
+            whyNot = row.FileName + (row.HasInfectedFiles
+                ? " cannot be repaired: the infected files are in archives or disk images on it, and those are only read."
+                : " is a hard disk. It has no floppy boot block, and no infected files were found on it.");
             return false;
         }
 

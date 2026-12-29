@@ -32,7 +32,12 @@ checked.
 | `--json` | prints the results as JSON |
 
 A named file is scanned whatever its extension. In a folder, files ending in `.adf`, `.adz`,
-`.afd`, `.adf.gz` and `.hdf` are scanned.
+`.afd`, `.adf.gz`, `.hdf`, `.lha`, `.lzh` and `.lzx` are scanned.
+
+Every file in an LhA archive (`.lha`, `.lzh`) is checked. An archive or a floppy image that is itself a file, on a disk
+or in another archive, is opened too, and the path says where the infected file is: `/Game/Disk.1/C/Dir` is the file
+`C/Dir` on the floppy image `Disk.1` in the folder `Game`. An archive is only read: `repair` leaves it alone. An LZX
+archive (`.lzx`) cannot be opened; it is listed with that reason, and counts as a file that could not be read.
 
 A folder with five example images:
 
@@ -213,6 +218,6 @@ if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 
 ## What it does not do
 
-It does not look inside packed files. It does not repair compressed images, and not every infected file can be
+It does not look inside packed files other than LhA archives, and changes no archive. It does not repair compressed images, and not every infected file can be
 repaired. What a repair can and cannot bring back is in
 [How detection and repair work](DETECTION-AND-REPAIR.md#what-a-repair-gives-back-and-what-it-cannot).

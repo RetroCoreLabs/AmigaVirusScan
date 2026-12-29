@@ -1,4 +1,4 @@
-Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them.
+Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them. Checks the files in LhA archives too.
 
 ![The window after a scan of six example disk images.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/window-light.png)
 
@@ -23,7 +23,15 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## New in this version
 
-**Infected files can be repaired**, on floppy and hard disk images:
+**LhA archives are checked**, for example a folder of WHDLoad games:
+
+- Add `.lha` files or a folder of them, and press Scan. Every file inside is checked.
+- Archives and floppy images inside an archive, or among the files of a disk, are opened and checked too, with their boot blocks.
+- An archive opens in a tab like a disk: read its files and copy them to the PC. It is never changed.
+
+![An archive is scanned; the tree shows an infected file on a disk image inside it.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/archive.png)
+
+Since version 0.3.0 **infected files can be repaired**, on floppy and hard disk images:
 
 - A virus attached to a program is taken out, and the program stays. Of 633 such files in a research collection, 616 came out clean.
 - A file that is nothing but a virus is deleted, but only when you choose that: *Repair and delete* in the window, `--delete-viruses` on the command line.
@@ -39,7 +47,7 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 
 ## What it does
 
-- Checks one image or a whole collection (`.adf`, `.adz`, `.hdf`) without starting any of them.
+- Checks one image or a whole collection (`.adf`, `.adz`, `.hdf`, `.lha`) without starting any of them.
 - Knows 3,078 boot blocks by name, 352 of them viruses, and looks at what unknown boot code does.
 - Checks every file on a disk with `xvs.library`, the library Amiga virus killers use. It is not part of the download: the program gets it from Aminet when you say yes.
 - Replaces an infected boot block with a standard one. The old one is saved first.
@@ -52,7 +60,8 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 ## What it does not do
 
 - Some infected files cannot be repaired. They are named and stay as they are.
-- Packed files (`.lha`, `.lzx`, `.dms`, PowerPacker) are not opened.
+- Infected files in an archive are named, not removed.
+- Other packed files (`.lzx`, `.dms`, PowerPacker) are not opened.
 - PFS and SFS partitions are not checked.
 - Some viruses and trojans are missed: *no virus found* does not mean *safe*.
 

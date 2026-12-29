@@ -25,4 +25,9 @@
     <ProjectReference Include="..\..\AmigaVirusScan.Desktop\AmigaVirusScan.Desktop.csproj" />
   </ItemGroup>
 
+  <!-- Makes the archives the tests use. One copy for the three test projects. -->
+  <ItemGroup>
+    <Compile Include="..\AmigaVirusScan.Core.Tests\TestArchive.cs" Link="TestArchive.cs" />
+  </ItemGroup>
+
 </Project>

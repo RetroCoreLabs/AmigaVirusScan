@@ -30,6 +30,12 @@ public readonly record struct InfectedFile(string Path, long Size, FileCheck Che
     /// The path with its invisible characters written out, for showing to a person.
     /// </summary>
     public string ShownPath => DiskReport.Visible(Path);
+
+    /// <summary>
+    /// <see langword="true"/> when it cannot be repaired where it is: it lies in an archive or in a disk image
+    /// that is itself a file on the disk, or it is such a disk image.
+    /// </summary>
+    public bool IsInside { get; init; }
 }
 
 /// <summary>
@@ -46,7 +52,7 @@ public readonly record struct InfectedFile(string Path, long Size, FileCheck Che
 /// here was not looked at completely.
 /// </param>
 /// <param name="Packed">
-/// How many of the checked files are packed. A virus inside a packed file is not found.
+/// How many of the checked files are packed and could not be opened. A virus inside such a file is not found.
 /// </param>
 public sealed record FileScanResult(int FilesChecked, IReadOnlyList<InfectedFile> Infected, IReadOnlyList<string> NotChecked, int Packed)
 {
@@ -59,6 +65,16 @@ public sealed record FileScanResult(int FilesChecked, IReadOnlyList<InfectedFile
     /// How many of the checked files the Saddam virus had scrambled.
     /// </summary>
     public int Scrambled { get; init; }
+
+    /// <summary>
+    /// How many disk images among the files have a boot block that is not known and behaves like a virus.
+    /// </summary>
+    public int Suspicious { get; init; }
+
+    /// <summary>
+    /// How many archives and disk images among the files were opened and looked through.
+    /// </summary>
+    public int Opened { get; init; }
 }
 
 /// <summary>
@@ -73,6 +89,9 @@ public static class FileScanner
     // Real disks are a few levels deep. The limit is for a damaged disk whose folders lead back to
     // themselves.
     internal const int DeepestFolder = 100;
+
+    // An archive in an archive in an archive: real ones stop at two. The limit is for one made to never end.
+    private const int DeepestInside = 5;
 
     /// <summary>
     /// Told about each file before it is checked.
@@ -101,20 +120,72 @@ public static class FileScanner
     /// The same disk with the blocks unscrambled that the Saddam virus had scrambled; <see langword="null"/> when
     /// there are none. A file that cannot be read from <paramref name="disk"/> is read from here.
     /// </param>
+    /// <param name="inside">
+    /// Judges the boot blocks of disk images among the files. With it, LhA archives and floppy images that lie on
+    /// the disk as files are opened, and the files in them are checked too. Without it they are checked as files only.
+    /// </param>
+    /// <param name="damage">
+    /// What is known to be wrong with the disk or archive as a whole; empty when nothing is.
+    /// </param>
     /// <returns>
     /// What was found.
     /// </returns>
-    public static FileScanResult Scan(IFileSystemDriver disk, IVirusLibrary library, Progress? progress = null, IFileSystemDriver? unscrambled = null)
+    public static FileScanResult Scan(IFileSystemDriver disk, IVirusLibrary library, Progress? progress = null, IFileSystemDriver? unscrambled = null, BootBlockScanner? inside = null, string damage = "")
     {
         ArgumentNullException.ThrowIfNull(disk);
         ArgumentNullException.ThrowIfNull(library);
+        ArgumentNullException.ThrowIfNull(damage);
 
-        List<InfectedFile> infected = [];
-        List<string> notChecked = [];
-        List<ScannedFile> all = [];
-        int scrambled = 0;
-        int files = 0;
-        int packed = 0;
+        Findings found = new();
+        if (damage.Length > 0)
+        {
+            found.AddDamage("/", damage);
+        }
+
+        Walk(disk, unscrambled, library, progress, inside, found, string.Empty, 0);
+        return new FileScanResult(found.Files, found.Infected, found.NotChecked, found.Packed)
+        {
+            All = found.All,
+            Scrambled = found.Scrambled,
+            Suspicious = found.Suspicious,
+            Opened = found.Opened,
+        };
+    }
+
+    // What was found so far, on the disk and in what lies on it.
+    private sealed class Findings
+    {
+        public readonly List<InfectedFile> Infected = [];
+        public readonly List<string> NotChecked = [];
+        public readonly List<ScannedFile> All = [];
+        public int Files;
+        public int Packed;
+        public int Scrambled;
+        public int Suspicious;
+        public int Opened;
+
+        public void AddDamage(string path, string damage)
+        {
+            string why = damage + "; what comes after that is not known";
+            NotChecked.Add(path + ": " + why);
+            All.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true, IsInside = path != "/" });
+        }
+    }
+
+    // Goes through one disk or archive. For one that is itself a file, holder is its path and level how many are around it.
+    private static void Walk(
+        IFileSystemDriver disk,
+        IFileSystemDriver? unscrambled,
+        IVirusLibrary library,
+        Progress? progress,
+        BootBlockScanner? inside,
+        Findings found,
+        string holder,
+        int level)
+    {
+        List<string> notChecked = found.NotChecked;
+        List<ScannedFile> all = found.All;
+        bool isInside = level > 0;
 
         // Folders still to be read, the next one last.
         Stack<(string Path, int Depth)> folders = new();
@@ -130,20 +201,22 @@ public static class FileScanner
             }
             catch (Exception error) when (IsDiskError(error))
             {
-                notChecked.Add(folder.Path + ": " + error.Message);
-                all.Add(new ScannedFile(folder.Path, 0, ScannedFileState.NotChecked, error.Message) { IsFolder = true });
+                string shown = isInside && folder.Path == "/" ? holder : holder + folder.Path;
+                notChecked.Add(shown + ": " + error.Message);
+                all.Add(new ScannedFile(shown, 0, ScannedFileState.NotChecked, error.Message) { IsFolder = true, IsInside = isInside });
                 continue;
             }
 
             for (int i = 0; i < entries.Length; i++)
             {
                 FileMetadata entry = entries[i].Metadata;
-                string path = folder.Path == "/" ? "/" + entries[i].Name : folder.Path + "/" + entries[i].Name;
+                string onDisk = folder.Path == "/" ? "/" + entries[i].Name : folder.Path + "/" + entries[i].Name;
+                string path = holder + onDisk;
 
                 if (hidden is not null && hidden.Contains(i))
                 {
                     notChecked.Add(path + ": " + DoubleNames.Reason);
-                    all.Add(new ScannedFile(path, entry.Size, ScannedFileState.NotChecked, DoubleNames.Reason) { IsFolder = entry.IsDirectory });
+                    all.Add(new ScannedFile(path, entry.Size, ScannedFileState.NotChecked, DoubleNames.Reason) { IsFolder = entry.IsDirectory, IsInside = isInside });
                     continue;
                 }
 
@@ -159,11 +232,11 @@ public static class FileScanner
                     {
                         string why = "the folders go deeper than " + DeepestFolder + " levels; the disk is damaged";
                         notChecked.Add(path + ": " + why);
-                        all.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true });
+                        all.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true, IsInside = isInside });
                     }
                     else
                     {
-                        folders.Push((path, folder.Depth + 1));
+                        folders.Push((onDisk, folder.Depth + 1));
                     }
 
                     continue;
@@ -175,52 +248,123 @@ public static class FileScanner
                 {
                     string why = "this partition has a file system that cannot be read (" + entry.FileType + ")";
                     notChecked.Add(path + ": " + why);
-                    all.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true });
+                    all.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true, IsInside = isInside });
                     continue;
                 }
 
-                progress?.Invoke(path, files + 1);
+                progress?.Invoke(path, found.Files + 1);
                 try
                 {
                     if (entry.Size > library.LargestFile)
                     {
                         string why = "too large to check (" + entry.Size.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " bytes)";
                         notChecked.Add(path + ": " + why);
-                        all.Add(new ScannedFile(path, (long)entry.Size, ScannedFileState.NotChecked, why));
+                        all.Add(new ScannedFile(path, (long)entry.Size, ScannedFileState.NotChecked, why) { IsInside = isInside });
                         continue;
                     }
 
-                    byte[] content = ReadFile(disk, unscrambled, path, out bool wasScrambled);
+                    byte[] content = ReadFile(disk, unscrambled, onDisk, out bool wasScrambled);
                     FileCheck check = library.CheckFile(content);
-                    files++;
+                    found.Files++;
                     if (wasScrambled)
                     {
-                        scrambled++;
+                        found.Scrambled++;
                     }
 
                     ScannedFileState state = ScannedFileState.NoVirus;
+                    string detail = string.Empty;
+                    AdfImage? floppy = inside is null || level >= DeepestInside ? null : FloppyIn(path, content);
+                    if (floppy is not null && !check.IsVirus)
+                    {
+                        ScanResult boot = inside!.Scan(floppy);
+                        if (boot.Verdict == ScanVerdict.Virus)
+                        {
+                            check = new FileCheck(AmigaFileKind.BootBlockVirus, boot.Title);
+                        }
+                        else if (boot.Verdict == ScanVerdict.Suspicious)
+                        {
+                            state = ScannedFileState.Suspicious;
+                            detail = boot.Title;
+                            found.Suspicious++;
+                        }
+                    }
+
+                    using IFileSystemDriver? held = floppy is not null ? OpenFloppy(floppy)
+                        : inside is not null && level < DeepestInside && AmigaDisk.IsArchive(content) ? OpenArchive(content, path, found) : null;
                     if (check.IsVirus)
                     {
                         state = ScannedFileState.Infected;
-                        infected.Add(new InfectedFile(path, content.Length, check));
+                        detail = check.Name;
+                        found.Infected.Add(new InfectedFile(path, content.Length, check) { IsInside = isInside || check.Kind == AmigaFileKind.BootBlockVirus });
                     }
-                    else if (IsPacked(content))
+                    else if (held is null && IsPacked(content))
                     {
                         state = ScannedFileState.Packed;
-                        packed++;
+                        found.Packed++;
                     }
 
-                    all.Add(new ScannedFile(path, content.Length, state, check.IsVirus ? check.Name : string.Empty) { IsScrambled = wasScrambled });
+                    all.Add(new ScannedFile(path, content.Length, state, detail)
+                    {
+                        IsScrambled = wasScrambled,
+                        IsInside = isInside || check.Kind == AmigaFileKind.BootBlockVirus,
+                        IsOpened = held is not null,
+                    });
+                    if (held is not null)
+                    {
+                        found.Opened++;
+                        using IFileSystemDriver? right = floppy is null ? null : AmigaDisk.OpenUnscrambled(floppy);
+                        Walk(held, right, library, progress, inside, found, path, level + 1);
+                    }
                 }
                 catch (Exception error) when (IsDiskError(error) || error is VirusLibraryException)
                 {
                     notChecked.Add(path + ": " + error.Message);
-                    all.Add(new ScannedFile(path, (long)entry.Size, ScannedFileState.NotChecked, error.Message));
+                    all.Add(new ScannedFile(path, (long)entry.Size, ScannedFileState.NotChecked, error.Message) { IsInside = isInside });
                 }
             }
         }
+    }
 
-        return new FileScanResult(files, infected, notChecked, packed) { All = all, Scrambled = scrambled };
+    // The file as a floppy, or null when it is none.
+    private static AdfImage? FloppyIn(string path, byte[] content)
+    {
+        if (!AmigaDisk.HasFloppySize(content.Length) && !(content.Length > 2 && content[0] == 0x1F && content[1] == 0x8B && ImageFiles.HasImageEnding(path)))
+        {
+            return null;
+        }
+
+        try
+        {
+            AdfImage image = AdfImage.FromBytes(path, content);
+            return image.TracksInOwnFormat > 0 ? null : image;
+        }
+        catch (AdfFormatException)
+        {
+            // It only has the size or the name of one. It was checked as the file it is.
+            return null;
+        }
+    }
+
+    // Null when there is no AmigaDOS file system on it, as on many games. Its boot block is judged all the same.
+    private static IFileSystemDriver? OpenFloppy(AdfImage image) => AmigaDisk.OpenFloppy(image, out _);
+
+    // Null when it only starts like an archive; it is then counted as a packed file that was not opened.
+    private static IFileSystemDriver? OpenArchive(byte[] content, string path, Findings found)
+    {
+        try
+        {
+            IFileSystemDriver archive = AmigaDisk.OpenArchive(new MemoryStream(content, writable: false), out string damage);
+            if (damage.Length > 0)
+            {
+                found.AddDamage(path, damage);
+            }
+
+            return archive;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     // A file with scrambled blocks cannot be read from the disk itself: the reader refuses blocks whose type or

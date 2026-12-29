@@ -87,6 +87,22 @@ public sealed class CliAppTests
     }
 
     [Test]
+    public void An_archive_in_a_folder_is_scanned_and_counted_and_repair_leaves_it_alone()
+    {
+        string path = Path.Combine(_folder, "game.lha");
+        byte[] archive = TestFiles.TestArchive.Make(("Disk.1", Disk(SuspiciousBlock())));
+        File.WriteAllBytes(path, archive);
+        File.WriteAllBytes(Path.Combine(_folder, "other.lha"), TestFiles.TestArchive.Make(("a", [1])));
+
+        Run("scan", _folder);
+        Assert.That(_out.ToString(), Does.Contain("2 image(s)").And.Contain("2 archive(s) without a known virus or not checked"));
+
+        Run("repair", path, "--boot-only", "--force");
+        Assert.That(_out.ToString(), Does.Contain("LEFT ALONE").And.Contain("Archives are only read"));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(archive));
+    }
+
+    [Test]
     public void Scan_goes_into_sub_folders_only_when_asked()
     {
         Directory.CreateDirectory(Path.Combine(_folder, "sub"));

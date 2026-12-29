@@ -226,6 +226,7 @@ public sealed class CliApp
         int found = 0;
         int failed = missing || libraryBroken ? 1 : 0;
         int hardDisks = 0;
+        int archives = 0;
         int infectedFiles = 0;
         int virusDisks = 0;
         int[] perVerdict = new int[Enum.GetValues<ScanVerdict>().Length];
@@ -272,9 +273,17 @@ public sealed class CliApp
             {
                 virusDisks++;
             }
+            else if (result.Verdict == DiskVerdict.Suspicious)
+            {
+                perVerdict[(int)ScanVerdict.Suspicious]++;
+            }
             else if (result.Boot is not null)
             {
                 perVerdict[(int)result.Boot.Verdict]++;
+            }
+            else if (result.IsArchive)
+            {
+                archives++;
             }
             else
             {
@@ -321,7 +330,7 @@ public sealed class CliApp
             _out.WriteLine();
             _out.WriteLine(string.Format(
                 CultureInfo.InvariantCulture,
-                "{0} image(s): {1} virus, {2} suspicious, {3} unknown boot code, {4} known harmless, {5} clean, {6} not bootable, {7} could not be read.{8}{9}",
+                "{0} image(s): {1} virus, {2} suspicious, {3} unknown boot code, {4} known harmless, {5} clean, {6} not bootable, {7} could not be read.{8}{9}{10}",
                 files.Count,
                 virusDisks,
                 perVerdict[(int)ScanVerdict.Suspicious],
@@ -331,6 +340,7 @@ public sealed class CliApp
                 perVerdict[(int)ScanVerdict.NotBootable],
                 failed,
                 hardDisks == 0 ? string.Empty : " " + hardDisks.ToString(CultureInfo.InvariantCulture) + " hard disk(s) without a known virus or not checked.",
+                archives == 0 ? string.Empty : " " + archives.ToString(CultureInfo.InvariantCulture) + " archive(s) without a known virus or not checked.",
                 infectedFiles == 0 ? string.Empty : " " + infectedFiles.ToString(CultureInfo.InvariantCulture) + " infected file(s) on the disks."));
         }
 
@@ -510,7 +520,7 @@ public sealed class CliApp
                     WriteColoured("LEFT ALONE   ", ConsoleColor.DarkGray);
                     _out.WriteLine(files[i]);
                     _out.WriteLine("             " + DiskReport.VerdictWord(before) + ": " + DiskReport.Title(before) + "."
-                        + (before.Boot is null || plan is not null ? string.Empty : " Add --force to replace the boot block anyway."));
+                        + (before.IsArchive ? " Archives are only read, never changed." : before.Boot is null || plan is not null ? string.Empty : " Add --force to replace the boot block anyway."));
                     PrintPlan(plan, deleteViruses, done: false);
                     continue;
                 }
@@ -861,6 +871,7 @@ public sealed class CliApp
     private void PrintResultLine(DiskScanResult result)
     {
         ConsoleColor colour = result.Verdict == DiskVerdict.Virus ? ConsoleColor.Red
+            : result.Verdict == DiskVerdict.Suspicious ? VerdictColour(ScanVerdict.Suspicious)
             : result.Boot is not null ? VerdictColour(result.Boot.Verdict)
             : result.Verdict == DiskVerdict.NoVirus ? ConsoleColor.Green : ConsoleColor.Gray;
         WriteColoured(DiskReport.VerdictWord(result).PadRight(13), colour);
@@ -888,14 +899,15 @@ public sealed class CliApp
     /// </summary>
     /// <remarks>
     /// <c>verdict</c> is about the whole disk. The boot block has its own, <c>bootVerdict</c>, and a hard disk
-    /// has none of the boot block's fields.
+    /// or an archive has none of the boot block's fields.
     /// </remarks>
     private static void WriteJson(Utf8JsonWriter writer, DiskScanResult disk)
     {
         writer.WriteStartObject();
         writer.WriteString("file", disk.Path);
-        writer.WriteString("verdict", disk.Verdict == DiskVerdict.Virus || disk.Boot is null ? disk.Verdict.ToString() : disk.Boot.Verdict.ToString());
+        writer.WriteString("verdict", disk.Verdict is DiskVerdict.Virus or DiskVerdict.Suspicious || disk.Boot is null ? disk.Verdict.ToString() : disk.Boot.Verdict.ToString());
         writer.WriteBoolean("hardDisk", disk.IsHardDisk);
+        writer.WriteBoolean("archive", disk.IsArchive);
         writer.WriteBoolean("needsRepair", disk.NeedsBootRepair || disk.NeedsFileRepair);
         WriteJsonFiles(writer, disk);
         if (disk.Boot is not null)
@@ -921,6 +933,7 @@ public sealed class CliApp
 
         writer.WriteNumber("filesChecked", disk.Files.FilesChecked);
         writer.WriteNumber("filesPacked", disk.Files.Packed);
+        writer.WriteNumber("filesOpened", disk.Files.Opened);
         writer.WriteStartArray("infectedFiles");
         for (int i = 0; i < disk.Files.Infected.Count; i++)
         {
@@ -1168,8 +1181,8 @@ public sealed class CliApp
     {
         _out.Write(
             """
-            amigavirusscan-cli - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images,
-            and removes them
+            amigavirusscan-cli - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images
+            and in LhA archives, and removes them from the images
 
             USAGE
               amigavirusscan-cli scan <file or folder>... [options]
@@ -1189,11 +1202,15 @@ public sealed class CliApp
                   --json            print the results as JSON instead of text
 
               A named file is scanned whatever its extension. In a folder, files ending in
-              .adf, .adz, .afd, .adf.gz and .hdf are scanned.
+              .adf, .adz, .afd, .adf.gz, .hdf, .lha, .lzh and .lzx are scanned.
 
               Files are checked with the Amiga virus library, which is downloaded once with
-              "library download". Without it only boot blocks are checked. Packed files (LhA, LZX,
-              PowerPacker, ...) are not unpacked.
+              "library download". Without it only boot blocks are checked.
+
+              Every file in an LhA archive (.lha, .lzh) is checked. Archives and floppy images among
+              the files of a disk or an archive are opened too. LZX archives cannot be opened, and
+              other packed files (PowerPacker, DMS, ...) are not unpacked. An archive is only read:
+              repair leaves it alone.
 
               Verdicts:
                 CLEAN         Commodore's standard boot block, byte for byte
@@ -1202,8 +1219,8 @@ public sealed class CliApp
                 UNKNOWN       boot code that is not known and does not behave like a virus
                 SUSPICIOUS    boot code that is not known, survives a reset AND can change disks
                 VIRUS         a virus known by name, in the boot block or in a file
-                NO VIRUS      a hard disk without a known virus in its files
-                NOT CHECKED   a hard disk whose files could not be checked
+                NO VIRUS      a hard disk or an archive without a known virus in its files
+                NOT CHECKED   a hard disk or an archive whose files could not be checked
 
             INFO - everything about one image, with a hex dump of its boot block
 

@@ -517,9 +517,11 @@ library out of it in memory at each start.
 
 ### 12.2 Reading the disk
 
-RetroIO reads the floppy or hard disk, opened for reading only.
+RetroIO reads the floppy, hard disk or archive, opened for reading only.
 
-- A file is read as a **floppy** when it is at most 84 cylinders of high density (1,892,352 bytes), is
+- A file is read as an **LhA archive** when the name of a packing method stands at byte 2, such as `-lh5-`. RetroIO
+  unpacks each file in memory and compares it with the CRC-16 in the archive.
+- Otherwise it is read as a **floppy** when it is at most 84 cylinders of high density (1,892,352 bytes), is
   not called `.hdf`, and does not start with `RDSK`, the mark of a hard disk's partition table. The
   usual size, 901,120 bytes, is not required: floppies copied with 81 or 82 cylinders exist, and
   images with a stray byte at the end.
@@ -540,6 +542,14 @@ The checksum inside the block is that of the original. `SaddamScrambling` undoes
 copy in memory and keeps a block only when all its long words then add up to 0, as they do in every
 good block. A file that cannot be read from the disk is then read from that copy, checked, and
 reported as scrambled. This is done for floppies, not for hard disk images.
+
+**Archives and disk images among the files.** A file that starts like an LhA archive is opened, and so is one with the
+size of a floppy: 80 to 84 whole cylinders of double density, or 1,802,240 bytes. The size decides, because
+installed games call their floppies `Disk.1` and the like. The boot block of such an image is judged as in the
+sections before; a virus there is reported as an infected file with the name of the image. Then the files inside are
+checked, up to five deep. None of this is repaired: a repair would have to pack the archive again.
+
+An archive that is damaged is checked up to the damaged place, and the report says after which file that is.
 
 Two files in one folder can have the same name on a damaged or badly written disk. An Amiga opens the first of
 them for both, and so does the reader here. The second is listed as not checked, because its own content is never
@@ -598,6 +608,11 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   `l/Disk-Validator`), Butonic (four times, as a file with an invisible name) and BGS9 (once).
 - In another collection, nine floppies with the Saddam virus held 115 scrambled files. All of them came
   out right after unscrambling, and no further virus was in them.
+- A collection of WHDLoad installs: 5,480 LhA archives, 6 GB. All of them could be opened, and 373,188 files were
+  checked, those in 644 archives and floppy images inside included. It took 102 seconds with eight programs at the same
+  time. One archive had two infected files. 163 files could not be checked because they are packed with the method `lh1`,
+  and 68 because their floppy image is damaged. For the 5,138 archives with nothing to open inside, the number of files
+  was compared with the headers in the archive: it was the same for all, apart from one empty folder with a comment.
 - A research collection of Amiga viruses, "Amiga Virus Collection Research" on archive.org
   (`amiga_virus_collection_research.7z`), holds 2,447 files, those inside its `.lha` archives
   included. The library named 1,214 as infected: 633 link, 324 file and 257 data viruses, under 258
@@ -657,7 +672,8 @@ the repair was broken by it. On three infected floppies the start-up script and 
 ## 13. What the tool does not do
 
 - It cannot repair every infected file (section 12.6).
-- It does not unpack packed files (LhA, LZX, DMS, PowerPacker), so a virus inside one is not found.
+- It does not change archives: an infected file in one is only named.
+- It does not unpack packed files other than LhA archives (LZX, DMS, PowerPacker), so a virus inside one is not found.
   The report says how many packed files there were.
 - It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).
 - It does not emulate the boot code. A boot block that hides its behaviour by scrambling itself is

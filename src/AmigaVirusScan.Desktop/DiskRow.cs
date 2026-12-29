@@ -49,7 +49,7 @@ internal enum DiskFilter
     Known,
 
     /// <summary>
-    /// Floppies with Commodore's standard boot block, and hard disks without a known virus.
+    /// Floppies with Commodore's standard boot block, and hard disks and archives without a known virus.
     /// </summary>
     Clean,
 
@@ -59,7 +59,7 @@ internal enum DiskFilter
     NotBootable,
 
     /// <summary>
-    /// Hard disks whose files could not be checked, because the virus library is not there or the partitions
+    /// Hard disks and archives whose files could not be checked, because the virus library is not there or the partitions
     /// cannot be read.
     /// </summary>
     NotChecked,
@@ -136,7 +136,7 @@ internal sealed class DiskRow
     public DiskScanResult? Disk { get; }
 
     /// <summary>
-    /// Gets what the scanner found in the boot block; null for a hard disk too, which has none.
+    /// Gets what the scanner found in the boot block; null for a hard disk and an archive too, which have none.
     /// </summary>
     public ScanResult? Result => Disk?.Boot;
 
@@ -146,7 +146,12 @@ internal sealed class DiskRow
     public bool IsHardDisk => Disk is { IsHardDisk: true };
 
     /// <summary>
-    /// Gets whether it is a floppy or a hard disk, for its picture and colour.
+    /// Gets a value indicating whether it is an archive. An archive is only read, never changed.
+    /// </summary>
+    public bool IsArchive => Disk is { IsArchive: true };
+
+    /// <summary>
+    /// Gets whether it is a floppy, a hard disk or an archive, for its picture and colour.
     /// </summary>
     public ItemKind Kind => FileKinds.Of(this);
 
@@ -200,7 +205,7 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets the disk type from the boot block, for example <c>DOS\0 (Old File System)</c>.
     /// </summary>
-    public string DiskType => Result != null ? Result.DiskType : IsHardDisk ? "Hard disk" : string.Empty;
+    public string DiskType => Result != null ? Result.DiskType : IsHardDisk ? "Hard disk" : IsArchive ? "LhA archive" : string.Empty;
 
     /// <summary>
     /// Gets "yes" when the Kickstart ROM would run the boot code, "no" when not.
@@ -210,13 +215,13 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets a value indicating whether the verdict is a good one (green dot): clean or known harmless, and no file is scrambled.
     /// </summary>
-    public bool IsGood => Group is DiskFilter.Clean or DiskFilter.Known && !NeedsFileRepair;
+    public bool IsGood => Group is DiskFilter.Clean or DiskFilter.Known && !HasScrambledFiles;
 
     /// <summary>
     /// Gets a value indicating whether the disk needs a look (amber dot): suspicious boot code, files that could not be checked,
     /// or files that the Saddam virus scrambled.
     /// </summary>
-    public bool IsWarning => Group is DiskFilter.Suspicious or DiskFilter.NotChecked || (NeedsFileRepair && !IsFault);
+    public bool IsWarning => Group is DiskFilter.Suspicious or DiskFilter.NotChecked || (HasScrambledFiles && !IsFault);
 
     /// <summary>
     /// Gets a value indicating whether the verdict is bad (red dot): a virus, or a file that could not be read.
@@ -232,6 +237,9 @@ internal sealed class DiskRow
     /// Gets a value indicating whether files should be repaired: they are infected, or the Saddam virus scrambled them.
     /// </summary>
     public bool NeedsFileRepair => Disk is { NeedsFileRepair: true };
+
+    // Also those in an archive, which are not repaired but are not fine either.
+    private bool HasScrambledFiles => Disk?.Files?.Scrambled > 0;
 
     /// <summary>
     /// Gets a value indicating whether the boot block or a file should be repaired.
@@ -258,6 +266,11 @@ internal sealed class DiskRow
             if (Disk.Verdict == DiskVerdict.Virus)
             {
                 return DiskFilter.Virus;
+            }
+
+            if (Disk.Verdict == DiskVerdict.Suspicious)
+            {
+                return DiskFilter.Suspicious;
             }
 
             if (Result == null)

@@ -25,7 +25,7 @@ same advisory.
 ## What is in scope
 
  - **Reading files we did not make.** Both programs read disk images (`.adf`, `.hdf`) and the files on
-   them, unpack gzip images (`.adz`, `.adf.gz`) and read boot block files. The machine code in them
+   them, open LhA archives (`.lha`), unpack gzip images (`.adz`, `.adf.gz`) and read boot block files. The machine code in them
    is only looked at, never run. A file that crashes a program, uses up the memory, or gets its code
    to run is a security problem.
  - **The Amiga virus library.** It is downloaded from aminet.net over HTTPS and is refused unless its

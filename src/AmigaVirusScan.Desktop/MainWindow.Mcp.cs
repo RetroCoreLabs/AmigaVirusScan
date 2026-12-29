@@ -114,6 +114,7 @@ public partial class MainWindow
                 ["found"] = row.Found,
                 ["needsRepair"] = row.NeedsRepair,
                 ["hardDisk"] = row.IsHardDisk,
+                ["archive"] = row.IsArchive,
             };
             if (row.Disk != null)
             {

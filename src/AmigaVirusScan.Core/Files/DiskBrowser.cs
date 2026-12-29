@@ -14,7 +14,7 @@ using RetroIO.Storage.Core;
 namespace AmigaVirusScan.Core;
 
 /// <summary>
-/// Lists the folders and reads the files of one disk image. It only reads: the image is never changed.
+/// Lists the folders and reads the files of one disk image or archive. It only reads: the image is never changed.
 /// </summary>
 /// <remarks>
 /// A floppy is read into memory when it is opened. A hard disk image stays open, and other programs can read it
@@ -52,10 +52,15 @@ public sealed class DiskBrowser : IDisposable
     public bool IsHardDisk { get; }
 
     /// <summary>
-    /// Opens a disk image.
+    /// Gets a value indicating whether it is an LhA archive. An archive is only read, never changed.
+    /// </summary>
+    public bool IsArchive { get; private init; }
+
+    /// <summary>
+    /// Opens a disk image or an archive.
     /// </summary>
     /// <param name="path">
-    /// The image file: a floppy, packed with gzip or not, or a hard disk.
+    /// The image file: a floppy, packed with gzip or not, a hard disk, or an LhA archive.
     /// </param>
     /// <returns>
     /// The opened disk.
@@ -69,6 +74,18 @@ public sealed class DiskBrowser : IDisposable
     public static DiskBrowser Open(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+        if (AmigaDisk.IsArchive(path))
+        {
+            try
+            {
+                return new DiskBrowser(path, AmigaDisk.OpenArchive(FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read), out _), null, isHardDisk: false) { IsArchive = true };
+            }
+            catch (InvalidDataException error)
+            {
+                throw new AdfFormatException("This archive cannot be opened: " + error.Message);
+            }
+        }
+
         if (!AmigaDisk.CanBeFloppy(path))
         {
             IFileSystemDriver? hardDisk = AmigaDisk.OpenHardDisk(path);

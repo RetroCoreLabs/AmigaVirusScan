@@ -10,7 +10,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using AmigaVirusScan.Core;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using RetroFrame.Avalonia.Controls;
 
 namespace AmigaVirusScan.Desktop;
@@ -280,17 +282,61 @@ public partial class MainWindow
         return false;
     }
 
-    // Only the lines on screen exist as controls, so a line far away is reached level by level: each scroll makes the
-    // control of one line, and that one holds the next level.
+    // Only the lines on screen exist as controls, so a line far away is reached level by level: each line on the way
+    // goes to the top of the panel, which makes the controls of the lines right below it, and so on. Bringing a line
+    // only just into view is not enough: it stands at the bottom edge then, and what is below it does not exist yet.
     private void BringIntoView(List<int> way)
     {
+        DirectoryTree.UpdateLayout();
+        Control? target = DirectoryTree;
+        for (int i = 0; i < way.Count && target != null; i++)
+        {
+            target = (target as ItemsControl)?.ContainerFromIndex(way[i]);
+        }
+
+        // Already there, or right beside what is shown: move no more than needed.
+        ScrollViewer? scroll = DirectoryTree.FindDescendantOfType<ScrollViewer>();
+        if (target != null || scroll == null)
+        {
+            target?.BringIntoView();
+            return;
+        }
+
         ItemsControl? level = DirectoryTree;
         for (int i = 0; i < way.Count && level != null; i++)
         {
-            DirectoryTree.UpdateLayout();
-            level.ScrollIntoView(way[i]);
-            level = level.ContainerFromIndex(way[i]) as ItemsControl;
+            level = BringToTop(level, way[i], scroll) as ItemsControl;
         }
+    }
+
+    // The panel guesses the height of lines that were never drawn and corrects itself in the next layout, which moves
+    // everything. So the place is looked at again after each move, until the line stands still at the top, or as near
+    // to it as the end of the tree allows.
+    private Control? BringToTop(ItemsControl level, int index, ScrollViewer scroll)
+    {
+        const int MostMoves = 20;
+        Control? line = null;
+        for (int move = 0; move < MostMoves; move++)
+        {
+            line = level.ContainerFromIndex(index);
+            if (line == null)
+            {
+                level.ScrollIntoView(index);
+                DirectoryTree.UpdateLayout();
+                continue;
+            }
+
+            double before = scroll.Offset.Y;
+            double off = line.TranslatePoint(default, scroll)?.Y ?? 0;
+            scroll.Offset = new Vector(scroll.Offset.X, before + off);
+            DirectoryTree.UpdateLayout();
+            if (Math.Abs(scroll.Offset.Y - before) < 1)
+            {
+                break;
+            }
+        }
+
+        return line;
     }
 
     private DirectoryNode NodeAt(string address)

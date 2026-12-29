@@ -84,6 +84,24 @@ internal sealed class WindowHost : IDisposable
         => WriteFiles(name, new AmigaFloppyDriver(), new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()), infected, virusFile);
 
     /// <summary>
+    /// Writes an archive of an installed game, with a program and a disk image in it. When asked, the program and a file
+    /// on the disk image have the word the test library calls a virus.
+    /// </summary>
+    public string WriteArchive(string name, bool infected)
+    {
+        string floppy = WriteFloppyWithFiles("disk.tmp", infected);
+        byte[] image = File.ReadAllBytes(floppy);
+        File.Delete(floppy);
+        string path = Path.Combine(Folder, name);
+        File.WriteAllBytes(path, TestFiles.TestArchive.Make(
+            ("Game/Game.slave", System.Text.Encoding.ASCII.GetBytes(infected ? "BAD" : "fine")),
+            ("Game/Disk.1", image),
+            ("Game/ReadMe", "Double click the icon to start."u8.ToArray()),
+            ("Game.info", "fine"u8.ToArray())));
+        return path;
+    }
+
+    /// <summary>
     /// Writes a small hard disk with the same files.
     /// </summary>
     public string WriteHardDisk(string name, bool infected)
@@ -251,7 +269,7 @@ internal sealed class WindowHost : IDisposable
         public FileCheck CheckFile(ReadOnlySpan<byte> content)
             // A file that starts with VIRUS: is a virus as a whole; the rest of the line is its name.
             => content.StartsWith("VIRUS:"u8) ? new FileCheck(AmigaFileKind.FileVirus, System.Text.Encoding.ASCII.GetString(content[6..]).Split('\n')[0])
-                : content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, virus) : new FileCheck(AmigaFileKind.Data, "Data file");
+                : content.Length < AdfImage.DoubleDensitySize && !AmigaDisk.IsArchive(content) && content.IndexOf("BAD"u8) >= 0 ? new FileCheck(AmigaFileKind.LinkVirus, virus) : new FileCheck(AmigaFileKind.Data, "Data file");
 
         // The word is taken out, which leaves a clean file.
         public FileRepair RepairFile(ReadOnlySpan<byte> content)

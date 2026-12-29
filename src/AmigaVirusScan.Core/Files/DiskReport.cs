@@ -23,13 +23,13 @@ namespace AmigaVirusScan.Core;
 public static class DiskReport
 {
     /// <summary>
-    /// The word for a hard disk without a virus. A hard disk has no floppy boot block, so the boot block
-    /// words do not fit it.
+    /// The word for a hard disk or an archive without a virus. They have no floppy boot block, so the boot block
+    /// words do not fit them.
     /// </summary>
     public const string NoVirusWord = "NO VIRUS";
 
     /// <summary>
-    /// The word for a hard disk whose files were not checked.
+    /// The word for a hard disk or an archive whose files were not checked.
     /// </summary>
     public const string NotCheckedWord = "NOT CHECKED";
 
@@ -46,7 +46,8 @@ public static class DiskReport
     /// </param>
     /// <returns>
     /// <c>VIRUS</c> when there is one anywhere on the disk; otherwise the boot block's word for a floppy, and
-    /// <see cref="NoVirusWord"/> or <see cref="NotCheckedWord"/> for a hard disk.
+    /// <see cref="NoVirusWord"/> or <see cref="NotCheckedWord"/> for a hard disk and an archive. A disk image inside with
+    /// a suspicious boot block makes it <c>SUSPICIOUS</c>.
     /// </returns>
     public static string VerdictWord(DiskScanResult result)
     {
@@ -54,6 +55,11 @@ public static class DiskReport
         if (result.Verdict == DiskVerdict.Virus)
         {
             return ScanReport.VerdictWord(ScanVerdict.Virus);
+        }
+
+        if (result.Verdict == DiskVerdict.Suspicious)
+        {
+            return ScanReport.VerdictWord(ScanVerdict.Suspicious);
         }
 
         return result.Boot is not null
@@ -90,9 +96,11 @@ public static class DiskReport
             return files;
         }
 
+        string kind = result.IsArchive ? "Archive" : "Hard disk";
         return result.Files is null
-            ? "Hard disk"
-            : "Hard disk, no virus found in " + Count(result.Files.FilesChecked, "file", "files")
+            ? kind
+            : result.Files.Suspicious > 0 ? kind + " with " + Count(result.Files.Suspicious, "disk image whose boot block behaves", "disk images whose boot blocks behave") + " like a virus"
+            : kind + ", no virus found in " + Count(result.Files.FilesChecked, "file", "files")
                 + (result.Files.NotChecked.Count == 0 ? string.Empty : "; NOT everything could be checked");
     }
 
@@ -135,7 +143,20 @@ public static class DiskReport
                 + file.Check.Name + ", " + KindWord(file.Check.Kind));
         }
 
+        if (result.IsArchive && files.Infected.Count > 0)
+        {
+            output.WriteLine(Indent + "Note        : an archive is only read. Leave out or replace the infected files after unpacking it, or delete the archive.");
+        }
+
         WritePages(output, result);
+
+        for (int i = 0; files.Suspicious > 0 && i < files.All.Count; i++)
+        {
+            if (files.All[i].State == ScannedFileState.Suspicious)
+            {
+                output.WriteLine(Indent + "Suspicious  : " + Visible(files.All[i].Path) + ": " + files.All[i].Detail);
+            }
+        }
 
         if (files.Scrambled > 0)
         {
@@ -155,10 +176,15 @@ public static class DiskReport
             output.WriteLine(Indent + "Not checked : ... and " + (files.NotChecked.Count - shown).ToString("N0", CultureInfo.InvariantCulture) + " more");
         }
 
+        if (files.Opened > 0)
+        {
+            output.WriteLine(Indent + "Opened      : " + Count(files.Opened, "archive or disk image", "archives and disk images") + " among the files; what is in them was checked too");
+        }
+
         if (files.Packed > 0)
         {
             output.WriteLine(Indent + "Note        : " + Count(files.Packed, "file is packed", "files are packed")
-                + " (LhA, LZX, PowerPacker, ...). A virus inside a packed file is not found.");
+                + " (LZX, PowerPacker, DMS, ...) and cannot be opened. A virus inside a packed file is not found.");
         }
     }
 
@@ -240,6 +266,7 @@ public static class DiskReport
         AmigaFileKind.LinkVirus => "a virus attached to this program",
         AmigaFileKind.FileVirus => "the whole program is a virus or trojan",
         AmigaFileKind.DataVirus => "a virus in a file that is not a program",
+        AmigaFileKind.BootBlockVirus => "a virus in the boot block of this disk image",
         AmigaFileKind.Program => "a program",
         AmigaFileKind.Data => "not a program",
         AmigaFileKind.Empty => "empty",

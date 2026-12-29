@@ -26,21 +26,23 @@ internal sealed class DiskFileRow
     /// What the scan found in the file; null when it was not scanned, and for a folder.
     /// </param>
     /// <param name="infectedInside">
-    /// For a folder, how many infected files are in it and the folders below.
+    /// How many infected files are in it and below: in a folder, or in an archive or disk image that was opened.
     /// </param>
     public DiskFileRow(DiskItem item, ScannedFile? scanned, int infectedInside)
     {
         Item = item;
         Scanned = scanned;
         IsInfected = scanned?.State == ScannedFileState.Infected || infectedInside > 0;
-        IsWarning = item.WhyNot != null || scanned?.State == ScannedFileState.NotChecked || (scanned is { IsScrambled: true } && !IsInfected);
+        IsWarning = item.WhyNot != null || scanned?.State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || (scanned is { IsScrambled: true } && !IsInfected);
         Scan = item.WhyNot != null ? "Cannot be opened: " + item.WhyNot
-            : infectedInside > 0 ? infectedInside.ToString("N0", CultureInfo.InvariantCulture) + (infectedInside == 1 ? " infected file" : " infected files")
+            : infectedInside > 0 && scanned?.State != ScannedFileState.Infected ? infectedInside.ToString("N0", CultureInfo.InvariantCulture) + (infectedInside == 1 ? " infected file" : " infected files")
             : scanned == null ? string.Empty
             : scanned.State switch
             {
                 ScannedFileState.Infected => scanned.Detail,
                 ScannedFileState.Packed => "Packed; not looked into",
+                ScannedFileState.Suspicious => "Suspicious boot block: " + scanned.Detail,
+                ScannedFileState.NoVirus when scanned.IsOpened => "No virus, also not in the files inside",
                 ScannedFileState.NotChecked => "Not checked: " + DiskReport.Visible(scanned.Detail),
                 _ => "No virus",
             }

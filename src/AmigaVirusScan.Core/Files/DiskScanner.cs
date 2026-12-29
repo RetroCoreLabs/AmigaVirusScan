@@ -17,7 +17,7 @@ namespace AmigaVirusScan.Core;
 public enum DiskVerdict
 {
     /// <summary>
-    /// The files were not checked, and there is no boot block to judge. Only a hard disk gets this.
+    /// The files were not checked, and there is no boot block to judge. Only hard disks and archives get this.
     /// </summary>
     NotChecked = 0,
 
@@ -27,7 +27,7 @@ public enum DiskVerdict
     NoVirus,
 
     /// <summary>
-    /// The boot block is unknown and behaves like a virus.
+    /// The boot block, or that of a disk image inside, is unknown and behaves like a virus.
     /// </summary>
     Suspicious,
 
@@ -57,7 +57,7 @@ public sealed class DiskScanResult
     public string Path { get; }
 
     /// <summary>
-    /// The boot block of a floppy; <see langword="null"/> for a hard disk.
+    /// The boot block of a floppy; <see langword="null"/> for a hard disk and an archive.
     /// </summary>
     public ScanResult? Boot { get; }
 
@@ -81,7 +81,12 @@ public sealed class DiskScanResult
     /// <summary>
     /// <see langword="true"/> for a hard disk image.
     /// </summary>
-    public bool IsHardDisk => Boot is null;
+    public bool IsHardDisk => Boot is null && !IsArchive;
+
+    /// <summary>
+    /// <see langword="true"/> for an LhA archive. Its files are checked, and it is never changed.
+    /// </summary>
+    public bool IsArchive { get; init; }
 
     /// <summary>
     /// How many files have a virus.
@@ -100,9 +105,14 @@ public sealed class DiskScanResult
                 return DiskVerdict.Virus;
             }
 
+            if (Boot?.Verdict == ScanVerdict.Suspicious || Files?.Suspicious > 0)
+            {
+                return DiskVerdict.Suspicious;
+            }
+
             if (Boot is not null)
             {
-                return Boot.Verdict == ScanVerdict.Suspicious ? DiskVerdict.Suspicious : DiskVerdict.NoVirus;
+                return DiskVerdict.NoVirus;
             }
 
             return Files is null || Files.FilesChecked == 0 && Files.NotChecked.Count > 0 ? DiskVerdict.NotChecked : DiskVerdict.NoVirus;
@@ -116,13 +126,29 @@ public sealed class DiskScanResult
     public bool NeedsBootRepair => Boot?.NeedsRepair == true;
 
     /// <summary>
-    /// <see langword="true"/> when a file on the disk is infected, or was scrambled by the Saddam virus.
+    /// <see langword="true"/> when a file on the disk is infected, or was scrambled by the Saddam virus. Files
+    /// in an archive, or in a disk image that is itself a file on the disk, do not count: those are only read.
     /// </summary>
-    public bool NeedsFileRepair => InfectedFiles > 0 || Files?.Scrambled > 0;
+    public bool NeedsFileRepair
+    {
+        get
+        {
+            for (int i = 0; !IsArchive && Files is not null && i < Files.All.Count; i++)
+            {
+                if (!Files.All[i].IsInside && (Files.All[i].IsScrambled || (Files.All[i].State == ScannedFileState.Infected && !Files.All[i].IsOpened)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
 }
 
 /// <summary>
-/// Scans whole disk images: the boot block of a floppy, and the files of floppies and hard disks.
+/// Scans whole disk images and archives: the boot block of a floppy, and the files of floppies, hard disks and
+/// LhA archives.
 /// </summary>
 /// <remarks>
 /// One object must be used by one thread at a time.
@@ -181,7 +207,7 @@ public sealed class DiskScanner
     /// What was found.
     /// </returns>
     /// <exception cref="AdfFormatException">
-    /// The file is not an Amiga disk image this tool reads.
+    /// The file is not an Amiga disk image or archive this tool reads.
     /// </exception>
     /// <exception cref="IOException">
     /// The file could not be read.
@@ -189,6 +215,11 @@ public sealed class DiskScanner
     public DiskScanResult ScanFile(string path, FileScanner.Progress? progress = null)
     {
         ArgumentNullException.ThrowIfNull(path);
+
+        if (AmigaDisk.IsArchive(path))
+        {
+            return ScanArchive(path, progress);
+        }
 
         if (!AmigaDisk.CanBeFloppy(path))
         {
@@ -261,7 +292,21 @@ public sealed class DiskScanner
         return new DiskScanResult(image.Path, boot, secondOpinion, files, note);
     }
 
-    private FileScanResult? CheckFiles(IFileSystemDriver disk, IFileSystemDriver? unscrambled, FileScanner.Progress? progress, out string note)
+    private DiskScanResult ScanArchive(string path, FileScanner.Progress? progress)
+    {
+        try
+        {
+            using IFileSystemDriver archive = AmigaDisk.OpenArchive(FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read), out string damage);
+            FileScanResult? files = CheckFiles(archive, null, progress, out string note, damage);
+            return new DiskScanResult(path, null, null, files, note) { IsArchive = true };
+        }
+        catch (InvalidDataException error)
+        {
+            throw new AdfFormatException("This archive cannot be opened: " + error.Message);
+        }
+    }
+
+    private FileScanResult? CheckFiles(IFileSystemDriver disk, IFileSystemDriver? unscrambled, FileScanner.Progress? progress, out string note, string damage = "")
     {
         if (!_checkFiles || _library is null)
         {
@@ -270,6 +315,6 @@ public sealed class DiskScanner
         }
 
         note = string.Empty;
-        return FileScanner.Scan(disk, _library, progress, unscrambled);
+        return FileScanner.Scan(disk, _library, progress, unscrambled, _boot, damage);
     }
 }
