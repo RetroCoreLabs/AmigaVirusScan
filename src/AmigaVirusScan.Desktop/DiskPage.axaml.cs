@@ -93,7 +93,13 @@ internal sealed partial class DiskPage : UserControl
         FileGrid.DoubleTapped += OnFileDoubleTapped;
         FileGrid.AddHandler(KeyDownEvent, OnFileKey, RoutingStrategies.Tunnel);
         FileGrid.AddHandler(PointerPressedEvent, OnFilePressed, RoutingStrategies.Tunnel);
-        FileMenu.Opening += (_, _) => UnscrambleItem.IsEnabled = CanHaveScrambled();
+        FileMenu.Opening += (_, _) =>
+        {
+            int files = SelectedFiles().Count;
+            RenameItem.IsEnabled = files == 1;
+            DeleteItem.IsEnabled = files > 0;
+            UnscrambleItem.IsEnabled = CanHaveScrambled();
+        };
         FileGrid.AddHandler(PointerMovedEvent, OnFileMoved, RoutingStrategies.Tunnel);
         FileGrid.AddHandler(PointerReleasedEvent, (_, _) => _pressed = null, RoutingStrategies.Tunnel);
         Lines.AddHandler(KeyDownEvent, OnLineKey, RoutingStrategies.Tunnel);
@@ -181,6 +187,26 @@ internal sealed partial class DiskPage : UserControl
         }
 
         return items;
+    }
+
+    /// <summary>
+    /// Gets the selected files that can be renamed and deleted.
+    /// </summary>
+    /// <returns>
+    /// The files, without folders and without those of which the disk has another with the same name.
+    /// </returns>
+    internal List<DiskItem> SelectedFiles()
+    {
+        List<DiskItem> files = SelectedItems();
+        for (int i = files.Count - 1; i >= 0; i--)
+        {
+            if (files[i].IsFolder || files[i].WhyNot != null)
+            {
+                files.RemoveAt(i);
+            }
+        }
+
+        return files;
     }
 
     /// <summary>

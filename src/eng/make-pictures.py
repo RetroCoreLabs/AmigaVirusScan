@@ -46,6 +46,7 @@ WANTED = {
     "Light-directory": "directory.png",
     "Light-disk": "disk.png",
     "Light-library": "library-question.png",
+    "Light-log": "log.png",
     "WorkbenchBlue-infected-files": "window-workbench.png",
 }
 
@@ -108,7 +109,7 @@ def terminal(target, work):
     """Runs the command-line program on disks of its own and draws what it prints, 120 columns wide."""
     folder = os.path.join(work, "terminal")
     make_disks(os.path.join(folder, "Amiga"))
-    env = dict(os.environ, AMIGAVIRUSSCAN_VIRUS_LIBRARY=work)
+    env = dict(os.environ, AMIGAVIRUSSCAN_VIRUS_LIBRARY=work, AMIGAVIRUSSCAN_LOG_FOLDER="Logs")
     program = os.path.join(SRC, "AmigaVirusScan.Cli", "bin", "Release", "net11.0", "amigavirusscan-cli.dll")
     subprocess.run(["dotnet", "build", "AmigaVirusScan.Cli", "-c", "Release", "-nodeReuse:false"],
                    cwd=SRC, check=True, stdout=subprocess.DEVNULL)

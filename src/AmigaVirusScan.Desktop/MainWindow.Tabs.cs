@@ -52,7 +52,7 @@ public partial class MainWindow
         Tabs.Closed += OnTabClosed;
         Closing += OnClosingWithSettings;
 
-        AddCommand("ui.tab.show", "Shows a page tab: disks, settings, or the tab of an open disk. ui_state lists the tabs.", ["tab"], v =>
+        AddCommand("ui.tab.show", "Shows a page tab: disks, settings, log, or the tab of an open disk. ui_state lists the tabs.", ["tab"], v =>
         {
             for (int i = 0; i < Tabs.Keys.Count; i++)
             {
@@ -65,7 +65,7 @@ public partial class MainWindow
 
             throw new ArgumentException("There is no open tab " + v[0] + ".");
         });
-        AddCommand("ui.tab.close", "Closes a page tab: settings, or the tab of an open disk. ui_state lists the tabs.", ["tab"], v =>
+        AddCommand("ui.tab.close", "Closes a page tab: settings, log, or the tab of an open disk. ui_state lists the tabs.", ["tab"], v =>
         {
             for (int i = 0; i < Tabs.Keys.Count; i++)
             {
@@ -78,6 +78,7 @@ public partial class MainWindow
 
             throw new ArgumentException("There is no open tab " + v[0] + ".");
         });
+        SetUpLog();
         AddCommand("ui.settings.save", "Saves the settings and closes their tab.", SaveSettings);
         AddCommand("ui.settings.cancel", "Throws the settings' changes away and closes their tab.", CancelSettings);
         AddCommand(
@@ -158,6 +159,12 @@ public partial class MainWindow
 
     private void OnTabClosed(string key)
     {
+        if (key == LogKey)
+        {
+            _logPage = null;
+            return;
+        }
+
         if (key != SettingsKey)
         {
             CloseDiskTab(key);

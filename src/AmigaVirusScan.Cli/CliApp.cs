@@ -61,6 +61,11 @@ public sealed class CliApp
     /// </summary>
     public const string LibraryVariable = "AMIGAVIRUSSCAN_VIRUS_LIBRARY";
 
+    /// <summary>
+    /// The environment variable that names another folder for the log of changes.
+    /// </summary>
+    public const string LogVariable = "AMIGAVIRUSSCAN_LOG_FOLDER";
+
     private readonly TextWriter _out;
     private readonly TextWriter _error;
     private readonly bool _useColour;
@@ -96,6 +101,11 @@ public sealed class CliApp
         _libraryFolder = libraryFolder;
         _client = client;
     }
+
+    /// <summary>
+    /// The log that tells what a repair changed; <see langword="null"/> writes none.
+    /// </summary>
+    public ChangeLog? Log { get; init; }
 
     /// <summary>
     /// A virus library to use instead of the downloaded one. For the tests.
@@ -475,6 +485,8 @@ public sealed class CliApp
         int skipped = 0;
         int failed = missing ? 1 : 0;
         int stillInfected = 0;
+        bool logged = false;
+        string logProblem = string.Empty;
 
         for (int i = 0; i < files.Count; i++)
         {
@@ -533,6 +545,31 @@ public sealed class CliApp
                 {
                     // What was done with the files is still told.
                     bootProblem = "The boot block was not repaired: " + error.Message;
+                }
+
+                // Written before anything else can go wrong.
+                List<string> changes = [];
+                if (filesDone is not null)
+                {
+                    changes.AddRange(ChangeLog.Lines(plan!, filesDone));
+                }
+
+                if (bootDone is not null)
+                {
+                    changes.AddRange(ChangeLog.Lines(before.Boot!.Title, bootDone));
+                }
+
+                if (Log is not null && changes.Count > 0)
+                {
+                    try
+                    {
+                        Log.Add(files[i], changes);
+                        logged = true;
+                    }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                    {
+                        logProblem = error.Message;
+                    }
                 }
 
                 DiskScanResult after = scanner.ScanFile(files[i]);
@@ -597,7 +634,17 @@ public sealed class CliApp
                 + (deleteViruses ? string.Empty : " Add --delete-viruses to delete files that are a virus as a whole."));
         }
 
-        return failed > 0 || libraryBroken ? ExitError : stillInfected > 0 && !dryRun ? ExitFound : ExitClean;
+        if (logged)
+        {
+            _out.WriteLine("What was changed is written in the log: " + Log!.FilePath);
+        }
+
+        if (logProblem.Length > 0)
+        {
+            _error.WriteLine("The log of changes could not be written: " + logProblem);
+        }
+
+        return failed > 0 || libraryBroken || logProblem.Length > 0 ? ExitError : stillInfected > 0 && !dryRun ? ExitFound : ExitClean;
     }
 
     // One line for each infected file and what is done with it.
@@ -1178,6 +1225,9 @@ public sealed class CliApp
               When files are repaired, the whole image as it was is always kept beside the new one as
               <name>.before-repair.bak. A boot block repair changes only the first 1024 bytes, and saves
               the old ones as <name>.bootblock.bak. Compressed and extended .adf files are not changed.
+
+              What was changed is written in a log, the same one as the window program's. The last line
+              says where it is; AMIGAVIRUSSCAN_LOG_FOLDER names another folder for it.
 
               Repairing files needs the Amiga virus library, as scanning them does.
 

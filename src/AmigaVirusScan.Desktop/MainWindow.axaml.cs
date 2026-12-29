@@ -1519,18 +1519,23 @@ public partial class MainWindow : Window
         List<(string Path, string Folder)> open = new List<(string Path, string Folder)>();
         for (int i = 0; i < jobs.Count; i++)
         {
-            if (jobs[i].Files == null || !_diskPages.TryGetValue(jobs[i].Row.Path, out DiskPage? page))
+            if ((jobs[i].Files == null && jobs[i].Edit == null) || !_diskPages.TryGetValue(jobs[i].Row.Path, out DiskPage? page))
             {
                 continue;
             }
 
             if (page.IsCopying)
             {
-                SetError("Files are being copied from " + jobs[i].Row.FileName + ". Repair it when that is done.");
+                SetError("Files are being copied from " + jobs[i].Row.FileName + ". Change the disk when that is done.");
                 return;
             }
 
             open.Add((jobs[i].Row.Path, page.Folder));
+            if (jobs[i].Edit != null)
+            {
+                _keptFor.TryGetValue(jobs[i].Row.Path, out byte[]? kept);
+                jobs[i].KeptFor = kept ?? [];
+            }
         }
 
         for (int i = 0; i < open.Count; i++)
@@ -1539,18 +1544,28 @@ public partial class MainWindow : Window
         }
 
         SetBusy(true);
-        Frame.StatusText = "Repairing...";
+        Frame.StatusText = jobs[0].Edit == null ? "Repairing..." : "Changing the disk...";
         try
         {
             bool checkFiles = UiSettings.Instance.CheckFiles;
             RepairOutcome outcome = await Task.Run(() => RepairAll(jobs, new DiskScanner(checkFiles ? _library : null, checkFiles, _bootScanner)));
             Merge(outcome.Rows);
+            ShowLog();
+            for (int i = 0; i < jobs.Count; i++)
+            {
+                if (jobs[i].Edited is DiskChangeResult edited)
+                {
+                    _keptFor[jobs[i].Row.Path] = edited.Fingerprint;
+                }
+            }
+
             Refresh();
             for (int i = 0; i < open.Count; i++)
             {
                 if (FindRow(open[i].Path) is DiskRow again)
                 {
-                    await OpenDiskAsync(again, open[i].Folder, null);
+                    string? select = jobs.Count == 1 && outcome.Failures.Count == 0 ? jobs[0].Select : null;
+                    await OpenDiskAsync(again, open[i].Folder, select?.Substring(select.LastIndexOf('/') + 1));
                 }
             }
 
@@ -1565,7 +1580,11 @@ public partial class MainWindow : Window
                     + (outcome.Failures.Count == 1 ? string.Empty : "  (and " + Count(outcome.Failures.Count - 1, "more disk", "more disks") + " failed)"));
             }
 
-            if (outcome.Repaired > 0)
+            if (outcome.Repaired > 0 && jobs[0].EditDone != null)
+            {
+                Frame.StatusText = jobs[0].EditDone + outcome.Told();
+            }
+            else if (outcome.Repaired > 0)
             {
                 Frame.StatusText = "Repaired " + (jobs.Count == 1 ? jobs[0].Row.FileName : Count(outcome.Repaired, "disk", "disks")) + "." + outcome.Told();
             }
@@ -1589,12 +1608,14 @@ public partial class MainWindow : Window
         {
             RepairJob job = jobs[i];
             string path = job.Row.Path;
+            List<string> changes = new List<string>();
             try
             {
                 // The files first: the image that is kept then has the old boot block in it too.
                 if (job.Files != null && job.Files.HasWork(job.DeleteViruses))
                 {
                     FileRepairResult done = FileRepairer.Repair(job.Files, job.DeleteViruses);
+                    changes.AddRange(ChangeLog.Lines(job.Files, done));
                     outcome.TakenOut += done.TakenOut.Count;
                     outcome.Deleted += done.Deleted.Count;
                     outcome.Unscrambled += done.ScrambledBlocks;
@@ -1602,9 +1623,19 @@ public partial class MainWindow : Window
                     outcome.ImagesKept++;
                 }
 
+                if (job.Edit != null)
+                {
+                    job.Edited = job.Edit(job.KeptFor);
+                    changes.AddRange(job.EditLog);
+                    ChangeLog.AddKept(changes, job.Edited.BackupPath);
+                    outcome.ImageBackup = job.Edited.BackupPath;
+                    outcome.ImagesKept += job.Edited.BackupPath == null ? 0 : 1;
+                }
+
                 if (job.Boot != null)
                 {
                     RepairResult done = BootBlockRepairer.Repair(AdfImage.Load(path), job.Boot);
+                    changes.AddRange(ChangeLog.Lines(job.Row.Result?.Title ?? string.Empty, done));
                     outcome.BootSummary = done.Summary;
                     outcome.BootBackup = done.BackupPath;
                     outcome.BootBlocks++;
@@ -1614,7 +1645,20 @@ public partial class MainWindow : Window
             }
             catch (Exception ex) when (IsRepairError(ex))
             {
-                outcome.Failures.Add(job.Row.FileName + " was not repaired: " + ex.Message);
+                outcome.Failures.Add(job.Row.FileName + (job.Edit == null ? " was not repaired: " : " was not changed: ") + ex.Message);
+            }
+
+            // Also when the second half of a repair failed: the first half is done.
+            if (changes.Count > 0)
+            {
+                try
+                {
+                    Log.Add(path, changes);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    outcome.Failures.Add(job.Row.FileName + " was changed, but that could not be written in the log: " + ex.Message);
+                }
             }
 
             // A disk nobody has asked to scan stays unscanned.
@@ -1630,6 +1674,9 @@ public partial class MainWindow : Window
     private static bool IsRepairError(Exception error)
         => error is RepairException or AdfFormatException or VirusLibraryException or IOException or InvalidDataException or UnauthorizedAccessException;
 
+    // Renames or deletes files. It gets the fingerprint of the image whose older version is kept, or nothing.
+    private delegate DiskChangeResult DiskEdit(byte[] keptFor);
+
     // One disk and what is to be done with it.
     private sealed class RepairJob(DiskRow row)
     {
@@ -1640,6 +1687,21 @@ public partial class MainWindow : Window
         public bool DeleteViruses { get; set; }
 
         public RepairOptions? Boot { get; set; }
+
+        public DiskEdit? Edit { get; init; }
+
+        // What the log says about it.
+        public IReadOnlyList<string> EditLog { get; init; } = [];
+
+        // What the bottom row says after it.
+        public string? EditDone { get; init; }
+
+        // The file to select afterwards.
+        public string? Select { get; init; }
+
+        public byte[] KeptFor { get; set; } = [];
+
+        public DiskChangeResult? Edited { get; set; }
     }
 
     // What can be done with a number of disks, and the lines that say it.

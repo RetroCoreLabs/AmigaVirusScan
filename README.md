@@ -134,6 +134,9 @@ the image as `<name>.bootblock.bak`, and the new one is read back and compared a
   place of, the line that Butonic 3.00 put in the start-up script, and blocks that Saddam scrambled.
 - **The whole image as it was** is always kept, as `<name>.before-repair.bak`.
 
+**A log** tells afterwards what was changed on which disk, and when: [the log of changes](src/docs/WINDOW-PROGRAM.md#the-log-of-changes).
+In the window you can also [rename and delete files](src/docs/WINDOW-PROGRAM.md#renaming-and-deleting-files) on an opened disk.
+
 [How that works](src/docs/DETECTION-AND-REPAIR.md#126-repairing-files).
 
 ## Status
@@ -150,7 +153,7 @@ Version 0.3.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 285 automatic tests on Windows: 174 for the scanner, 26 for the command line, 85 for the window. They run on Linux
+- 301 automatic tests on Windows: 187 for the scanner, 27 for the command line, 87 for the window. They run on Linux
   and the Mac too, apart from the few that are about one system.
 
 ## How this code was written

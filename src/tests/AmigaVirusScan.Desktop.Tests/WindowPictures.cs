@@ -24,6 +24,27 @@ namespace AmigaVirusScan.Desktop.Tests;
 [Explicit("writes pictures; run by name with AMIGAVIRUSSCAN_PICTURES set")]
 public sealed class WindowPictures
 {
+    // In the words of the program, with times and folders of nobody's own.
+    private const string LogForPicture = """
+        2026-01-10 19:02:11  D:\Amiga\Utilities 3.adf
+            Boot block replaced. It was: SCA Virus. Installed the standard Kickstart 1.x boot block (file system flags 0).
+            Old boot block saved in D:\Amiga\Utilities 3.adf.bootblock.bak
+
+        2026-01-10 19:05:40  D:\Amiga\Games 7.adf
+            /C/Dir: Butonic 3.00 taken out.
+            The image as it was is kept in D:\Amiga\Games 7.adf.before-repair.bak
+
+        2026-01-11 10:14:03  D:\Amiga\Letters 1989.adf
+            /Letter to Anna: renamed to Letter.
+            The image as it was is kept in D:\Amiga\Letters 1989.adf.before-change.bak
+
+        2026-01-11 10:15:27  D:\Amiga\Letters 1989.adf
+            /Old letter: deleted.
+            /Old letter.info: deleted.
+
+
+        """;
+
     [AvaloniaTest]
     public void Take()
     {
@@ -129,6 +150,15 @@ public sealed class WindowPictures
         host.Window.RunCommand("ui.repair.start");
         Picture(host.Question(), folder, theme + "-question");
         host.Answer("Cancel");
+
+        string log = MainWindow.Log.FilePath;
+        Directory.CreateDirectory(Path.GetDirectoryName(log)!);
+        File.WriteAllText(log, LogForPicture);
+        host.Window.RunCommand("ui.log.open");
+        host.Window.OpenLogPage!.Show(string.Join("\n\n", MainWindow.Log.Read()), "C:\\Users\\Anna\\AppData\\Local\\AmigaVirusScan\\Logs\\changes.log");
+        Picture(host.Window, folder, theme + "-log");
+        host.Window.Commands["ui.tab.close"].Invoke(["log"]);
+        File.Delete(log);
 
         host.Window.RunCommand("ui.settings.open", "Scanning");
         Picture(host.Window, folder, theme + "-settings");

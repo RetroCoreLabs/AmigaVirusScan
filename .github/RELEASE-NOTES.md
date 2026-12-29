@@ -29,6 +29,8 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 - A file that is nothing but a virus is deleted, but only when you choose that: *Repair and delete* in the window, `--delete-viruses` on the command line.
 - The program that the BGS9 virus hid, the start-up script that Butonic 3.00 changed, and the blocks that Saddam scrambled on a floppy are put right.
 - One file can be unscrambled by itself: right-click it in the list of an opened disk.
+- Files on an opened disk can be renamed and deleted: right-click them, or press `F2` and `Delete`.
+- A log tells what was changed on which disk, and when. `Ctrl+L` opens it; the command line writes in the same one.
 - The question before a repair names the files. The whole image as it was is always kept beside the new one.
 
 If you use `amigavirusscan-cli repair` in a script: it now repairs files too when the virus library is there. `--boot-only` gives the old behaviour.

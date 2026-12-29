@@ -97,8 +97,8 @@ the disk; it does not have to be scanned first.
   you pick one, it stays. `Ctrl+C` copies the selected lines.
 - Several disks can be open, each in its own tab. A file or folder picked in the Directory tree opens at that place.
 
-On this tab the program only reads the disk image. The one thing that changes it is
-[Unscramble](#unscrambling-files), and that asks first.
+The disk image is changed only by [Rename and Delete](#renaming-and-deleting-files) and by
+[Unscramble](#unscrambling-files), and they ask first.
 
 ### Copying files to the PC
 
@@ -114,6 +114,19 @@ in Windows Explorer, or the file manager of Linux or the Mac.
 - The date goes along. Comments and protection letters do not, as files on a PC have no place for them.
 - A file that cannot be read, for example on a damaged disk, is left out, and the rest is copied. The program lists each one with the
   reason.
+
+### Renaming and deleting files
+
+Right-click a file in the list and choose `Rename...` (`F2`) or `Delete...` (`Delete`). Several selected files can be
+deleted together. This works on floppies and on hard disks. Folders cannot be renamed or deleted.
+
+- The program asks first. The whole image as it was before your first change is kept beside the new one as
+  `<name>.before-change.bak`. As long as the window is open and nothing else changes the image, later changes do not
+  make more copies.
+- The work is done in a copy. The program compares every other file on the disk before the copy takes the image's place.
+- A file that the Amiga protects against deleting is deleted all the same; the question says which ones are protected.
+- A name has at most 30 characters, without `/` and `:`.
+- When a file cannot be changed, for example because the disk is damaged, the red strip says why and the image stays as it was.
 
 ### Unscrambling files
 
@@ -163,6 +176,18 @@ The old boot block is saved beside the image as `<name>.bootblock.bak`. To put i
 the boot block of a clean copy, choose *Repair > Write boot block from file*. *Repair > Save boot
 block to file* makes such a file from the selected disk.
 
+## The log of changes
+
+Everything the program changes on a disk image is written in a log: a repair, a replaced boot block, unscrambled,
+deleted and renamed files. Press `Ctrl+L`, choose *Repair > Log of changes*, or press the page picture in the bottom
+row. It opens in a tab, the newest entry first:
+
+![The Log tab with four entries: files deleted, a file renamed, a virus taken out and a boot block replaced.](images/readme/log.png)
+
+Each entry has the time, the disk image, what was done to each file, and where the old image or boot block is kept. The
+[command line](COMMAND-LINE.md#repair) writes in the same log. It is a plain text file, `changes.log`; the tab shows
+where it is, and `Open the file` opens it in the PC's own text program. The program never takes anything out of it.
+
 ## Menus and keys
 
 | Menu item | Key | What it does |
@@ -180,6 +205,7 @@ block to file* makes such a file from the selected disk.
 | Repair > Repair all infected disks | | does the same for every infected disk in the list |
 | Repair > Write boot block from file | | writes a saved boot block onto the selected disk |
 | Repair > Save boot block to file | | saves the selected disk's boot block |
+| Repair > Log of changes | `Ctrl+L` | shows what was changed on disk images |
 | View > Directory | | opens the side panel and goes to the Directory tree |
 | View > Side panel | | open, narrow strip or hidden |
 | Help > About | | version and credits |
@@ -208,7 +234,7 @@ its address is shown at the bottom right. If another program has the port, a red
 the server stays off.
 
 Every menu item is one tool, for example `ui_scan_add`, `ui_scan_start`, `ui_repair_start` and `ui_state`. The tools
-act on the same window you see. `ui_disk_open`, `ui_browse_list`, `ui_browse_read` and `ui_browse_copy` go through the files of a disk, and `ui_browse_unscramble` puts scrambled ones right. A repair started this way shows its question on screen like any
+act on the same window you see. `ui_disk_open`, `ui_browse_list`, `ui_browse_read` and `ui_browse_copy` go through the files of a disk, `ui_browse_unscramble` puts scrambled ones right, and `ui_browse_rename` and `ui_browse_delete` change the selected files. `ui_log_read` gives the log of changes. A repair or another change started this way shows its question on screen like any
 other, and nothing is changed until it is answered: by you, or by the other program with
 `ui_dialog_answer`.
 
@@ -218,5 +244,5 @@ The server listens on this computer only and has no login, so any program runnin
 
 It does not unpack packed files, and cannot repair every infected one. Hard disk partitions with another file system
 than AmigaDOS's own (PFS, SFS) are not checked. Compressed images (`.adz`,
-`.adf.gz`) are scanned but not repaired; unpack them first. Apart from a repair, files on a
-disk cannot be added, changed or deleted.
+`.adf.gz`) are scanned but not repaired; unpack them first. Files on a disk can be
+renamed and deleted, but not added or edited.

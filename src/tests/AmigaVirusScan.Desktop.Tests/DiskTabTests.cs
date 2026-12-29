@@ -244,6 +244,7 @@ public sealed class DiskTabTests
         Assert.That(File.ReadAllBytes(path), Is.EqualTo(whole));
         Assert.That(File.ReadAllBytes(path + FileRepairer.BackupSuffix), Is.EqualTo(scrambled));
         Assert.That(host.Window.Frame.StatusText, Does.Contain("1 scrambled block put right"));
+        Assert.That(MainWindow.Log.Read()[0], Does.Contain(path).And.Contain("/One: unscrambled."));
 
         page = Front(host);
         Assert.That(host.Window.Rows[0].IsScanned, Is.EqualTo(scanned), "it is scanned again only when it was scanned before");
@@ -280,6 +281,100 @@ public sealed class DiskTabTests
             page.FileMenu.Close();
             WindowHost.Until(() => !page.FileMenu.IsOpen && !page.IsReading, "the menu to close");
         }
+    }
+
+    [AvaloniaTest]
+    public void F2_renames_and_Delete_deletes_a_file_and_the_log_tells_it()
+    {
+        using WindowHost host = new WindowHost();
+        string path = host.WriteFloppyWithNames("disk.adf", "C/Dir", "One", "Two");
+        byte[] old = File.ReadAllBytes(path);
+        host.Add(path);
+        host.Window.RunCommand("ui.disk.open", "disk.adf");
+        DiskPage page = Front(host);
+
+        Select(host, page, "/One");
+        host.Window.KeyPressQwerty(PhysicalKey.F2, RawInputModifiers.None);
+        Assert.That(host.Question().InputText, Is.EqualTo("One"));
+        host.Question().InputText = "Uno";
+        host.Answer(MainWindow.RenameWord);
+        page = Front(host);
+        Assert.That(Names(page), Is.EqualTo(new[] { "C", "Two", "Uno" }));
+        Assert.That(page.SelectedItems()[0].Name, Is.EqualTo("Uno"), "the renamed file is selected");
+        Assert.That(host.Window.Frame.StatusText, Does.StartWith("Renamed One to Uno.").And.Contain("disk.adf.before-change.bak"));
+        Assert.That(host.Window.Rows[0].IsScanned, Is.False, "nobody asked for a scan");
+
+        // Only the list of files has the key: elsewhere on the tab it must not delete anything.
+        page.FolderTree.Focus();
+        host.Window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.That(Dialogs.Open, Is.Empty);
+
+        host.Window.RunCommand("ui.log.open");
+        Assert.That(host.Window.OpenLogPage!.LogBox.Text, Does.Contain(path).And.Contain("/One: renamed to Uno."));
+        host.Window.Commands["ui.tab.show"].Invoke(["disk:" + path]);
+
+        Select(host, page, "/Two");
+        host.Window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
+        Assert.That(host.Question().Heading, Is.EqualTo("Delete Two from disk.adf?"));
+        host.Answer(MainWindow.DeleteFilesWord);
+        page = Front(host);
+        Assert.That(Names(page), Is.EqualTo(new[] { "C", "Uno" }));
+        Assert.That(File.ReadAllBytes(path + DiskFileChanger.BackupSuffix), Is.EqualTo(old));
+        Assert.That(File.Exists(path + DiskFileChanger.BackupSuffix + ".1"), Is.False, "the first image is kept, and no more");
+        Assert.That(host.Window.OpenLogPage!.LogBox.Text, Does.Contain("/Two: deleted."), "the open Log tab goes along");
+        Assert.That(host.Window.RunForMcp("ui_log_read", null), Does.Contain("/Two: deleted."));
+
+        host.Window.Commands["ui.tab.close"].Invoke(["log"]);
+        Assert.That(host.Window.OpenLogPage, Is.Null);
+        host.Window.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.Control);
+        Assert.That(host.Window.Tabs.SelectedKey, Is.EqualTo("log"));
+
+        // The button in the bottom row is on screen, with its picture.
+        host.Window.Commands["ui.tab.close"].Invoke(["log"]);
+        Dispatcher.UIThread.RunJobs();
+        Assert.That(host.Window.LogButton.Content, Is.InstanceOf<Avalonia.Controls.Shapes.Path>().With.Property("Data").Not.Null);
+        Point middle = new Rect(host.Window.LogButton.Bounds.Size).Center.Transform(host.Window.LogButton.TransformToVisual(host.Window)!.Value);
+        host.Window.MouseDown(middle, MouseButton.Left);
+        host.Window.MouseUp(middle, MouseButton.Left);
+        Assert.That(host.Window.Tabs.SelectedKey, Is.EqualTo("log"));
+    }
+
+    [AvaloniaTest]
+    public void Folders_are_neither_renamed_nor_deleted_and_Cancel_changes_nothing()
+    {
+        using WindowHost host = new WindowHost();
+        string path = host.WriteFloppyWithNames("disk.adf", "C/Dir", "One", "Two");
+        byte[] old = File.ReadAllBytes(path);
+        host.Add(path);
+        host.Window.RunCommand("ui.disk.open", "disk.adf");
+        DiskPage page = Front(host);
+
+        string[] commands = ["ui.browse.rename", "ui.browse.delete"];
+        for (int i = 0; i < commands.Length; i++)
+        {
+            Select(host, page, "/C");
+            host.Window.Frame.ErrorMessage = null;
+            host.Window.RunCommand(commands[i]);
+            Assert.That(host.Window.Frame.ErrorMessage, Does.Contain("Folders cannot be"));
+
+            Select(host, page, "/One");
+            host.Window.RunCommand(commands[i]);
+            host.Answer("Cancel");
+        }
+
+        host.Window.Commands["ui.browse.rename"].Invoke(["two"]);
+        host.Answer(MainWindow.RenameWord);
+        Assert.That(host.Window.Frame.ErrorMessage, Does.Contain("already"));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(old));
+        Assert.That(Names(Front(host)), Is.EqualTo(new[] { "C", "One", "Two" }));
+    }
+
+    private static void Select(WindowHost host, DiskPage page, string path)
+    {
+        host.Window.Commands["ui.browse.select"].Invoke([path]);
+        WindowHost.Until(() => page.SelectedItems().Count == 1 && page.SelectedItems()[0].Path == path && !page.IsReading, "the file " + path);
+        page.FileGrid.Focus();
     }
 
     [AvaloniaTest]

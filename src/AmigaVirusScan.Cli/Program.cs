@@ -31,13 +31,17 @@ public static class Program
         // When the user has moved that folder to a drive that is not there now, nothing may be made in it.
         // A script can name another folder.
         string? library = Environment.GetEnvironmentVariable(CliApp.LibraryVariable);
+        AppFolders folders = AppFolders.For("AmigaVirusScan");
         if (string.IsNullOrEmpty(library))
         {
-            AppFolders folders = AppFolders.For("AmigaVirusScan");
             library = folders.State == HomeState.Missing ? null : XvsPackage.FolderIn(folders.Home);
         }
 
-        CliApp app = new(Console.Out, Console.Error, useColour: !Console.IsOutputRedirected, library);
+        string? log = Environment.GetEnvironmentVariable(CliApp.LogVariable);
+        CliApp app = new(Console.Out, Console.Error, useColour: !Console.IsOutputRedirected, library)
+        {
+            Log = new ChangeLog(string.IsNullOrEmpty(log) ? folders.Logs : log),
+        };
         return app.Run(args);
     }
 }

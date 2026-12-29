@@ -103,6 +103,9 @@
                         <MenuItem Header="_Copy to PC..." Tag="ui.browse.copy"/>
                         <MenuItem Header="Copy _whole disk..." Tag="ui.browse.copyall"/>
                         <Separator/>
+                        <MenuItem Name="RenameItem" Header="_Rename..." Tag="ui.browse.rename" InputGesture="F2"/>
+                        <MenuItem Name="DeleteItem" Header="_Delete..." Tag="ui.browse.delete" InputGesture="Delete"/>
+                        <Separator/>
                         <MenuItem Name="UnscrambleItem" Header="_Unscramble..." Tag="ui.browse.unscramble"/>
                     </ContextMenu>
                 </DataGrid.ContextMenu>

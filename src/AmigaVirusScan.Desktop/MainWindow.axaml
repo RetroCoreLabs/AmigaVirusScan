@@ -46,6 +46,8 @@
                     <Separator/>
                     <MenuItem Header="_Write boot block from file..." Tag="ui.bootblock.write"/>
                     <MenuItem Header="_Save boot block to file..." Tag="ui.bootblock.save"/>
+                    <Separator/>
+                    <MenuItem Header="_Log of changes" Tag="ui.log.open" InputGesture="Ctrl+L"/>
                 </MenuItem>
                 <MenuItem Header="_View">
                     <MenuItem Header="_Directory" Tag="ui.directory.show"/>
@@ -223,6 +225,10 @@
                 </Border>
             </Grid>
         </frame:AppFrame.Work>
+
+        <frame:AppFrame.BottomTools>
+            <Button Name="LogButton" Classes="icon" Tag="ui.log.open" AutomationProperties.Name="Log of changes" ToolTip.Tip="Log of changes: what was repaired, deleted, renamed or replaced (Ctrl+L)"/>
+        </frame:AppFrame.BottomTools>
 
         <frame:AppFrame.BottomRight>
             <StackPanel Orientation="Horizontal" Spacing="16">

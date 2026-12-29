@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmigaVirusScan.Desktop.LogPage">
+    <!-- What was changed on disk images, the newest first. The text can be selected and copied. -->
+    <Grid RowDefinitions="Auto,*">
+        <DockPanel Grid.Row="0" Margin="0,0,0,12" HorizontalSpacing="12">
+            <Button Name="FileButton" DockPanel.Dock="Right" Content="Open the file" Tag="ui.log.file" ToolTip.Tip="Open the log file in the PC's own text program"/>
+            <TextBlock Name="FileText" Classes="secondary" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBox Name="LogBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
+                 FontFamily="{DynamicResource UiMonoFont}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+    </Grid>
+</UserControl>

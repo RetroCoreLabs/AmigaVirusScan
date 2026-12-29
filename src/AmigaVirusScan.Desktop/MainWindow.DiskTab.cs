@@ -38,6 +38,10 @@ public partial class MainWindow
 
     internal const string UnscrambleWord = "Unscramble";
 
+    internal const string RenameWord = "Rename";
+
+    internal const string DeleteFilesWord = "Delete";
+
     private const string DiskTabStart = "disk:";
 
     // Dragged files are copied to the PC's temporary folder first. More than this takes too long with the button held down.
@@ -53,6 +57,10 @@ public partial class MainWindow
 
     // Disks that are being opened, so a second click does not open one twice.
     private readonly HashSet<string> _opening = new(FilePaths.Comparer);
+
+    // The images whose files were renamed or deleted here, each with its fingerprint after that. The image from before the
+    // first change is kept; as long as nothing else changes the image, more copies of it would only fill the disk.
+    private readonly Dictionary<string, byte[]> _keptFor = new(FilePaths.Comparer);
 
     // True while files of this window are dragged: they are not meant for this window.
     private bool _draggingOut;
@@ -143,6 +151,22 @@ public partial class MainWindow
             "ui.browse.unscramble",
             "Asks, then unscrambles the selected files of the disk tab in front that the Saddam virus scrambled, on the disk itself. Only floppies. The image as it was is kept beside the new one.",
             () => Run(() => UnscrambleAsync(DiskInFront())),
+            whenIdle: true);
+        AddCommand(
+            "ui.browse.rename",
+            "Asks for a new name for the selected file of the disk tab in front, and gives it that name on the disk image. With a name, the question starts with it. The image as it was before the first change is kept beside it.",
+            ["name?"],
+            v =>
+            {
+                DiskPage page = DiskInFront();
+                Run(() => RenameFileAsync(page, v[0]));
+                return null;
+            },
+            whenIdle: true);
+        AddCommand(
+            "ui.browse.delete",
+            "Asks, then deletes the selected files of the disk tab in front from the disk image. Folders stay. The image as it was before the first change is kept beside it.",
+            () => Run(() => DeleteFilesAsync(DiskInFront())),
             whenIdle: true);
         AddCommand("ui.browse.stop", "Stops the copying of the disk tab in front after the file that is being copied.", () => DiskInFront().StopCopy());
     }
@@ -298,6 +322,136 @@ public partial class MainWindow
     }
 
     // ---------------------------------------------------------------------------------------
+    // renaming and deleting
+    // ---------------------------------------------------------------------------------------
+
+    private async Task RenameFileAsync(DiskPage page, string? newName)
+    {
+        List<DiskItem> files = page.SelectedFiles();
+        if (files.Count != 1)
+        {
+            SetError("Select one file in the list first. Folders cannot be renamed.");
+            return;
+        }
+
+        if (ListedRow(page) is not DiskRow row)
+        {
+            return;
+        }
+
+        DiskItem file = files[0];
+        string shown = DiskReport.Visible(file.Name);
+        string? name = await Dialogs.AskTextAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Rename " + shown + "?",
+            Text = KeptText(row),
+            Input = newName ?? shown,
+            Buttons = [RenameWord],
+        });
+
+        // A name with invisible characters is shown with codes for them. Left as it is, it is no new name.
+        if (name == null || name == shown)
+        {
+            return;
+        }
+
+        string folder = file.Path.Substring(0, file.Path.LastIndexOf('/') + 1);
+        await RepairAsync(new List<RepairJob>
+        {
+            new RepairJob(row)
+            {
+                Edit = kept => DiskFileChanger.Rename(row.Path, file.Path, name, kept),
+                EditLog = [DiskReport.Visible(file.Path) + ": renamed to " + DiskReport.Visible(name) + "."],
+                EditDone = "Renamed " + shown + " to " + DiskReport.Visible(name) + ".",
+                Select = folder + name,
+            },
+        });
+    }
+
+    private async Task DeleteFilesAsync(DiskPage page)
+    {
+        List<DiskItem> files = page.SelectedFiles();
+        if (files.Count == 0)
+        {
+            SetError("Select one or more files in the list first. Folders cannot be deleted.");
+            return;
+        }
+
+        if (ListedRow(page) is not DiskRow row)
+        {
+            return;
+        }
+
+        List<string> paths = new List<string>(files.Count);
+        List<string> lines = new List<string>(files.Count);
+        List<string> gone = new List<string>(files.Count);
+        int guarded = 0;
+        for (int i = 0; i < files.Count; i++)
+        {
+            // The last of the protection letters is d, for "can be deleted".
+            bool isGuarded = files[i].Protection.EndsWith('-');
+            guarded += isGuarded ? 1 : 0;
+            paths.Add(files[i].Path);
+            gone.Add(DiskReport.Visible(files[i].Path) + ": deleted.");
+            lines.Add(DiskReport.Visible(files[i].Path) + (isGuarded ? " (protected)" : string.Empty));
+        }
+
+        string text = KeptText(row);
+        if (guarded > 0)
+        {
+            text += "\nThe Amiga protects " + (guarded == 1 ? "one of them" : guarded.ToString("N0", CultureInfo.InvariantCulture) + " of them")
+                + " against deleting. " + (files.Count == 1 ? "It is" : "They are") + " deleted all the same.";
+        }
+
+        if (page.SelectedItems().Count > files.Count)
+        {
+            text += "\nThe selected folders stay.";
+        }
+
+        bool yes = await Dialogs.ConfirmAsync(this, new DialogRequest
+        {
+            AppName = AppTitle,
+            Kind = DialogKind.Question,
+            Heading = "Delete " + (files.Count == 1 ? DiskReport.Visible(files[0].Name) : Count(files.Count, "file", "files")) + " from " + row.FileName + "?",
+            Text = text,
+            Items = AtMost(lines, MostQuestionLines, " more"),
+            Buttons = [DeleteFilesWord],
+            Danger = true,
+        });
+        if (yes)
+        {
+            await RepairAsync(new List<RepairJob>
+            {
+                new RepairJob(row)
+                {
+                    Edit = kept => DiskFileChanger.Delete(row.Path, paths, kept),
+                    EditLog = gone,
+                    EditDone = "Deleted " + (files.Count == 1 ? DiskReport.Visible(files[0].Name) : Count(files.Count, "file", "files")) + " from " + row.FileName + ".",
+                },
+            });
+        }
+    }
+
+    // The line of the Disks tab that belongs to a disk tab; null, with the reason on screen, when it was taken off.
+    private DiskRow? ListedRow(DiskPage page)
+    {
+        DiskRow? row = FindRow(page.Disk.Path);
+        if (row == null)
+        {
+            SetError("This disk is not in the list on the Disks tab any more. Add it again first.");
+        }
+
+        return row;
+    }
+
+    private string KeptText(DiskRow row)
+        => _keptFor.ContainsKey(row.Path)
+            ? "The image from before your first change is kept already, as <name>" + DiskFileChanger.BackupSuffix + "."
+            : "The whole image as it was is kept beside the new one as <name>" + DiskFileChanger.BackupSuffix + ".";
+
+    // ---------------------------------------------------------------------------------------
     // unscrambling
     // ---------------------------------------------------------------------------------------
 
@@ -319,9 +473,8 @@ public partial class MainWindow
             return;
         }
 
-        if (FindRow(page.Disk.Path) is not DiskRow row)
+        if (ListedRow(page) is not DiskRow row)
         {
-            SetError("This disk is not in the list on the Disks tab any more. Add it again first.");
             return;
         }
 

@@ -137,6 +137,10 @@ The old boot block is saved beside the image as `<name>.bootblock.bak`. When fil
 image as it was is always kept as `<name>.before-repair.bak`. An earlier backup is never
 overwritten. Compressed and extended images are not changed.
 
+What a repair changed is written in a log, the same one as the window's: the time, the image, what was done to each file and
+the boot block, and where the old ones are kept. The last line of the output says where the log is. When the log
+cannot be written, the repair is still done, the program says so and the exit code is `2`.
+
 ```text
 > amigavirusscan-cli repair "Utilities 3.adf"
 REPAIRED     Utilities 3.adf
@@ -146,6 +150,7 @@ REPAIRED     Utilities 3.adf
              Old boot block saved in Utilities 3.adf.bootblock.bak
 
 1 image(s): 1 repaired, 0 left alone, 0 failed.
+What was changed is written in the log: Logs\changes.log
 ```
 
 A disk with two viruses in files:
@@ -203,6 +208,7 @@ if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 | Look in sub-folders | `-r`, `--recursive` | `AMIGAVIRUSSCAN_RECURSIVE=1` |
 | Check boot blocks only | `--boot-only` | `AMIGAVIRUSSCAN_BOOT_ONLY=1` |
 | Folder of the virus library | | `AMIGAVIRUSSCAN_VIRUS_LIBRARY` |
+| Folder of the log of changes | | `AMIGAVIRUSSCAN_LOG_FOLDER` |
 | Do not save the old boot block | `--no-backup` | `AMIGAVIRUSSCAN_NO_BACKUP=1` |
 
 ## What it does not do

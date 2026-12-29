@@ -198,6 +198,8 @@ public partial class MainWindow
         Frame.ThemePicker.Choices.PickTheme = PickTheme;
 
         GiveCommands(AppMenu.Items);
+        LogButton.Content = LineIcons.Make(LineIcons.TextPage);
+        LogButton.Command = _commands["ui.log.open"];
         for (int i = 0; i < ToolButtons.Children.Count; i++)
         {
             if (ToolButtons.Children[i] is Button { Tag: string name } button)
@@ -249,12 +251,17 @@ public partial class MainWindow
             Key.O when control => "ui.scan.add",
             Key.O when controlShift => "ui.scan.addfolder",
             Key.R when control => "ui.repair.start",
+            Key.L when control => "ui.log.open",
             Key.OemComma when control => "ui.settings.open",
             Key.F5 when plain => "ui.scan.again",
 
             // Delete belongs to the list only: on the Settings tab it must not empty a line of a
             // list that is not even on screen.
             Key.Delete when plain && Tabs.SelectedKey == DisksTab => "ui.disk.remove",
+
+            // On a disk tab only while the list of files has the keyboard.
+            Key.F2 when plain && CurrentDisk?.FileGrid.IsKeyboardFocusWithin == true => "ui.browse.rename",
+            Key.Delete when plain && CurrentDisk?.FileGrid.IsKeyboardFocusWithin == true => "ui.browse.delete",
             _ => null,
         };
 

@@ -209,6 +209,7 @@ public sealed class MainWindowTests
         Assert.That(Verdict(host, "bad.adf"), Is.EqualTo("CLEAN"));
         Assert.That(StandardBootBlocks.Identify(File.ReadAllBytes(path).AsSpan(0, BootBlock.Size)), Is.EqualTo(StandardBootKind.Kickstart1x));
         Assert.That(File.ReadAllBytes(path + BootBlockRepairer.BackupSuffix), Is.EqualTo(WindowHost.SuspiciousBlock()));
+        Assert.That(MainWindow.Log.Read()[0], Does.Contain(path).And.Contain("Boot block replaced. It was: ").And.Contain(path + BootBlockRepairer.BackupSuffix));
     }
 
     [AvaloniaTest]
@@ -273,6 +274,7 @@ public sealed class MainWindowTests
         Assert.That(host.Window.Rows[0].HasInfectedFiles, Is.False);
         Assert.That(host.Window.Frame.StatusText, Does.Contain("Virus taken out of 2 files").And.Contain("bad.adf.before-repair.bak"));
         Assert.That(File.ReadAllBytes(path + FileRepairer.BackupSuffix), Is.EqualTo(before));
+        Assert.That(MainWindow.Log.Read()[0], Does.Contain(path).And.Contain("/C/Dir: Example Virus taken out.").And.Contain(path + FileRepairer.BackupSuffix));
     }
 
     [AvaloniaTest]
@@ -292,6 +294,7 @@ public sealed class MainWindowTests
         host.Answer(MainWindow.DeleteWord);
         Assert.That(host.Window.Rows[0].HasInfectedFiles, Is.False);
         Assert.That(host.Window.Frame.StatusText, Does.Contain("1 virus file deleted"));
+        Assert.That(MainWindow.Log.Read()[0], Does.Contain("/Virus: the whole file is Example, deleted."));
     }
 
     [AvaloniaTest]

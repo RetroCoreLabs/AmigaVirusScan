@@ -372,6 +372,26 @@ public sealed class CliAppTests
         Assert.That(_out.ToString(), Does.Contain("EICAR AV-Testfile"));
     }
 
+    [Test]
+    public void What_a_repair_did_is_written_in_the_log()
+    {
+        ChangeLog log = new(Path.Combine(_folder, "Logs"));
+        string boot = WriteDisk("bad.adf", SuspiciousBlock());
+        string files = WriteFloppyWithFile("files.adf", "/Virus", "VIRUS:Example"u8.ToArray());
+
+        RunWithLog("repair", boot, files, "--delete-viruses", "--dry-run");
+        Assert.That(log.Read(), Is.Empty, "a dry run changes nothing");
+
+        RunWithLog("repair", boot, files, "--delete-viruses");
+        Assert.That(log.Read(), Has.Count.EqualTo(2));
+        Assert.That(log.Read()[1], Does.Contain(boot).And.Contain("Boot block replaced. It was: ").And.Contain("bad.adf.bootblock.bak"));
+        Assert.That(log.Read()[0], Does.Contain("/Virus: the whole file is Example, deleted.").And.Contain("files.adf.before-repair.bak"));
+        Assert.That(_out.ToString(), Does.Contain("written in the log: " + log.FilePath));
+
+        int RunWithLog(params string[] args)
+            => new CliApp(_out, _error, useColour: false) { LibraryForTests = new WordLibrary(), Log = log }.Run(args);
+    }
+
     private int RunWithLibrary(params string[] args)
         => new CliApp(_out, _error, useColour: false) { LibraryForTests = new WordLibrary() }.Run(args);
 

@@ -212,6 +212,28 @@ public static class FileRepairer
             return new FileRepairResult(takenOut, deleted, left, 0, null);
         }
 
+        string? backupPath = ChangeImage(
+            path,
+            plan.OnlyFiles,
+            disk => Change(disk, takenOut, deleted),
+            (before, after) =>
+            {
+                Compare(before, after, Expected(before, takenOut, deleted), null);
+                CheckUnscrambled(after, plan);
+            },
+            BackupSuffix,
+            out int scrambled);
+        return new FileRepairResult(takenOut, deleted, left, scrambled, backupPath);
+    }
+
+    internal delegate void DiskChange(IFileSystemDriver disk);
+
+    internal delegate void DiskCheck(IFileSystemDriver before, IFileSystemDriver after);
+
+    // Every change to an image goes this way: a copy is changed and compared, and only then takes the image's place. The
+    // image as it was is kept when there is a suffix for its name; that name is given back.
+    internal static string? ChangeImage(string path, List<uint>? onlyFiles, DiskChange change, DiskCheck check, string? backupSuffix, out int scrambled)
+    {
         // Fails here, before any work, when the image is write-protected or another program has it open.
         FileOpener.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None).Dispose();
 
@@ -219,33 +241,32 @@ public static class FileRepairer
         try
         {
             File.Copy(path, work, overwrite: false);
-            byte[]? tracks = ReadFloppy(path, plan.OnlyFiles, out byte[] tail, out int scrambled);
+            byte[]? tracks = ReadFloppy(path, onlyFiles, out byte[] tail, out scrambled);
             if (tracks is null)
             {
                 using (FileStream copy = FileOpener.Open(work, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                 {
                     using (IFileSystemDriver disk = OpenHardDisk(path, copy))
                     {
-                        Change(disk, takenOut, deleted);
+                        change(disk);
                     }
                 }
 
                 using IFileSystemDriver before = OpenHardDisk(path, null);
                 using IFileSystemDriver after = OpenHardDisk(work, null);
-                Compare(before, after, takenOut, deleted);
+                check(before, after);
             }
             else
             {
                 byte[] changed = (byte[])tracks.Clone();
                 using (IFileSystemDriver disk = OpenFloppy(changed, readOnly: false))
                 {
-                    Change(disk, takenOut, deleted);
+                    change(disk);
                 }
 
                 using IFileSystemDriver before = OpenFloppy(tracks, readOnly: true);
                 using IFileSystemDriver after = OpenFloppy(changed, readOnly: true);
-                Compare(before, after, takenOut, deleted);
-                CheckUnscrambled(after, plan);
+                check(before, after);
 
                 using FileStream copy = FileOpener.Open(work, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
                 copy.Write(changed);
@@ -253,8 +274,13 @@ public static class FileRepairer
                 copy.Flush(flushToDisk: true);
             }
 
-            string backupPath = Swap(path, work);
-            return new FileRepairResult(takenOut, deleted, left, scrambled, backupPath);
+            if (backupSuffix is not null)
+            {
+                return Swap(path, work, backupSuffix);
+            }
+
+            FileOpener.Move(work, path, replace: true);
+            return null;
         }
         catch (InvalidDataException error)
         {
@@ -526,11 +552,11 @@ public static class FileRepairer
         }
     }
 
-    private static void Allow(IFileSystemDriver disk, string path, string key)
+    internal static void Allow(IFileSystemDriver disk, string path, string key)
         => ((IExtendedAttributeSupport)disk).SetFileProperties(path, new Dictionary<string, object> { [key] = true });
 
-    // Goes through both disks, folder by folder. What the repair was to change must have changed, and nothing else.
-    private static void Compare(IFileSystemDriver before, IFileSystemDriver after, List<FileRepairItem> takenOut, List<FileRepairItem> deleted)
+    // What a repair leaves of the files it changes: the new content, or null for one that is gone.
+    private static Dictionary<string, byte[]?> Expected(IFileSystemDriver before, List<FileRepairItem> takenOut, List<FileRepairItem> deleted)
     {
         Dictionary<string, byte[]?> expected = new(StringComparer.Ordinal);
         for (int i = 0; i < takenOut.Count; i++)
@@ -555,6 +581,13 @@ public static class FileRepairer
             }
         }
 
+        return expected;
+    }
+
+    // Goes through both disks, folder by folder. What was to change must have changed, and nothing else. The one file in
+    // renamed, when there is one, must have its new name and its old content.
+    internal static void Compare(IFileSystemDriver before, IFileSystemDriver after, Dictionary<string, byte[]?> expected, (string Path, string NewName)? renamed)
+    {
         Stack<(string Path, int Depth)> folders = new();
         folders.Push(("/", 0));
         while (folders.TryPop(out (string Path, int Depth) folder))
@@ -588,7 +621,18 @@ public static class FileRepairer
                     continue;
                 }
 
-                if (!names.Contains(old[i].Name))
+                string name = old[i].Name;
+                if (renamed is not null && renamed.Value.Path == path)
+                {
+                    if (names.Contains(name))
+                    {
+                        throw NotRight(path);
+                    }
+
+                    name = renamed.Value.NewName;
+                }
+
+                if (!names.Contains(name))
                 {
                     throw NotRight(path);
                 }
@@ -609,7 +653,7 @@ public static class FileRepairer
                     continue;
                 }
 
-                if (TryRead(after, path) is not byte[] written || !written.AsSpan().SequenceEqual(right))
+                if (TryRead(after, folder.Path == "/" ? "/" + name : folder.Path + "/" + name) is not byte[] written || !written.AsSpan().SequenceEqual(right))
                 {
                     throw NotRight(path);
                 }
@@ -722,9 +766,9 @@ public static class FileRepairer
     }
 
     // Puts the finished copy in the place of the image. The old image itself becomes the backup.
-    private static string Swap(string path, string work)
+    private static string Swap(string path, string work, string backupSuffix)
     {
-        string kept = FreeName(path, BackupSuffix);
+        string kept = FreeName(path, backupSuffix);
         FileOpener.Move(path, kept, replace: false);
         try
         {
