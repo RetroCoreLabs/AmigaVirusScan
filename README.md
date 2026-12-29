@@ -138,7 +138,7 @@ the image as `<name>.bootblock.bak`, and the new one is read back and compared a
 
 ## Status
 
-Version 0.2.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
+Version 0.3.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock

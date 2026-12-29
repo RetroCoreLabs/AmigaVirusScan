@@ -1,4 +1,4 @@
-Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes boot block viruses.
+Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them.
 
 ![The window after a scan of six example disk images.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/window-light.png)
 
@@ -23,16 +23,16 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## New in this version
 
-- **Linux and the Mac**, beside Windows.
-- **Open a disk in a tab:** go through its folders, read a file as text or hex, and copy files or the whole disk to the PC.
-- **A Directory tree** in the side panel, from the folder you added down to each file on a disk.
-- **A link for each virus found**, to its page in the Amiga Virus Encyclopedia of Virus Help Team.
-- **Files scrambled by the Saddam virus** are unscrambled in memory and checked. They were reported as damaged before.
-- **Extended ADF images** of copy-protected disks have their boot block checked. They were refused before.
-- Every list can be sorted by its headings, and every column made wider or narrower.
-- A folder that cannot be read, or a drive that is gone, no longer stops the other disks from being scanned.
+**Infected files can be repaired**, on floppy and hard disk images:
 
-![The tab of an opened disk: its folders, the files of one folder, and an infected file shown below.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/disk.png)
+- A virus attached to a program is taken out, and the program stays. Of 633 such files in a research collection, 616 came out clean.
+- A file that is nothing but a virus is deleted, but only when you choose that: *Repair and delete* in the window, `--delete-viruses` on the command line.
+- The program that the BGS9 virus hid, the start-up script that Butonic 3.00 changed, and the blocks that Saddam scrambled on a floppy are put right.
+- The question before a repair names the files. The whole image as it was is always kept beside the new one.
+
+If you use `amigavirusscan-cli repair` in a script: it now repairs files too when the virus library is there. `--boot-only` gives the old behaviour.
+
+![The question before infected files are repaired: one is deleted, two are repaired.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/repair-files-question.png)
 
 ## What it does
 
