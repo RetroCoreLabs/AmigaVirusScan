@@ -171,7 +171,7 @@ public static class BootBlockRepairer
 
         if (image.Container != AdfContainer.Plain)
         {
-            throw new RepairException("The image is gzip-compressed. Unpack it to a plain .adf file first; only plain ADF files are changed.");
+            throw new RepairException(AdfImage.WhyNotChanged(image.Container));
         }
 
         byte[] oldBlock = image.BootBlockBytes.ToArray();

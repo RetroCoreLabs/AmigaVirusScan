@@ -395,7 +395,7 @@ public sealed class DiskScannerTests
     }
 
     // Calls everything with the word BAD in it a virus.
-    private sealed class WordLibrary : IVirusLibrary
+    internal sealed class WordLibrary : IVirusLibrary
     {
         public string Version => "words";
 

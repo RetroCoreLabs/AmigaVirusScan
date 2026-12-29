@@ -1114,7 +1114,7 @@ public partial class MainWindow : Window
     private async Task RepairAllAsync()
     {
         List<DiskRow> infected = new List<DiskRow>();
-        int compressed = 0;
+        int notPlain = 0;
         int notScanned = 0;
         for (int i = 0; i < _rows.Count; i++)
         {
@@ -1129,9 +1129,9 @@ public partial class MainWindow : Window
                 continue;
             }
 
-            if (row.Result!.Container == AdfContainer.Gzip)
+            if (row.Result!.Container != AdfContainer.Plain)
             {
-                compressed++;
+                notPlain++;
             }
             else
             {
@@ -1141,8 +1141,8 @@ public partial class MainWindow : Window
 
         if (infected.Count == 0)
         {
-            Frame.StatusText = compressed > 0
-                ? "Nothing to repair here: the infected images are compressed. Unpack them first."
+            Frame.StatusText = notPlain > 0
+                ? "Nothing to repair here: the infected images are compressed or extended ADF files, and only plain ADF files are changed."
                 : notScanned > 0
                     ? "Nothing to repair yet: " + Count(notScanned, "disk is", "disks are") + " not scanned. Press Scan first."
                     : "Nothing to repair: no disk in the list has a virus or suspicious boot code.";
@@ -1172,7 +1172,7 @@ public partial class MainWindow : Window
                 + (backup
                     ? "Each old boot block is saved beside its image as <name>" + BootBlockRepairer.BackupSuffix + "."
                     : "No backup is kept (switched off in Settings): the old boot blocks cannot be brought back.")
-                + (compressed == 0 ? string.Empty : "\n\n" + Count(compressed, "compressed image is", "compressed images are") + " left alone: unpack first."),
+                + (notPlain == 0 ? string.Empty : "\n\n" + Count(notPlain, "image is", "images are") + " left alone: only plain ADF files are changed, not compressed or extended ones."),
             Items = names,
             Buttons = [word],
             Danger = !backup,
@@ -1312,9 +1312,9 @@ public partial class MainWindow : Window
             return false;
         }
 
-        if (row.Result.Container == AdfContainer.Gzip)
+        if (row.Result.Container != AdfContainer.Plain)
         {
-            whyNot = row.FileName + " is a compressed image. Unpack it to a plain .adf file first; compressed images are scanned but not changed.";
+            whyNot = row.FileName + " cannot be repaired. " + AdfImage.WhyNotChanged(row.Result.Container);
             return false;
         }
 

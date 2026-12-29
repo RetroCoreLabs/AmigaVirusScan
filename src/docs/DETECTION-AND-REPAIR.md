@@ -90,11 +90,19 @@ from its name:
 |---|---|
 | File larger than 3,604,480 bytes (twice a high density disk) | refused, not a floppy image |
 | First two bytes `1F 8B` | gzip: unpacked in memory (stops with an error past 3,604,480 bytes) |
-| First eight bytes `UAE--ADF` or `UAE-1ADF` | refused: an extended ADF holds raw track data, its first 1024 bytes are not the boot block |
+| First eight bytes `UAE--ADF` or `UAE-1ADF` | an extended ADF, for copy-protected disks: see below |
 | Fewer than 1024 bytes | refused |
 | 901,120 bytes | double density floppy (80 cylinders x 2 sides x 11 sectors x 512) |
 | 1,802,240 bytes | high density floppy (22 sectors per track) |
 | Any other size of 1024 bytes or more | scanned, with a note that the size is not a standard floppy |
+
+An *extended ADF* does not start with the boot block. It has a table of tracks, and each track is either plain
+sectors or the raw bits as they lie on the disk. In the older form, `UAE--ADF`, the table has 160 entries of two
+words: the sync word (0 means plain sectors) and the length in bytes. In `UAE-1ADF` a word gives the number of
+tracks, and each entry is twelve bytes: the type (0 plain, 1 raw), the room in bytes and the length in bits.
+`ExtendedAdf` takes the plain tracks as they are and has RetroIO decode the raw ones. If the first track can be
+read, the boot block is checked like any other. The files are checked only when every track is in the Amiga's
+normal format. The image is never changed.
 
 Opening a file is retried every 20 ms for up to 2 seconds when Windows reports a sharing
 violation (error 32) or a lock violation (error 33). A file that was just copied or written is
@@ -600,7 +608,8 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
 - It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).
 - It does not emulate the boot code. A boot block that hides its behaviour by scrambling itself is
   only caught when the database knows it.
-- It does not read extended ADF files (raw track images) or DMS archives.
+- It does not check the files of an extended ADF with tracks in a game's own format, does not repair
+  extended ADF files, and does not read DMS archives.
 - It does not rebuild a game's original boot code after a virus has overwritten it.
 
 ## 14. Sources

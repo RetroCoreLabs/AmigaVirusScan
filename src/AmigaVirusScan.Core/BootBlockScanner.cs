@@ -428,7 +428,7 @@ public sealed class BootBlockScanner
     private static string[] BuildWarnings(AdfImage image)
     {
         List<string> warnings = [];
-        if (image.Kind == AdfDiskKind.NonStandard)
+        if (image.Kind == AdfDiskKind.NonStandard && image.Container != AdfContainer.Extended)
         {
             warnings.Add(string.Format(
                 CultureInfo.InvariantCulture,
@@ -441,6 +441,15 @@ public sealed class BootBlockScanner
         if (image.Container == AdfContainer.Gzip)
         {
             warnings.Add("The image is gzip-compressed. It can be scanned, but only plain ADF files are repaired.");
+        }
+
+        if (image.Container == AdfContainer.Extended)
+        {
+            warnings.Add("This is an extended ADF, the format for copy-protected disks. "
+                + (image.TracksInOwnFormat == 0
+                    ? "All its tracks are in the Amiga's normal format."
+                    : image.TracksInOwnFormat.ToString(CultureInfo.InvariantCulture) + " of its tracks are in a format of the game's own.")
+                + " It can be scanned, but it is not repaired.");
         }
 
         return warnings.ToArray();

@@ -134,6 +134,11 @@ public sealed class DiskScanner
     /// </summary>
     public const string SwitchedOffNote = "Files were not checked: checking files is switched off.";
 
+    /// <summary>
+    /// Why the files of a copy-protected disk were not checked.
+    /// </summary>
+    public const string OwnFormatNote = "Files were not checked: this is a copy-protected disk, and part of it is in a format of the game's own. Its boot block was checked.";
+
     private readonly BootBlockScanner _boot;
     private readonly IVirusLibrary? _library;
     private readonly bool _checkFiles;
@@ -232,6 +237,12 @@ public sealed class DiskScanner
         if (_library is null || !_checkFiles)
         {
             return new DiskScanResult(image.Path, boot, secondOpinion, null, _checkFiles ? NoLibraryNote : SwitchedOffNote);
+        }
+
+        // The missing tracks read as zeros, so a file that lies on them would be checked as something it is not.
+        if (image.TracksInOwnFormat > 0)
+        {
+            return new DiskScanResult(image.Path, boot, secondOpinion, null, OwnFormatNote);
         }
 
         using IFileSystemDriver? disk = AmigaDisk.OpenFloppy(image, out string whyNot);

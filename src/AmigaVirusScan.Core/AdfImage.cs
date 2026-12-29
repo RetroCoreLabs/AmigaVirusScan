@@ -25,6 +25,11 @@ public enum AdfContainer
     /// A gzip-compressed ADF (usually named .adz or .adf.gz).
     /// </summary>
     Gzip,
+
+    /// <summary>
+    /// An extended ADF, for copy-protected disks: a table of tracks, some as raw bits. It is read, never changed.
+    /// </summary>
+    Extended,
 }
 
 /// <summary>
@@ -93,8 +98,9 @@ public sealed class AdfImage
 
     private readonly byte[] _data;
 
-    private AdfImage(string path, byte[] data, AdfContainer container)
+    private AdfImage(string path, byte[] data, AdfContainer container, int tracksInOwnFormat)
     {
+        TracksInOwnFormat = tracksInOwnFormat;
         Path = path;
         _data = data;
         Container = container;
@@ -115,6 +121,12 @@ public sealed class AdfImage
     /// How the image is stored in the file.
     /// </summary>
     public AdfContainer Container { get; }
+
+    /// <summary>
+    /// How many tracks of an extended ADF are in a format of the game's own. They read as zeros here. 0 for every
+    /// other image.
+    /// </summary>
+    public int TracksInOwnFormat { get; }
 
     /// <summary>
     /// Which kind of floppy the image holds.
@@ -151,7 +163,7 @@ public sealed class AdfImage
     /// The loaded image.
     /// </returns>
     /// <exception cref="AdfFormatException">
-    /// The file is too small, too large, or an extended ADF.
+    /// The file is too small, too large, or an extended ADF without a readable first track.
     /// </exception>
     /// <exception cref="IOException">
     /// The file could not be read.
@@ -184,7 +196,7 @@ public sealed class AdfImage
     /// The image.
     /// </returns>
     /// <exception cref="AdfFormatException">
-    /// The content is too small, too large, or an extended ADF.
+    /// The content is too small, too large, or an extended ADF without a readable first track.
     /// </exception>
     public static AdfImage FromBytes(string path, byte[] fileContent)
     {
@@ -205,11 +217,12 @@ public sealed class AdfImage
         // An "extended ADF" (made by UAE for copy-protected disks) starts with the text UAE--ADF
         // or UAE-1ADF and then holds a track table and raw track data, not plain sectors. Its
         // first 1024 bytes are NOT the boot block, so treating it as a plain ADF would both
-        // misreport it and destroy it on repair.
-        if (data.Length >= 8 && data.AsSpan(0, 8).SequenceEqual("UAE--ADF"u8) || data.Length >= 8 && data.AsSpan(0, 8).SequenceEqual("UAE-1ADF"u8))
+        // misreport it and destroy it on repair. The sectors are taken out of the tracks instead.
+        int tracksInOwnFormat = 0;
+        if (ExtendedAdf.Is(data))
         {
-            throw new AdfFormatException(
-                "This is an extended ADF (it starts with \"UAE--ADF\" or \"UAE-1ADF\"). It holds raw track data, not plain sectors, and this tool does not read that format.");
+            data = ExtendedAdf.ReadSectors(data, out tracksInOwnFormat);
+            container = AdfContainer.Extended;
         }
 
         if (data.Length < BootBlock.Size)
@@ -218,8 +231,24 @@ public sealed class AdfImage
                 $"The file holds {data.Length:N0} bytes. A disk image needs at least the 1,024 bytes of the boot block.");
         }
 
-        return new AdfImage(path, data, container);
+        return new AdfImage(path, data, container, tracksInOwnFormat);
     }
+
+    /// <summary>
+    /// Says why an image stored in this way is not changed.
+    /// </summary>
+    /// <param name="container">
+    /// How the image is stored.
+    /// </param>
+    /// <returns>
+    /// The reason; empty for a plain ADF, which can be changed.
+    /// </returns>
+    public static string WhyNotChanged(AdfContainer container) => container switch
+    {
+        AdfContainer.Plain => string.Empty,
+        AdfContainer.Gzip => "The image is gzip-compressed. Unpack it to a plain .adf file first; only plain ADF files are changed.",
+        _ => "The image is an extended ADF, the format for copy-protected disks. It is checked but never changed; only plain ADF files are.",
+    };
 
     /// <summary>
     /// Returns one 512-byte block of the image.
@@ -268,8 +297,7 @@ public sealed class AdfImage
 
         if (Container != AdfContainer.Plain)
         {
-            throw new NotSupportedException(
-                "This image is gzip-compressed. Only plain ADF files are changed; unpack it first.");
+            throw new NotSupportedException(WhyNotChanged(Container));
         }
 
         using (FileStream stream = FileOpener.Open(Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))

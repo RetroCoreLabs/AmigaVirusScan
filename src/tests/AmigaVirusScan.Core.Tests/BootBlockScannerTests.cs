@@ -177,15 +177,6 @@ public sealed class BootBlockScannerTests
     }
 
     [Test]
-    public void An_extended_ADF_is_refused()
-    {
-        byte[] extended = new byte[20000];
-        "UAE-1ADF"u8.CopyTo(extended);
-
-        Assert.That(() => AdfImage.FromBytes("ext.adf", extended), Throws.TypeOf<AdfFormatException>());
-    }
-
-    [Test]
     public void A_file_shorter_than_a_boot_block_is_refused()
     {
         Assert.That(() => AdfImage.FromBytes("tiny.adf", new byte[1000]), Throws.TypeOf<AdfFormatException>());
