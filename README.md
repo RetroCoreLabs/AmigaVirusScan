@@ -148,7 +148,7 @@ In the window you can also [rename and delete files](src/docs/WINDOW-PROGRAM.md#
 
 ## Status
 
-Version 0.3.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
+Version 0.3.1: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
