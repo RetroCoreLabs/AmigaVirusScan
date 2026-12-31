@@ -18,7 +18,7 @@ using Avalonia.VisualTree;
 using NUnit.Framework;
 using RetroFrame.Avalonia.Controls;
 using RetroIO.Storage.Core;
-using RetroIO.Storage.Local.Drivers;
+using RetroIO.Storage.Formats.Drivers;
 
 namespace AmigaVirusScan.Desktop.Tests;
 

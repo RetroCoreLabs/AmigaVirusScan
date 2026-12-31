@@ -12,7 +12,7 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 using RetroIO.Storage.Core;
-using RetroIO.Storage.Local.Drivers;
+using RetroIO.Storage.Formats.Drivers;
 
 namespace AmigaVirusScan.Core.Tests;
 

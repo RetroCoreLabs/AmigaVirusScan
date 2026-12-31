@@ -16,7 +16,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using RetroIO.Storage.Core;
-using RetroIO.Storage.Local.Drivers;
+using RetroIO.Storage.Formats.Drivers;
 
 namespace AmigaVirusScan.Core.Tests;
 

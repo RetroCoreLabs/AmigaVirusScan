@@ -25,7 +25,7 @@
     <PackageVersion Include="RetroCore.CPU.MC68K" Version="0.1.0-local.*" />
     <PackageVersion Include="RetroCore.SystemBus" Version="0.1.0-local.*" />
     <PackageVersion Include="RetroFrame.Storage" Version="0.1.0-local.*" />
-    <PackageVersion Include="RetroIO.Storage.Local" Version="0.1.0-local.*" />
+    <PackageVersion Include="RetroIO.Storage.Formats" Version="0.1.0-local.*" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageVersion Include="NUnit" Version="4.5.1" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.5.0" />

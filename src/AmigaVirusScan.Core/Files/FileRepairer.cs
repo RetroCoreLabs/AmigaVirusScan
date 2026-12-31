@@ -11,7 +11,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using RetroIO.Storage.Core;
-using RetroIO.Storage.Local.Drivers;
+using RetroIO.Storage.Formats.Drivers;
 
 namespace AmigaVirusScan.Core;
 

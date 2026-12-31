@@ -28,7 +28,7 @@
   <ItemGroup>
     <PackageReference Include="RetroCore.CPU.MC68K" />
     <PackageReference Include="RetroCore.SystemBus" />
-    <PackageReference Include="RetroIO.Storage.Local" />
+    <PackageReference Include="RetroIO.Storage.Formats" />
   </ItemGroup>
 
   <ItemGroup>

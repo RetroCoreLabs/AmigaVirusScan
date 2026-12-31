@@ -11,7 +11,7 @@ using System.IO;
 using System.Text.Json;
 using AmigaVirusScan.Core;
 using NUnit.Framework;
-using RetroIO.Storage.Local.Drivers;
+using RetroIO.Storage.Formats.Drivers;
 
 namespace AmigaVirusScan.Cli.Tests;
 

@@ -8,7 +8,7 @@
 using System;
 using System.Buffers.Binary;
 using RetroIO.Storage.Core;
-using RetroIO.Storage.Local.Images;
+using RetroIO.Storage.Formats.Images;
 
 namespace AmigaVirusScan.Core;
 

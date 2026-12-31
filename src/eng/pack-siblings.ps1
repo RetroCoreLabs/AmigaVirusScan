@@ -33,7 +33,7 @@ $projects = @(
     'RetroFrame/src/RetroFrame.slnx',
     'RetroIO/src/RetroIO.Storage.Core/src/RetroIO.Storage.Core.csproj',
     'RetroIO/src/RetroIO.Storage.Utilities/src/RetroIO.Storage.Utilities.csproj',
-    'RetroIO/src/RetroIO.Storage.Local/src/RetroIO.Storage.Local.csproj',
+    'RetroIO/src/RetroIO.Storage.Formats/src/RetroIO.Storage.Formats.csproj',
     'RetroCore/src/Core/RetroCore.Abstractions/src/RetroCore.Abstractions.csproj',
     'RetroCore/src/Core/RetroCore.Common/src/RetroCore.Common.csproj',
     'RetroCore/src/Debugger/RetroCore.Debugger.Abstractions/src/RetroCore.Debugger.Abstractions.csproj',
