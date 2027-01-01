@@ -443,6 +443,12 @@ public sealed class BootBlockScanner
             warnings.Add("The image is gzip-compressed. It can be scanned, but only plain ADF files are repaired.");
         }
 
+        if (image.Container == AdfContainer.Dms)
+        {
+            warnings.Add("The image is a packed floppy (.dms). It can be scanned, but only plain ADF files are repaired."
+                + (image.Missing.Length == 0 ? string.Empty : " The file does not hold the whole floppy: " + image.Missing));
+        }
+
         if (image.Container == AdfContainer.Extended)
         {
             warnings.Add("This is an extended ADF, the format for copy-protected disks. "

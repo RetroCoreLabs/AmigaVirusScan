@@ -45,7 +45,11 @@ with its virus:
 - Files *scrambled by the Saddam virus* cannot be read on an Amiga without the virus. The program
   unscrambles them in memory to check them; a repair puts them right on the floppy too. Such a file, and the
   disk it is on, is amber even when no virus is found in it.
-- A virus inside a packed file (`.dms`, PowerPacker, ...) is not found. LhA and LZX archives are opened: see below.
+- A file can be damaged on the disk and still be read, with blocks of another file in it. It is checked, and shown in amber as
+  *damaged*: a virus that lay in the lost part is not found. It gets no repair.
+- A file packed by PowerPacker is unpacked in memory and checked. Packed floppies (`.dms`) are added and scanned like other
+  disks, and never changed. Both are new after version 0.4.0. LhA and LZX archives are opened: see below.
+- A virus inside a file that is packed in another way is not found.
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.
 
@@ -266,7 +270,7 @@ The server listens on this computer only and has no login, so any program runnin
 
 ## What it does not do
 
-It does not unpack packed files other than LhA and LZX archives, does not change archives, and cannot repair every infected one. Hard disk partitions with another file system
+It does not unpack files packed in another way than LhA, LZX, DMS and PowerPacker, does not change those, and cannot repair every infected one. Hard disk partitions with another file system
 than AmigaDOS's own (PFS, SFS) are not checked. Compressed images (`.adz`,
-`.adf.gz`) are scanned but not repaired; unpack them first. Files on a disk can be
+`.adf.gz`, `.dms`) are scanned but not repaired; unpack them first. Files on a disk can be
 renamed and deleted, but not added or edited.

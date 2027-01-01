@@ -266,6 +266,8 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
                 + "Disk  : " + Disk!.Path + "\n";
             return File.IsFolder ? text : text + "Size  : " + File.Size.ToString("N0", CultureInfo.InvariantCulture) + " bytes\n"
                 + (File.IsScrambled ? "\nThe Saddam virus has scrambled this file on the disk. It was unscrambled in memory and then checked. An Amiga without the virus cannot read it.\n" : string.Empty)
+                + (File.Damage.Length > 0 ? "\n" + DamageText(File) + "\n" : string.Empty)
+                + (File.IsUnpacked ? "\nThe file is packed by PowerPacker. It was unpacked in memory, and what came out was checked.\n" : string.Empty)
                 + (File.State == ScannedFileState.Packed ? "\nThe file is packed and cannot be opened. A virus inside it is not found.\n" : string.Empty)
                 + InsideText(File);
         }
@@ -276,7 +278,11 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
     // For what is in an archive on the disk, or in a disk image kept there as a file.
     private static string InsideText(ScannedFile file)
         => (file.IsOpened ? "\nThis file was opened, and the files in it were checked too.\n" : string.Empty)
-            + (file.IsInside && file.State == ScannedFileState.Infected ? "\nIt lies in an archive or in a disk image. What is in those is only read, never repaired.\n" : string.Empty);
+            + (file.IsUnpacked && file.State == ScannedFileState.Infected ? "\nA packed file is only read, never repaired.\n" : string.Empty)
+            + (file.IsInside && !file.IsUnpacked && file.State == ScannedFileState.Infected ? "\nIt lies in an archive or in a disk image. What is in those is only read, never repaired.\n" : string.Empty);
+
+    private static string DamageText(ScannedFile file)
+        => "It was checked, but it is not the file it once was: " + DiskReport.Visible(file.Damage).TrimEnd('.') + ". A virus in the lost part is not found.";
 
     // The outermost folder that was added and holds this one.
     private static string HomeOf(string folder, IReadOnlyList<string> added)
@@ -431,21 +437,22 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
         _files = file.IsOpened ? new List<ScannedFile>() : null,
         File = file,
         Note = NoteOf(file),
-        IsGood = file.State == ScannedFileState.NoVirus && !file.IsScrambled,
-        IsWarning = file.State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || (file.IsScrambled && file.State != ScannedFileState.Infected),
+        IsGood = file.State == ScannedFileState.NoVirus && !file.IsScrambled && file.Damage.Length == 0,
+        IsWarning = file.State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || ((file.IsScrambled || file.Damage.Length > 0) && file.State != ScannedFileState.Infected),
         IsFault = file.State == ScannedFileState.Infected,
     };
 
     private static string NoteOf(ScannedFile file)
     {
         string scrambled = file.IsScrambled ? "scrambled by the Saddam virus; " : string.Empty;
+        scrambled += file.Damage.Length > 0 ? "damaged; " : string.Empty;
         return file.State switch
         {
             ScannedFileState.Infected => scrambled + file.Detail,
             ScannedFileState.NotChecked => "not checked: " + DiskReport.Visible(file.Detail),
             ScannedFileState.Packed => scrambled + "packed, not looked inside",
             ScannedFileState.Suspicious => "suspicious boot block: " + file.Detail,
-            _ => file.IsScrambled ? scrambled + "no virus found in it" : string.Empty,
+            _ => scrambled.Length > 0 ? scrambled + "no virus found in it" : string.Empty,
         };
     }
 
@@ -457,7 +464,7 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
         for (int i = 0; i < _files!.Count; i++)
         {
             infected += _files[i].State == ScannedFileState.Infected ? 1 : 0;
-            doubtful += _files[i].State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || _files[i].IsScrambled ? 1 : 0;
+            doubtful += _files[i].State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || _files[i].IsScrambled || _files[i].Damage.Length > 0 ? 1 : 0;
         }
 
         Note = infected == 0 || IsFault ? Note : Count(infected, "infected file", "infected files");

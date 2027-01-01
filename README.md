@@ -82,6 +82,7 @@ images on a PC, a whole collection at once, without starting any of them.
 
 - **Check a whole collection** - point it at a folder of `.adf`, `.hdf`, `.lha` and `.lzx` files and get one verdict for each disk.
 - **Check LhA and LZX archives** - every file in a `.lha` or `.lzx` file is checked without unpacking it to the PC first, also what is in the disk images and archives inside it.
+- **Check packed floppies and files** - `.dms` floppies, and files packed by PowerPacker. New after version 0.4.0, and in the next one.
 - **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
 - **Look at the files and get them out** - open a disk in the window, read a file as text or hex, and copy files, folders or the whole disk to the PC.
 - **Rename and delete files** - on floppy and hard disk images, from the list of an opened disk.
@@ -158,12 +159,13 @@ Version 0.4.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
 - A collection of 1,219 floppy images with 32,775 readable files is checked in 10 to 20 seconds. Ten
   infected files were found on five of the disks.
 - A collection of 5,484 WHDLoad archives (`.lha` and `.lzx`, 6 GB) with 423,950 files was checked. One archive had
-  infected files. 68 files could not be read, because they lie on damaged floppy images.
+  infected files. 68 files could not be read, because they lie on damaged floppy images. 16,911 files packed by PowerPacker were
+  unpacked and checked too; 28,406 files packed in other ways were not.
 - In a research collection of Amiga viruses, 1,214 infected files were recognised under 258 names.
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 326 automatic tests on Windows: 206 for the scanner, 28 for the command line, 92 for the window. They run on Linux
+- 338 automatic tests on Windows: 218 for the scanner, 28 for the command line, 92 for the window. They run on Linux
   and the Mac too, apart from the few that are about one system.
 
 ## How this code was written
@@ -246,7 +248,8 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 
 - **Not every infected file can be repaired.** Some are cut short or damaged. They are named and stay as they are.
 - **Archives are only read.** An infected file in a `.lha` or `.lzx` is named, and the archive stays as it is.
-- **Other packed files** (`.dms`, PowerPacker) are not unpacked, so a virus inside one is not found.
+- **Files packed in another way** (Rob Northen, Imploder, XPK, or with a password) are not unpacked, so a virus inside one is not
+  found. Version 0.4.0 does not open `.dms` and PowerPacker files either.
 - **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.
 - **Extended ADF files** (copies of copy-protected disks) have their boot block checked, and their files only when

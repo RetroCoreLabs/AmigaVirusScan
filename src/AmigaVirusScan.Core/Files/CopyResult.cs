@@ -33,4 +33,10 @@ namespace AmigaVirusScan.Core;
 /// <param name="WasStopped">
 /// True when it was stopped before the end.
 /// </param>
-public sealed record CopyResult(int Files, long Bytes, int Scrambled, IReadOnlyList<CopyItem> Renamed, int LeftOut, IReadOnlyList<string> Problems, bool WasStopped);
+public sealed record CopyResult(int Files, long Bytes, int Scrambled, IReadOnlyList<CopyItem> Renamed, int LeftOut, IReadOnlyList<string> Problems, bool WasStopped)
+{
+    /// <summary>
+    /// Each file that was copied although the disk is damaged there, with what is wrong with it.
+    /// </summary>
+    public IReadOnlyList<string> Damaged { get; init; } = [];
+}

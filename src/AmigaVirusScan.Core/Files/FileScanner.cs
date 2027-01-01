@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using RetroIO.Storage.Core;
+using RetroIO.Storage.Formats.Images;
 
 namespace AmigaVirusScan.Core;
 
@@ -33,7 +34,7 @@ public readonly record struct InfectedFile(string Path, long Size, FileCheck Che
 
     /// <summary>
     /// <see langword="true"/> when it cannot be repaired where it is: it lies in an archive or in a disk image
-    /// that is itself a file on the disk, or it is such a disk image.
+    /// that is itself a file on the disk, it is such a disk image, or it is packed by PowerPacker.
     /// </summary>
     public bool IsInside { get; init; }
 }
@@ -75,6 +76,17 @@ public sealed record FileScanResult(int FilesChecked, IReadOnlyList<InfectedFile
     /// How many archives and disk images among the files were opened and looked through.
     /// </summary>
     public int Opened { get; init; }
+
+    /// <summary>
+    /// How many of the checked files are packed by PowerPacker and were unpacked in memory to be checked.
+    /// </summary>
+    public int Unpacked { get; init; }
+
+    /// <summary>
+    /// The checked files whose contents are damaged on the disk, each with what is wrong. A virus that lay in
+    /// the lost part is not found.
+    /// </summary>
+    public IReadOnlyList<string> Damaged { get; init; } = [];
 }
 
 /// <summary>
@@ -149,6 +161,8 @@ public static class FileScanner
             Scrambled = found.Scrambled,
             Suspicious = found.Suspicious,
             Opened = found.Opened,
+            Unpacked = found.Unpacked,
+            Damaged = found.Damaged,
         };
     }
 
@@ -163,6 +177,8 @@ public static class FileScanner
         public int Scrambled;
         public int Suspicious;
         public int Opened;
+        public int Unpacked;
+        public readonly List<string> Damaged = [];
 
         public void AddDamage(string path, string damage)
         {
@@ -276,7 +292,22 @@ public static class FileScanner
                     }
 
                     byte[] content = ReadFile(disk, unscrambled, onDisk, out bool wasScrambled);
+                    string damage = AmigaDisk.DamageOfFile(wasScrambled ? unscrambled! : disk, onDisk);
+                    if (damage.Length > 0)
+                    {
+                        found.Damaged.Add(path + ": " + damage);
+                    }
+
+                    int size = content.Length;
                     FileCheck check = library.CheckFile(content);
+                    bool unpacked = inside is not null && !check.IsVirus && TryUnpack(ref content, library.LargestFile);
+                    if (unpacked)
+                    {
+                        // What came out is looked at from here on. It can be a disk image or an archive too.
+                        check = library.CheckFile(content);
+                        found.Unpacked++;
+                    }
+
                     found.Files++;
                     if (wasScrambled)
                     {
@@ -307,19 +338,27 @@ public static class FileScanner
                     {
                         state = ScannedFileState.Infected;
                         detail = check.Name;
-                        found.Infected.Add(new InfectedFile(path, content.Length, check) { IsInside = isInside || check.Kind == AmigaFileKind.BootBlockVirus });
+                        found.Infected.Add(new InfectedFile(path, size, check) { IsInside = isInside || unpacked || check.Kind == AmigaFileKind.BootBlockVirus });
                     }
-                    else if (held is null && IsPacked(content))
+                    else if (held is null && floppy is null && IsPacked(content))
                     {
                         state = ScannedFileState.Packed;
                         found.Packed++;
                     }
 
-                    all.Add(new ScannedFile(path, content.Length, state, detail)
+                    if (floppy is { Missing.Length: > 0 })
+                    {
+                        damage = "it does not hold the whole floppy, so the files in it were not checked: " + floppy.Missing;
+                        notChecked.Add(path + ": " + damage);
+                    }
+
+                    all.Add(new ScannedFile(path, size, state, detail)
                     {
                         IsScrambled = wasScrambled,
-                        IsInside = isInside || check.Kind == AmigaFileKind.BootBlockVirus,
+                        IsInside = isInside || (unpacked && check.IsVirus) || check.Kind == AmigaFileKind.BootBlockVirus,
                         IsOpened = held is not null,
+                        IsUnpacked = unpacked,
+                        Damage = damage,
                     });
                     if (held is not null)
                     {
@@ -337,10 +376,35 @@ public static class FileScanner
         }
     }
 
+    // Takes what is in a file packed by PowerPacker. One that only starts like that stays what it is.
+    private static bool TryUnpack(ref byte[] content, int largest)
+    {
+        if (!PowerPackerFile.IsPacked(content))
+        {
+            return false;
+        }
+
+        try
+        {
+            byte[] plain = PowerPackerFile.Unpack(content);
+            if (plain.Length > largest)
+            {
+                return false;
+            }
+
+            content = plain;
+            return true;
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+    }
+
     // The file as a floppy, or null when it is none.
     private static AdfImage? FloppyIn(string path, byte[] content)
     {
-        if (!AmigaDisk.HasFloppySize(content.Length) && !(content.Length > 2 && content[0] == 0x1F && content[1] == 0x8B && ImageFiles.HasImageEnding(path)))
+        if (!AmigaDisk.HasFloppySize(content.Length) && !content.AsSpan().StartsWith("DMS!"u8) && !(content.Length > 2 && content[0] == 0x1F && content[1] == 0x8B && ImageFiles.HasImageEnding(path)))
         {
             return null;
         }
@@ -358,7 +422,8 @@ public static class FileScanner
     }
 
     // Null when there is no AmigaDOS file system on it, as on many games. Its boot block is judged all the same.
-    private static IFileSystemDriver? OpenFloppy(AdfImage image) => AmigaDisk.OpenFloppy(image, out _);
+    // Nor when a part of it is missing: the files that lie there would be checked as zeros.
+    private static IFileSystemDriver? OpenFloppy(AdfImage image) => image.Missing.Length > 0 ? null : AmigaDisk.OpenFloppy(image, out _);
 
     // Null when it only starts like an archive; it is then counted as a packed file that was not opened.
     private static IFileSystemDriver? OpenArchive(byte[] content, string path, Findings found)
@@ -419,7 +484,7 @@ public static class FileScanner
 
     /// <summary>
     /// Tells whether a file is packed in one of the ways that show at its start: LhA and LZX archives,
-    /// PowerPacker data, and DMS and gzip files.
+    /// DMS, ZIP and gzip files, and data packed by PowerPacker (with a password too), Rob Northen's packer, Imploder and XPK.
     /// </summary>
     /// <param name="content">
     /// The file.
@@ -436,6 +501,10 @@ public static class FileScanner
 
         return content.Slice(2, 3).SequenceEqual("-lh"u8) && content[6] == (byte)'-'
             || content.StartsWith("PP20"u8)
+            || content.StartsWith("PX20"u8) // PowerPacker with a password
+            || content.StartsWith("RNC"u8) && content[3] is 1 or 2 // Rob Northen: the fourth byte is the method, 0 for not packed
+            || content.StartsWith("IMP!"u8)
+            || content.StartsWith("XPKF"u8)
             || content.StartsWith("LZX"u8)
             || content.StartsWith("DMS!"u8)
             || content.StartsWith("PK\x03\x04"u8)

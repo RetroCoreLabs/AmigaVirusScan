@@ -323,6 +323,12 @@ public static class FileRepairer
                 return PlanDelete(disk, tracks, found, new FileRepairItem(path, names, FileRepairStep.Delete, string.Empty) { Fingerprint = fingerprint });
             }
 
+            // Some of its blocks may be those of another file, and a changed file is written anew.
+            if (AmigaDisk.DamageOfFile(disk, path) is { Length: > 0 } damage)
+            {
+                return Left(path, names, char.ToUpperInvariant(damage[0]) + damage[1..].TrimEnd('.') + ".");
+            }
+
             FileRepair repair = library.RepairFile(content);
             if (repair.Content is null)
             {

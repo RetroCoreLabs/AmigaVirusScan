@@ -16,4 +16,10 @@ namespace AmigaVirusScan.Core;
 /// <param name="WasScrambled">
 /// True when the Saddam virus had scrambled the file; <paramref name="Bytes"/> is what it was before.
 /// </param>
-public sealed record DiskContent(byte[] Bytes, bool WasScrambled);
+public sealed record DiskContent(byte[] Bytes, bool WasScrambled)
+{
+    /// <summary>
+    /// What is wrong with the contents, when the disk is damaged at this file; empty when nothing wrong is known.
+    /// </summary>
+    public string Damage { get; init; } = string.Empty;
+}

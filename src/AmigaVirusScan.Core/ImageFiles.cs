@@ -23,10 +23,11 @@ public static class ImageFiles
 {
     /// <summary>
     /// The file name endings taken as disk images in a folder. <c>.afd</c> is a common misspelling
-    /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images; <c>.hdf</c> is a hard disk.
+    /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images; <c>.hdf</c> is a hard disk,
+    /// and <c>.dms</c> a packed floppy.
     /// <c>.lha</c>, <c>.lzh</c> and <c>.lzx</c> are archives.
     /// </summary>
-    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz", ".hdf", ".lha", ".lzh", ".lzx"];
+    private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz", ".hdf", ".dms", ".lha", ".lzh", ".lzx"];
 
     /// <summary>
     /// Tells whether a file name ends like a disk image or an archive.
@@ -35,8 +36,8 @@ public static class ImageFiles
     /// The file name or path.
     /// </param>
     /// <returns>
-    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c>, <c>.adf.gz</c>, <c>.hdf</c>, <c>.lha</c>, <c>.lzh</c> and
-    /// <c>.lzx</c>, in any letter case.
+    /// True for <c>.adf</c>, <c>.adz</c>, <c>.afd</c>, <c>.adf.gz</c>, <c>.hdf</c>, <c>.dms</c>, <c>.lha</c>,
+    /// <c>.lzh</c> and <c>.lzx</c>, in any letter case.
     /// </returns>
     public static bool HasImageEnding(string path)
     {

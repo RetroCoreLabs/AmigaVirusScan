@@ -148,6 +148,7 @@ public sealed class DiskCopy
         int files = 0;
         int scrambled = 0;
         List<CopyItem> renamed = [];
+        List<string> damaged = [];
         int leftOut = 0;
         long bytes = 0;
         int number = 0;
@@ -181,6 +182,11 @@ public sealed class DiskCopy
                 files++;
                 bytes += content.Bytes.Length;
                 scrambled += content.WasScrambled ? 1 : 0;
+                if (content.Damage.Length > 0)
+                {
+                    damaged.Add(item.Source.Path + ": " + content.Damage);
+                }
+
                 AddRenamed(item, renamed);
             }
             catch (Exception error) when (FileScanner.IsDiskError(error) || error is UnauthorizedAccessException)
@@ -205,7 +211,7 @@ public sealed class DiskCopy
             }
         }
 
-        return new CopyResult(files, bytes, scrambled, renamed, leftOut, problems, stop.IsCancellationRequested);
+        return new CopyResult(files, bytes, scrambled, renamed, leftOut, problems, stop.IsCancellationRequested) { Damaged = damaged };
     }
 
     private static void AddRenamed(CopyItem item, List<CopyItem> renamed)

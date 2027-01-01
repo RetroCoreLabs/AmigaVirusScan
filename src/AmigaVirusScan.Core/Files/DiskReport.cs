@@ -134,6 +134,7 @@ public static class DiskReport
         FileScanResult files = result.Files;
         output.WriteLine(Indent + "Files       : " + Count(files.FilesChecked, "file", "files") + " checked, "
             + (files.Infected.Count == 0 ? "no virus found" : Count(files.Infected.Count, "file has", "files have") + " a virus")
+            + (files.Damaged.Count == 0 ? string.Empty : ", " + files.Damaged.Count.ToString("N0", CultureInfo.InvariantCulture) + " damaged")
             + (files.NotChecked.Count == 0 ? string.Empty : ", " + files.NotChecked.Count.ToString("N0", CultureInfo.InvariantCulture) + " not checked"));
 
         for (int i = 0; i < files.Infected.Count; i++)
@@ -165,26 +166,23 @@ public static class DiskReport
             WriteScrambled(output, files);
         }
 
-        int shown = Math.Min(files.NotChecked.Count, MostNotChecked);
-        for (int i = 0; i < shown; i++)
-        {
-            output.WriteLine(Indent + "Not checked : " + Visible(files.NotChecked[i]));
-        }
-
-        if (shown < files.NotChecked.Count)
-        {
-            output.WriteLine(Indent + "Not checked : ... and " + (files.NotChecked.Count - shown).ToString("N0", CultureInfo.InvariantCulture) + " more");
-        }
+        WriteSome(output, "Damaged     : ", files.Damaged);
+        WriteSome(output, "Not checked : ", files.NotChecked);
 
         if (files.Opened > 0)
         {
             output.WriteLine(Indent + "Opened      : " + Count(files.Opened, "archive or disk image", "archives and disk images") + " among the files; what is in them was checked too");
         }
 
+        if (files.Unpacked > 0)
+        {
+            output.WriteLine(Indent + "Unpacked    : " + Count(files.Unpacked, "file is", "files are") + " packed by PowerPacker; unpacked in memory and checked");
+        }
+
         if (files.Packed > 0)
         {
             output.WriteLine(Indent + "Note        : " + Count(files.Packed, "file is packed", "files are packed")
-                + " (PowerPacker, DMS, ...) and cannot be opened. A virus inside a packed file is not found.");
+                + " in a way that cannot be opened. A virus inside a packed file is not found.");
         }
     }
 
@@ -280,6 +278,20 @@ public static class DiskReport
         for (int i = 0; i < pages.Count; i++)
         {
             output.WriteLine(Indent + "Read about  : " + pages[i].Virus + ": " + pages[i].Address + (pages[i].IsOwnPage ? string.Empty : " (index)"));
+        }
+    }
+
+    private static void WriteSome(TextWriter output, string heading, IReadOnlyList<string> lines)
+    {
+        int shown = Math.Min(lines.Count, MostNotChecked);
+        for (int i = 0; i < shown; i++)
+        {
+            output.WriteLine(Indent + heading + Visible(lines[i]));
+        }
+
+        if (shown < lines.Count)
+        {
+            output.WriteLine(Indent + heading + "... and " + (lines.Count - shown).ToString("N0", CultureInfo.InvariantCulture) + " more");
         }
     }
 

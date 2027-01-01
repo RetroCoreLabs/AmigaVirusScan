@@ -701,6 +701,11 @@ internal sealed partial class DiskPage : UserControl
             FileNote.Text += ". Scrambled by the Saddam virus; shown as it was before";
         }
 
+        if (content.Damage.Length > 0)
+        {
+            FileNote.Text += ". Not the file it once was: " + DiskReport.Visible(content.Damage);
+        }
+
         ShowContent();
     }
 

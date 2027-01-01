@@ -8,6 +8,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using RetroIO.Storage.Formats.Images;
 
 namespace AmigaVirusScan.Core;
 
@@ -30,6 +31,11 @@ public enum AdfContainer
     /// An extended ADF, for copy-protected disks: a table of tracks, some as raw bits. It is read, never changed.
     /// </summary>
     Extended,
+
+    /// <summary>
+    /// A floppy packed by the Disk Masher System (.dms). It is read, never changed.
+    /// </summary>
+    Dms,
 }
 
 /// <summary>
@@ -98,8 +104,9 @@ public sealed class AdfImage
 
     private readonly byte[] _data;
 
-    private AdfImage(string path, byte[] data, AdfContainer container, int tracksInOwnFormat)
+    private AdfImage(string path, byte[] data, AdfContainer container, int tracksInOwnFormat, string missing)
     {
+        Missing = missing;
         TracksInOwnFormat = tracksInOwnFormat;
         Path = path;
         _data = data;
@@ -127,6 +134,12 @@ public sealed class AdfImage
     /// other image.
     /// </summary>
     public int TracksInOwnFormat { get; }
+
+    /// <summary>
+    /// What of the floppy could not be read from a packed .dms file, in one line; those places are zeros here. Empty
+    /// when the whole floppy is there, and for every other image.
+    /// </summary>
+    public string Missing { get; }
 
     /// <summary>
     /// Which kind of floppy the image holds.
@@ -157,7 +170,7 @@ public sealed class AdfImage
     /// Loads a disk image from a file.
     /// </summary>
     /// <param name="path">
-    /// The image file: a plain ADF or a gzip-compressed one.
+    /// The image file: a plain ADF, a gzip-compressed one, or a packed one (.dms).
     /// </param>
     /// <returns>
     /// The loaded image.
@@ -222,6 +235,13 @@ public sealed class AdfImage
             container = AdfContainer.Gzip;
         }
 
+        string missing = string.Empty;
+        if (data.AsSpan().StartsWith("DMS!"u8))
+        {
+            data = UnpackDms(data, out missing);
+            container = AdfContainer.Dms;
+        }
+
         // An "extended ADF" (made by UAE for copy-protected disks) starts with the text UAE--ADF
         // or UAE-1ADF and then holds a track table and raw track data, not plain sectors. Its
         // first 1024 bytes are NOT the boot block, so treating it as a plain ADF would both
@@ -239,7 +259,7 @@ public sealed class AdfImage
                 $"The file holds {data.Length:N0} bytes. A disk image needs at least the 1,024 bytes of the boot block.");
         }
 
-        return new AdfImage(path, data, container, tracksInOwnFormat);
+        return new AdfImage(path, data, container, tracksInOwnFormat, missing);
     }
 
     // An archive is not a disk. Taken for one, its first 1024 bytes would be judged as a boot block, and a repair
@@ -265,6 +285,7 @@ public sealed class AdfImage
     {
         AdfContainer.Plain => string.Empty,
         AdfContainer.Gzip => "The image is gzip-compressed. Unpack it to a plain .adf file first; only plain ADF files are changed.",
+        AdfContainer.Dms => "The image is a packed floppy (.dms). Unpack it to a plain .adf file first; only plain ADF files are changed.",
         _ => "The image is an extended ADF, the format for copy-protected disks. It is checked but never changed; only plain ADF files are.",
     };
 
@@ -344,6 +365,26 @@ public sealed class AdfImage
         }
 
         newBootBlock.CopyTo(_data.AsSpan(0, BootBlock.Size));
+    }
+
+    // A floppy that is not whole is still worth a look: the boot block is in the first cylinder.
+    private static byte[] UnpackDms(byte[] packed, out string missing)
+    {
+        DmsImage floppy;
+        try
+        {
+            floppy = DmsImage.Unpack(packed);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new AdfFormatException(error.Message + ".");
+        }
+
+        string[] damage = floppy.Damage;
+        missing = damage.Length == 0 ? string.Empty : damage[0]
+            + (damage.Length == 1 ? "." : " (and " + (damage.Length - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + " more).");
+        return floppy.HasCylinder(0) ? floppy.Sectors
+            : throw new AdfFormatException("This .dms file does not hold the start of the floppy, so there is no boot block to check. " + missing);
     }
 
     /// <summary>

@@ -89,6 +89,7 @@ from its name:
 | Test | Result |
 |---|---|
 | File larger than 3,604,480 bytes (twice a high density disk) | refused, not a floppy image |
+| First four bytes `DMS!` | a packed floppy: unpacked in memory by RetroIO, which compares every cylinder with its checksums. When a cylinder is missing or damaged, only the boot block is judged |
 | First two bytes `1F 8B` | gzip: unpacked in memory (stops with an error past 3,604,480 bytes) |
 | First eight bytes `UAE--ADF` or `UAE-1ADF` | an extended ADF, for copy-protected disks: see below |
 | Fewer than 1024 bytes | refused |
@@ -544,6 +545,14 @@ copy in memory and keeps a block only when all its long words then add up to 0, 
 good block. A file that cannot be read from the disk is then read from that copy, checked, and
 reported as scrambled. This is done for floppies, not for hard disk images.
 
+**Files packed by PowerPacker.** A file that starts with `PP20` is unpacked in memory and both are checked, the packed file and what
+was in it. What was in it can be an archive or a disk image too. The format has no checksum: a file that does not come out right to
+the last bit is counted as packed and not opened. An infected one is named and not repaired.
+
+**Damaged files.** In the Old File System every data block has the number of the file it belongs to, and its place in that file. When
+a block of a file belongs to another one or stands in the wrong place, the file is checked as it is and reported as damaged. The
+Fast File System has no such numbers, so there it cannot be seen.
+
 **Archives and disk images among the files.** A file that starts like an LhA or LZX archive is opened, and so is one with the
 size of a floppy: 80 to 84 whole cylinders of double density, or 1,802,240 bytes. The size decides, because
 installed games call their floppies `Disk.1` and the like. The boot block of such an image is judged as in the
@@ -608,7 +617,8 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
 - The harmless EICAR test file is reported, from a floppy image as well.
 - A collection of 1,219 floppy images: 857 have an AmigaDOS file system, with 32,775 files that could
   be read. 126 files and places in folders could not: their blocks are damaged, or do not fit the size of the file. It
-  took ten seconds. Ten files on five disks were named: Saddam (five times, posing as
+  took ten seconds. 51 files have blocks of another file in them, or blocks out of place: they are checked, and reported as
+  damaged. Ten files on five disks were named: Saddam (five times, posing as
   `l/Disk-Validator`), Butonic (four times, as a file with an invisible name) and BGS9 (once).
 - In another collection, nine floppies with the Saddam virus held 115 scrambled files. All of them came
   out right after unscrambling, and no further virus was in them.
@@ -616,10 +626,11 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   were checked, those in 644 archives and floppy images inside included. One archive had two infected files. 68 entries in
   32 archives could not be read, because their floppy image is damaged. For the 5,138 LhA archives with nothing to open
   inside, the number of files was compared with the headers in the archive: it was the same for all, apart from one empty
-  folder with a comment.
+  folder with a comment. 16,911 of the files are packed by PowerPacker. What was in them was checked, and no virus was found in
+  it. Another 28,406 are packed in ways that are not opened, most of them by Rob Northen's packer.
 - The reader of the floppies was compared with another one, amitools 0.11.0, on 1,432 images. 58,824 files have the same
   contents in both, and none has different contents. Another 48 are read here and refused by amitools; in most of them a
-  data block belongs to another file. Those are checked for viruses, but the report does not call them damaged.
+  data block belongs to another file. Those are checked for viruses and reported as damaged.
 - A research collection of Amiga viruses, "Amiga Virus Collection Research" on archive.org
   (`amiga_virus_collection_research.7z`), holds 2,447 files, those inside its `.lha` archives
   included. The library named 1,214 as infected: 633 link, 324 file and 257 data viruses, under 258
@@ -680,13 +691,14 @@ the repair was broken by it. On three infected floppies the start-up script and 
 
 - It cannot repair every infected file (section 12.6).
 - It does not change archives: an infected file in one is only named.
-- It does not unpack packed files other than LhA and LZX archives (DMS, PowerPacker), so a virus inside one is not found.
-  The report says how many packed files there were.
+- It does not unpack files packed in another way than LhA, LZX, DMS and PowerPacker (Rob Northen, Imploder, XPK, or with a
+  password), nor programs that unpack themselves, so a virus inside one is not found.
+  The report says how many such packed files there were. It cannot tell which programs unpack themselves.
 - It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).
 - It does not emulate the boot code. A boot block that hides its behaviour by scrambling itself is
   only caught when the database knows it.
-- It does not check the files of an extended ADF with tracks in a game's own format, does not repair
-  extended ADF files, and does not read DMS archives.
+- It does not check the files of an extended ADF with tracks in a game's own format, and does not repair
+  extended ADF and DMS files.
 - It does not rebuild a game's original boot code after a virus has overwritten it.
 
 ## 14. Sources

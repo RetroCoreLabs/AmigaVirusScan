@@ -32,11 +32,17 @@ checked.
 | `--json` | prints the results as JSON |
 
 A named file is scanned whatever its extension. In a folder, files ending in `.adf`, `.adz`,
-`.afd`, `.adf.gz`, `.hdf`, `.lha`, `.lzh` and `.lzx` are scanned.
+`.afd`, `.adf.gz`, `.hdf`, `.dms`, `.lha`, `.lzh` and `.lzx` are scanned.
 
 Every file in an LhA (`.lha`, `.lzh`) or LZX archive (`.lzx`) is checked. An archive or a floppy image that is itself a file, on a disk
 or in another archive, is opened too, and the path says where the infected file is: `/Game/Disk.1/C/Dir` is the file
 `C/Dir` on the floppy image `Disk.1` in the folder `Game`. An archive is only read: `repair` leaves it alone.
+
+After version 0.4.0, packed floppies (`.dms`) are read like other floppies and never changed, and a file packed by PowerPacker is
+unpacked in memory and checked. A floppy can be split over two `.dms` files; then only the boot block in the first one is checked.
+
+Some files on a damaged floppy can be read, but have blocks of another file in them. They are checked, and listed as
+*Damaged*: a virus that lay in the lost part is not found. In the JSON output they are in `damaged`.
 
 Two files in one folder can have the same name on a damaged or badly written disk. Both are checked. The second one is
 shown with a number, `/Notes{882}`, the block on the disk where it starts.
@@ -220,6 +226,6 @@ if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 
 ## What it does not do
 
-It does not look inside packed files other than LhA and LZX archives, and changes no archive. It does not repair compressed images, and not every infected file can be
+It does not look inside files packed in another way than LhA, LZX, DMS and PowerPacker, and changes none of them. It does not repair compressed images, and not every infected file can be
 repaired. What a repair can and cannot bring back is in
 [How detection and repair work](DETECTION-AND-REPAIR.md#what-a-repair-gives-back-and-what-it-cannot).

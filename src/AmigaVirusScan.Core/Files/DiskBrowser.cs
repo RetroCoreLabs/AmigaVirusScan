@@ -106,6 +106,11 @@ public sealed class DiskBrowser : IDisposable
             throw new AdfFormatException("The files on this disk cannot be listed: it is copy-protected, and part of it is in a format of the game's own.");
         }
 
+        if (image.Missing.Length > 0)
+        {
+            throw new AdfFormatException("The files on this disk cannot be listed: the .dms file does not hold the whole floppy. " + image.Missing);
+        }
+
         IFileSystemDriver floppy = AmigaDisk.OpenFloppy(image, out _)
             ?? throw new AdfFormatException("This disk has no files to list: there is no AmigaDOS file system on it. Many games start from the boot block and read the disk in their own way.");
         return new DiskBrowser(path, floppy, AmigaDisk.OpenUnscrambled(image), isHardDisk: false);
@@ -213,7 +218,7 @@ public sealed class DiskBrowser : IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             byte[] content = FileScanner.ReadFile(_disk, _unscrambled, path, out bool wasScrambled);
-            return new DiskContent(content, wasScrambled);
+            return new DiskContent(content, wasScrambled) { Damage = AmigaDisk.DamageOfFile(wasScrambled ? _unscrambled! : _disk, path) };
         }
     }
 

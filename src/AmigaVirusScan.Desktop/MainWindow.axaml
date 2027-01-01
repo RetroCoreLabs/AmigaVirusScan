@@ -202,7 +202,7 @@
                 <TextBlock Name="EmptyHint" Grid.Row="1" Classes="secondary"
                            HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="520" IsHitTestVisible="False"
-                           Text="Drop Amiga floppy (.adf) or hard disk (.hdf) images, archives (.lha, .lzx) or a folder here, or use Add files. Then press Scan."/>
+                           Text="Drop Amiga floppy (.adf) or hard disk (.hdf) images, packed floppies (.dms), archives (.lha, .lzx) or a folder here, or use Add files. Then press Scan."/>
 
                 <GridSplitter Grid.Row="2" Height="8" ResizeDirection="Rows" Background="Transparent"/>
 

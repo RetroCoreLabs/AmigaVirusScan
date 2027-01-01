@@ -737,8 +737,13 @@ public partial class MainWindow
             Frame.ErrorMessage = Count(result.Problems.Count, "file or folder", "files or folders") + " could not be copied. " + DiskReport.Visible(result.Problems[0])
                 + (result.Problems.Count == 1 ? string.Empty : " (and " + (result.Problems.Count - 1).ToString("N0", CultureInfo.InvariantCulture) + " more)");
         }
+        else if (result.Damaged.Count > 0)
+        {
+            Frame.ErrorMessage = Count(result.Damaged.Count, "copied file is", "copied files are") + " damaged. " + DiskReport.Visible(result.Damaged[0])
+                + (result.Damaged.Count == 1 ? string.Empty : " (and " + (result.Damaged.Count - 1).ToString("N0", CultureInfo.InvariantCulture) + " more)");
+        }
 
-        if (result.Problems.Count <= 1 && renamed.Count <= MostNamed)
+        if (result.Problems.Count + result.Damaged.Count <= 1 && renamed.Count <= MostNamed)
         {
             return;
         }
@@ -747,6 +752,11 @@ public partial class MainWindow
         for (int i = 0; i < result.Problems.Count; i++)
         {
             lines.Add("Not copied: " + DiskReport.Visible(result.Problems[i]));
+        }
+
+        for (int i = 0; i < result.Damaged.Count; i++)
+        {
+            lines.Add("Copied, but damaged: " + DiskReport.Visible(result.Damaged[i]));
         }
 
         for (int i = 0; i < renamed.Count; i++)

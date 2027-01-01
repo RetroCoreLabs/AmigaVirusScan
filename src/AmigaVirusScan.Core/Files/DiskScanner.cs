@@ -175,6 +175,11 @@ public sealed class DiskScanner
     /// </summary>
     public const string OwnFormatNote = "Files were not checked: this is a copy-protected disk, and part of it is in a format of the game's own. Its boot block was checked.";
 
+    /// <summary>
+    /// Why the files of a packed floppy were not checked; what is missing follows it.
+    /// </summary>
+    public const string NotWholeNote = "Files were not checked: the .dms file does not hold the whole floppy. Its boot block was checked. ";
+
     private readonly BootBlockScanner _boot;
     private readonly IVirusLibrary? _library;
     private readonly bool _checkFiles;
@@ -284,6 +289,12 @@ public sealed class DiskScanner
         if (image.TracksInOwnFormat > 0)
         {
             return new DiskScanResult(image.Path, boot, secondOpinion, null, OwnFormatNote);
+        }
+
+        // The same with what is missing from a packed floppy.
+        if (image.Missing.Length > 0)
+        {
+            return new DiskScanResult(image.Path, boot, secondOpinion, null, NotWholeNote + image.Missing);
         }
 
         using IFileSystemDriver? disk = AmigaDisk.OpenFloppy(image, out string whyNot);

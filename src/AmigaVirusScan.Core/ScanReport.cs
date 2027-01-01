@@ -98,7 +98,7 @@ public static class ScanReport
         if (verbose)
         {
             output.WriteLine(Indent + "Image       : " + result.ImageLength.ToString("N0", CultureInfo.InvariantCulture) + " bytes, "
-                + DiskKindWord(result.DiskKind) + (result.Container switch { AdfContainer.Gzip => ", gzip-compressed", AdfContainer.Extended => ", from an extended ADF", _ => string.Empty }));
+                + DiskKindWord(result.DiskKind) + (result.Container switch { AdfContainer.Gzip => ", gzip-compressed", AdfContainer.Extended => ", from an extended ADF", AdfContainer.Dms => ", from a packed .dms file", _ => string.Empty }));
             output.WriteLine(Indent + "Disk type   : " + result.DiskType);
             output.WriteLine(Indent + "Checksum    : stored $" + result.StoredChecksum.ToString("X8", CultureInfo.InvariantCulture)
                 + ", right value $" + result.ComputedChecksum.ToString("X8", CultureInfo.InvariantCulture)

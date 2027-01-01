@@ -33,7 +33,7 @@ internal sealed class DiskFileRow
         Item = item;
         Scanned = scanned;
         IsInfected = scanned?.State == ScannedFileState.Infected || infectedInside > 0;
-        IsWarning = item.WhyNot != null || scanned?.State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || (scanned is { IsScrambled: true } && !IsInfected);
+        IsWarning = item.WhyNot != null || scanned?.State is ScannedFileState.NotChecked or ScannedFileState.Suspicious || ((scanned is { IsScrambled: true } or { Damage.Length: > 0 }) && !IsInfected);
         Scan = item.WhyNot != null ? "Cannot be opened: " + item.WhyNot
             : infectedInside > 0 && scanned?.State != ScannedFileState.Infected ? infectedInside.ToString("N0", CultureInfo.InvariantCulture) + (infectedInside == 1 ? " infected file" : " infected files")
             : scanned == null ? string.Empty
@@ -46,6 +46,7 @@ internal sealed class DiskFileRow
                 ScannedFileState.NotChecked => "Not checked: " + DiskReport.Visible(scanned.Detail),
                 _ => "No virus",
             }
+            + (scanned.Damage.Length > 0 ? ", but the file is damaged" : string.Empty)
             + (scanned.IsScrambled ? ", scrambled by the Saddam virus" : string.Empty);
     }
 

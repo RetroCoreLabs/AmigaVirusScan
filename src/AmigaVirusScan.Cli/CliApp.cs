@@ -304,6 +304,7 @@ public sealed class CliApp
             bool problem = result.Verdict is DiskVerdict.Virus or DiskVerdict.Suspicious
                 || result.Boot?.LamerDamagedBlocks.Count > 0
                 || result.Files?.NotChecked.Count > 0
+                || result.Files?.Damaged.Count > 0
                 || result.Files?.Scrambled > 0;
             if (problemsOnly && !problem)
             {
@@ -934,6 +935,7 @@ public sealed class CliApp
         writer.WriteNumber("filesChecked", disk.Files.FilesChecked);
         writer.WriteNumber("filesPacked", disk.Files.Packed);
         writer.WriteNumber("filesOpened", disk.Files.Opened);
+        writer.WriteNumber("filesUnpacked", disk.Files.Unpacked);
         writer.WriteStartArray("infectedFiles");
         for (int i = 0; i < disk.Files.Infected.Count; i++)
         {
@@ -958,6 +960,13 @@ public sealed class CliApp
         }
 
         writer.WriteEndArray();
+        writer.WriteStartArray("damaged");
+        for (int i = 0; i < disk.Files.Damaged.Count; i++)
+        {
+            writer.WriteStringValue(disk.Files.Damaged[i]);
+        }
+
+        writer.WriteEndArray();
         writer.WriteStartArray("notChecked");
         for (int i = 0; i < disk.Files.NotChecked.Count; i++)
         {
@@ -975,7 +984,7 @@ public sealed class CliApp
         writer.WriteBoolean("bootable", result.Bootable);
         writer.WriteString("diskType", result.DiskType);
         writer.WriteNumber("imageBytes", result.ImageLength);
-        writer.WriteBoolean("compressed", result.Container == AdfContainer.Gzip);
+        writer.WriteBoolean("compressed", result.Container is AdfContainer.Gzip or AdfContainer.Dms);
         writer.WriteString("checksumStored", result.StoredChecksum.ToString("X8", CultureInfo.InvariantCulture));
         writer.WriteString("checksumRight", result.ComputedChecksum.ToString("X8", CultureInfo.InvariantCulture));
         writer.WriteBoolean("checksumValid", result.ChecksumValid);
@@ -1202,15 +1211,15 @@ public sealed class CliApp
                   --json            print the results as JSON instead of text
 
               A named file is scanned whatever its extension. In a folder, files ending in
-              .adf, .adz, .afd, .adf.gz, .hdf, .lha, .lzh and .lzx are scanned.
+              .adf, .adz, .afd, .adf.gz, .hdf, .dms, .lha, .lzh and .lzx are scanned.
 
               Files are checked with the Amiga virus library, which is downloaded once with
               "library download". Without it only boot blocks are checked.
 
               Every file in an LhA (.lha, .lzh) or LZX (.lzx) archive is checked. Archives and floppy
-              images among the files of a disk or an archive are opened too. Other packed files
-              (PowerPacker, DMS, ...) are not unpacked. An archive is only read: repair leaves it
-              alone.
+              images among the files of a disk or an archive are opened too, also packed floppies
+              (.dms), and files packed by PowerPacker are unpacked in memory. Files packed in
+              another way are not. An archive and a .dms are only read: repair leaves them alone.
 
               Verdicts:
                 CLEAN         Commodore's standard boot block, byte for byte

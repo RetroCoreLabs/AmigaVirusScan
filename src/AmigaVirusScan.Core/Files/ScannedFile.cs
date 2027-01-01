@@ -67,6 +67,17 @@ public sealed record ScannedFile(string Path, long Size, ScannedFileState State,
     public bool IsScrambled { get; init; }
 
     /// <summary>
+    /// What is wrong with the contents, when the disk is damaged at this file. It was checked as it is, but it is not
+    /// the file it once was. Empty when nothing wrong is known.
+    /// </summary>
+    public string Damage { get; init; } = string.Empty;
+
+    /// <summary>
+    /// <see langword="true"/> for a file packed by PowerPacker. It was unpacked in memory, and what came out was checked.
+    /// </summary>
+    public bool IsUnpacked { get; init; }
+
+    /// <summary>
     /// <see langword="true"/> for an archive or a disk image that was opened. The files in it follow, with
     /// its path in front of theirs.
     /// </summary>

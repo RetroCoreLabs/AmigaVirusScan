@@ -972,7 +972,7 @@ public partial class MainWindow : Window
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Amiga disk images and archives") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf", "*.lha", "*.lzh", "*.lzx"] },
+                new FilePickerFileType("Amiga disk images and archives") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf", "*.dms", "*.lha", "*.lzh", "*.lzx"] },
                 FilePickerFileTypes.All,
             ],
             SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastImageFolder),

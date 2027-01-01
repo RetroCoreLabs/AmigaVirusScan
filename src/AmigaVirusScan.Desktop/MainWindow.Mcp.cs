@@ -127,6 +127,7 @@ public partial class MainWindow
                     disk["filesChecked"] = row.Disk.Files.FilesChecked;
                     disk["filesScrambledBySaddam"] = row.Disk.Files.Scrambled;
                     disk["filesNotChecked"] = row.Disk.Files.NotChecked.Count;
+                    disk["filesDamaged"] = row.Disk.Files.Damaged.Count;
                     JsonArray infected = new JsonArray();
                     for (int f = 0; f < row.InfectedFiles.Count; f++)
                     {

@@ -164,6 +164,13 @@ public static class AmigaDisk
             + (damage.Length > Shown ? "; and " + (damage.Length - Shown).ToString(System.Globalization.CultureInfo.InvariantCulture) + (damage.Length == Shown + 1 ? " more place" : " more places") : string.Empty);
     }
 
+    // What is wrong with the contents of a file that can be read all the same, in one line; empty when nothing is known to be.
+    internal static string DamageOfFile(IFileSystemDriver disk, string path)
+    {
+        string damage = disk is IFileDamageReport report ? report.GetFileDamage(path) : string.Empty;
+        return damage.Length == 0 ? string.Empty : "the disk is damaged here: " + damage;
+    }
+
     // A disk image that lies on a disk or in an archive as a file. Installed games keep their disks like this,
     // under names such as Disk.1, so the size decides: whole cylinders, as many as a floppy has.
     internal static bool HasFloppySize(int length)
