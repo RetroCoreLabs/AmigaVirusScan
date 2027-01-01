@@ -48,7 +48,7 @@ with its virus:
 - A file can be damaged on the disk and still be read, with blocks of another file in it. It is checked, and shown in amber as
   *damaged*: a virus that lay in the lost part is not found. It gets no repair.
 - A file packed by PowerPacker is unpacked in memory and checked. Packed floppies (`.dms`) are added and scanned like other
-  disks, and never changed. Both are new after version 0.4.0. LhA and LZX archives are opened: see below.
+  disks, and never changed. LhA and LZX archives are opened: see below.
 - A virus inside a file that is packed in another way is not found.
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.

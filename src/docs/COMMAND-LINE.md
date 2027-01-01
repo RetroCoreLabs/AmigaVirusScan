@@ -38,7 +38,7 @@ Every file in an LhA (`.lha`, `.lzh`) or LZX archive (`.lzx`) is checked. An arc
 or in another archive, is opened too, and the path says where the infected file is: `/Game/Disk.1/C/Dir` is the file
 `C/Dir` on the floppy image `Disk.1` in the folder `Game`. An archive is only read: `repair` leaves it alone.
 
-After version 0.4.0, packed floppies (`.dms`) are read like other floppies and never changed, and a file packed by PowerPacker is
+Packed floppies (`.dms`) are read like other floppies and never changed, and a file packed by PowerPacker is
 unpacked in memory and checked. A floppy can be split over two `.dms` files; then only the boot block in the first one is checked.
 
 Some files on a damaged floppy can be read, but have blocks of another file in them. They are checked, and listed as

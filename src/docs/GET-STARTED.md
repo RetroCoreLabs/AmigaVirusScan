@@ -109,7 +109,7 @@ Scanning never changes a file.
 
 **In the window:** start `AmigaVirusScan.exe`, drop the folder on it, and press `Scan`.
 
-![The window after scanning a folder with six example disk images. Three need repair, one of them because of infected files.](images/readme/window-light.png)
+![The window after scanning a folder with seven example disk images. Three need attention, two of them because of infected files.](images/readme/window-light.png)
 
 ## 4. Read the result
 

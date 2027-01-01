@@ -1,6 +1,6 @@
-Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them. Checks the files in LhA and LZX archives too.
+Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them. Checks the files in LhA and LZX archives and on packed floppies (`.dms`) too.
 
-![The window after a scan of six example disk images.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/window-light.png)
+![The window after a scan of seven example disk images.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/window-light.png)
 
 ## Download
 
@@ -23,7 +23,16 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## New in this version
 
-**LhA and LZX archives are checked**, for example a folder of WHDLoad games:
+**Packed floppies and files are opened:**
+
+- `.dms` floppies are added and scanned like other disks, boot block and files. They open in a tab too, and are never changed.
+- A file packed by PowerPacker is unpacked in memory and checked. In a collection of 5,484 WHDLoad archives that were 16,911 files.
+- Files packed in other common ways (Rob Northen, Imploder, XPK, or with a password) are still not opened. The report now says how many there are.
+
+**Damaged files are named.** A file on a damaged floppy can have blocks of another file in it. It is checked, and now shown as
+*damaged*: a virus that lay in the lost part is not found.
+
+Since version 0.4.0 **LhA and LZX archives are checked**, for example a folder of WHDLoad games:
 
 - Add `.lha` or `.lzx` files or a folder of them, and press Scan. Every file inside is checked.
 - Archives and floppy images inside an archive, or among the files of a disk, are opened and checked too, with their boot blocks.
@@ -50,7 +59,7 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 
 ## What it does
 
-- Checks one image or a whole collection (`.adf`, `.adz`, `.hdf`, `.lha`, `.lzx`) without starting any of them.
+- Checks one image or a whole collection (`.adf`, `.adz`, `.dms`, `.hdf`, `.lha`, `.lzx`) without starting any of them.
 - Knows 3,078 boot blocks by name, 352 of them viruses, and looks at what unknown boot code does.
 - Checks every file on a disk with `xvs.library`, the library Amiga virus killers use. It is not part of the download: the program gets it from Aminet when you say yes.
 - Replaces an infected boot block with a standard one. The old one is saved first.
@@ -64,7 +73,7 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 
 - Some infected files cannot be repaired. They are named and stay as they are.
 - Infected files in an archive are named, not removed.
-- Other packed files (`.dms`, PowerPacker) are not opened.
+- Files packed by Rob Northen's packer, Imploder or XPK, or with a password, are not opened. A virus inside one is not found.
 - PFS and SFS partitions are not checked.
 - Some viruses and trojans are missed: *no virus found* does not mean *safe*.
 

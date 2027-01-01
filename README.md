@@ -27,7 +27,7 @@ everything inside, the list of known boot blocks included.
 
 ### The window program
 
-AmigaVirusScan with six example images: one with an infected boot block, one with infected files, one suspicious.
+AmigaVirusScan with seven example images: one with an infected boot block, two with infected files, one suspicious.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="src/docs/images/readme/window-dark.png">
@@ -82,7 +82,7 @@ images on a PC, a whole collection at once, without starting any of them.
 
 - **Check a whole collection** - point it at a folder of `.adf`, `.hdf`, `.lha` and `.lzx` files and get one verdict for each disk.
 - **Check LhA and LZX archives** - every file in a `.lha` or `.lzx` file is checked without unpacking it to the PC first, also what is in the disk images and archives inside it.
-- **Check packed floppies and files** - `.dms` floppies, and files packed by PowerPacker. New after version 0.4.0, and in the next one.
+- **Check packed floppies and files** - `.dms` floppies, and files packed by PowerPacker.
 - **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
 - **Look at the files and get them out** - open a disk in the window, read a file as text or hex, and copy files, folders or the whole disk to the PC.
 - **Rename and delete files** - on floppy and hard disk images, from the list of an opened disk.
@@ -150,7 +150,7 @@ In the window you can also [rename and delete files](src/docs/WINDOW-PROGRAM.md#
 
 ## Status
 
-Version 0.4.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
+Version 0.5.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
@@ -249,7 +249,7 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 - **Not every infected file can be repaired.** Some are cut short or damaged. They are named and stay as they are.
 - **Archives are only read.** An infected file in a `.lha` or `.lzx` is named, and the archive stays as it is.
 - **Files packed in another way** (Rob Northen, Imploder, XPK, or with a password) are not unpacked, so a virus inside one is not
-  found. Version 0.4.0 does not open `.dms` and PowerPacker files either.
+  found.
 - **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.
 - **Extended ADF files** (copies of copy-protected disks) have their boot block checked, and their files only when
