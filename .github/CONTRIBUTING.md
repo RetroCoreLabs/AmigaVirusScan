@@ -26,7 +26,7 @@ the code, `dotnet build` and `dotnet test` do as usual.
 | Repository | What is used |
 |---|---|
 | [RetroFrame](https://github.com/RetroCoreLabs/RetroFrame) | the frame, themes and dialogs of the window; the data folder |
-| [RetroIO](https://github.com/RetroCoreLabs/RetroIO) | reading Amiga floppies, hard disks and LhA archives |
+| [RetroIO](https://github.com/RetroCoreLabs/RetroIO) | reading Amiga floppies, hard disks, LhA and LZX archives |
 | [RetroCore](https://github.com/RetroCoreLabs/RetroCore) | the emulated 68020 processor that runs the Amiga virus library |
 
 They come as NuGet packages of version `0.1.0-local.*`, which are not on nuget.org. Make them once,

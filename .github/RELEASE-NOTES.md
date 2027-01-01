@@ -50,7 +50,7 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 
 ## What it does
 
-- Checks one image or a whole collection (`.adf`, `.adz`, `.hdf`, `.lha`) without starting any of them.
+- Checks one image or a whole collection (`.adf`, `.adz`, `.hdf`, `.lha`, `.lzx`) without starting any of them.
 - Knows 3,078 boot blocks by name, 352 of them viruses, and looks at what unknown boot code does.
 - Checks every file on a disk with `xvs.library`, the library Amiga virus killers use. It is not part of the download: the program gets it from Aminet when you say yes.
 - Replaces an infected boot block with a standard one. The old one is saved first.
@@ -64,7 +64,7 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 
 - Some infected files cannot be repaired. They are named and stay as they are.
 - Infected files in an archive are named, not removed.
-- Other packed files (`.lzx`, `.dms`, PowerPacker) are not opened.
+- Other packed files (`.dms`, PowerPacker) are not opened.
 - PFS and SFS partitions are not checked.
 - Some viruses and trojans are missed: *no virus found* does not mean *safe*.
 
