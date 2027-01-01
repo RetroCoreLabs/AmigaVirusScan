@@ -354,10 +354,91 @@ public sealed class DiskBrowserTests
         Assert.That(FileText.HexLines([]), Is.Empty);
     }
 
-    // Met on a real disk: two files whose names differ in capitals only. The name opens the one in its proper place, so
-    // the content of that one must not be shown, copied or checked as the other.
+    // Met on a real disk: two files of one name, apart from the capitals. An Amiga only ever opens the first; the second
+    // can hold a virus all the same.
     [Test]
-    public void A_file_whose_name_opens_another_file_is_not_taken_for_it()
+    public void Two_files_of_one_name_are_both_checked_shown_and_copied()
+    {
+        using DiskBrowser disk = Open(TwoOfOneName());
+
+        IReadOnlyList<DiskItem> items = disk.List("/");
+        Assert.That(items, Has.Count.EqualTo(2));
+        DiskItem first = items[0].Name == "Alpha" ? items[0] : items[1];
+        DiskItem second = items[0].Name == "Alpha" ? items[1] : items[0];
+        Assert.That((first.Path, second.Name), Is.EqualTo(("/Alpha", "alpha")));
+        Assert.That(second.Path, Does.Match(@"^/alpha\{\d+\}$"));
+        Assert.That(disk.Read(first.Path).Bytes, Is.EqualTo("the right one"u8.ToArray()));
+        Assert.That(disk.Read(second.Path).Bytes, Is.EqualTo("BAD"u8.ToArray()));
+
+        CopyResult result = DiskCopy.Plan(disk, items, Out).Run(false, false);
+        Assert.That((result.Files, result.Problems.Count), Is.EqualTo((2, 0)));
+        Assert.That(Directory.GetFiles(Out), Has.Length.EqualTo(2), "neither is written over the other");
+
+        FileScanResult files = new DiskScanner(new DiskScannerTests.WordLibrary()).ScanFile(disk.Path).Files!;
+        Assert.That(files.FilesChecked, Is.EqualTo(2));
+        Assert.That(files.NotChecked, Is.Empty);
+        Assert.That(files.Infected[0].Path, Is.EqualTo(second.Path));
+    }
+
+    [Test]
+    public void Of_two_files_of_one_name_either_can_be_deleted_or_renamed([Values] bool takeSecond, [Values] bool rename)
+    {
+        string path;
+        string file;
+        using (DiskBrowser disk = Open(TwoOfOneName()))
+        {
+            path = disk.Path;
+            IReadOnlyList<DiskItem> items = disk.List("/");
+            file = (items[0].Name == "Alpha") != takeSecond ? items[0].Path : items[1].Path;
+        }
+
+        if (rename)
+        {
+            DiskFileChanger.Rename(path, file, "Other", []);
+        }
+        else
+        {
+            DiskFileChanger.Delete(path, [file], []);
+        }
+
+        using DiskBrowser after = DiskBrowser.Open(path);
+        IReadOnlyList<DiskItem> left = after.List("/");
+        Assert.That(left, Has.Count.EqualTo(rename ? 2 : 1));
+        Assert.That(left[0].Name, Is.EqualTo(takeSecond ? "Alpha" : "alpha"));
+        Assert.That(after.Read(left[0].Path).Bytes, Is.EqualTo(takeSecond ? "the right one"u8.ToArray() : "BAD"u8.ToArray()));
+        if (rename)
+        {
+            Assert.That(after.Read("/Other").Bytes, Is.EqualTo(takeSecond ? "BAD"u8.ToArray() : "the right one"u8.ToArray()));
+        }
+    }
+
+    [Test]
+    public void A_folder_with_a_damaged_place_is_checked_and_called_incomplete()
+    {
+        byte[] image = DiskScannerTests.Floppy(floppy =>
+        {
+            floppy.CreateDirectory("/C");
+            floppy.WriteFile("/C/Gone", "fine"u8.ToArray());
+            floppy.WriteFile("/C/Dir", "BAD"u8.ToArray());
+            floppy.WriteFile("/Top", "fine"u8.ToArray());
+        });
+        image.AsSpan(image.AsSpan().IndexOf("\u0004Gone"u8) / 512 * 512, 512).Clear();
+        using DiskBrowser disk = Open(image);
+
+        Assert.That(disk.List("/C"), Has.Count.EqualTo(1));
+        Assert.That(disk.DamageIn("/C"), Does.Contain("not every file"));
+        Assert.That(disk.DamageIn("/"), Is.Empty);
+
+        FileScanResult files = new DiskScanner(new DiskScannerTests.WordLibrary()).ScanFile(disk.Path).Files!;
+        Assert.That(files.Infected[0].Path, Is.EqualTo("/C/Dir"));
+        Assert.That(files.NotChecked, Has.Count.EqualTo(1));
+        Assert.That(files.NotChecked[0], Does.StartWith("/C: not every file"));
+
+        Assert.That(DiskCopy.Plan(disk, disk.List("/"), Out).Run(false, true).Problems, Has.Count.EqualTo(1));
+        Assert.That(DiskCopy.Plan(disk, disk.List("/C"), Out).Run(false, true).Problems, Has.Count.EqualTo(1));
+    }
+
+    private static byte[] TwoOfOneName()
     {
         byte[] image = DiskScannerTests.Floppy(floppy =>
         {
@@ -365,23 +446,7 @@ public sealed class DiskBrowserTests
             floppy.WriteFile("/Gamma", "BAD"u8.ToArray());
         });
         Rename(image, "Gamma", "alpha");
-        using DiskBrowser disk = Open(image);
-
-        IReadOnlyList<DiskItem> items = disk.List("/");
-        Assert.That(items, Has.Count.EqualTo(2));
-        DiskItem opens = items[0].Name == "Alpha" ? items[0] : items[1];
-        DiskItem hidden = items[0].Name == "Alpha" ? items[1] : items[0];
-        Assert.That(opens.WhyNot, Is.Null);
-        Assert.That(hidden.WhyNot, Does.Contain("same name"));
-        Assert.That(disk.Read(opens.Path).Bytes, Is.EqualTo("the right one"u8.ToArray()));
-
-        CopyResult result = DiskCopy.Plan(disk, items, Out).Run(false, false);
-        Assert.That((result.Files, result.Problems.Count), Is.EqualTo((1, 1)));
-
-        FileScanResult files = new DiskScanner(new DiskScannerTests.WordLibrary()).ScanFile(disk.Path).Files!;
-        Assert.That(files.FilesChecked, Is.EqualTo(1));
-        Assert.That(files.NotChecked, Has.Count.EqualTo(1));
-        Assert.That(files.NotChecked[0], Does.StartWith("/alpha: "));
+        return image;
     }
 
     // Gives a file another name of the same length in its header block, and leaves it where the folder had it.

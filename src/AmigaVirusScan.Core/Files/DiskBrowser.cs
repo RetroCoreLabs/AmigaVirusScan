@@ -52,7 +52,7 @@ public sealed class DiskBrowser : IDisposable
     public bool IsHardDisk { get; }
 
     /// <summary>
-    /// Gets a value indicating whether it is an LhA archive. An archive is only read, never changed.
+    /// Gets a value indicating whether it is an LhA or LZX archive. An archive is only read, never changed.
     /// </summary>
     public bool IsArchive { get; private init; }
 
@@ -60,7 +60,7 @@ public sealed class DiskBrowser : IDisposable
     /// Opens a disk image or an archive.
     /// </summary>
     /// <param name="path">
-    /// The image file: a floppy, packed with gzip or not, a hard disk, or an LhA archive.
+    /// The image file: a floppy, packed with gzip or not, a hard disk, or an LhA or LZX archive.
     /// </param>
     /// <returns>
     /// The opened disk.
@@ -112,6 +112,31 @@ public sealed class DiskBrowser : IDisposable
     }
 
     /// <summary>
+    /// Says what is missing from the list of a folder on a damaged disk.
+    /// </summary>
+    /// <param name="folder">
+    /// The path of the folder; <c>/</c> is the disk itself.
+    /// </param>
+    /// <returns>
+    /// The damage, in one line; empty when the list is complete.
+    /// </returns>
+    /// <exception cref="IOException">
+    /// The folder is not there.
+    /// </exception>
+    /// <exception cref="InvalidDataException">
+    /// The folder itself is damaged, so that nothing of it can be listed.
+    /// </exception>
+    public string DamageIn(string folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            return AmigaDisk.DamageIn(_disk, folder);
+        }
+    }
+
+    /// <summary>
     /// Lists a folder: its folders first, then its files, each by name.
     /// </summary>
     /// <param name="folder">
@@ -135,7 +160,7 @@ public sealed class DiskBrowser : IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             entries = _disk.ListDirectory(folder);
-            hidden = DoubleNames.Find(_disk, folder, entries);
+            hidden = DoubleNames.Find(_disk, entries);
         }
 
         List<DiskItem> items = new(entries.Length);
@@ -144,7 +169,7 @@ public sealed class DiskBrowser : IDisposable
             FileMetadata entry = entries[i].Metadata;
             bool isPartition = entry.HasProperty("PartitionNumber");
             items.Add(new DiskItem(
-                folder == "/" ? "/" + entries[i].Name : folder + "/" + entries[i].Name,
+                entry.Path,
                 entries[i].Name,
                 entry.IsDirectory || isPartition,
                 entry.IsDirectory || isPartition ? 0 : entry.Size,

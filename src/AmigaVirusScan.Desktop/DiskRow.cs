@@ -205,7 +205,7 @@ internal sealed class DiskRow
     /// <summary>
     /// Gets the disk type from the boot block, for example <c>DOS\0 (Old File System)</c>.
     /// </summary>
-    public string DiskType => Result != null ? Result.DiskType : IsHardDisk ? "Hard disk" : IsArchive ? "LhA archive" : string.Empty;
+    public string DiskType => Result != null ? Result.DiskType : IsHardDisk ? "Hard disk" : IsArchive ? Disk!.ArchiveType + " archive" : string.Empty;
 
     /// <summary>
     /// Gets "yes" when the Kickstart ROM would run the boot code, "no" when not.

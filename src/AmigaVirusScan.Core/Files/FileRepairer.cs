@@ -599,43 +599,40 @@ public static class FileRepairer
             }
 
             DirectoryEntry[] now = after.ListDirectory(folder.Path);
-            HashSet<string> names = new(StringComparer.Ordinal);
+
+            // How many entries there are of each name: a damaged disk can have two of one.
+            Dictionary<string, int> names = new(StringComparer.Ordinal);
             for (int i = 0; i < now.Length; i++)
             {
-                names.Add(now[i].Name);
+                names[now[i].Name] = names.GetValueOrDefault(now[i].Name) + 1;
             }
 
             int gone = 0;
             for (int i = 0; i < old.Length; i++)
             {
-                string path = folder.Path == "/" ? "/" + old[i].Name : folder.Path + "/" + old[i].Name;
+                string path = old[i].Metadata.Path;
+                string placeNow = path;
                 bool changed = expected.TryGetValue(path, out byte[]? content);
                 if (changed && content is null)
                 {
-                    gone++;
-                    if (names.Contains(old[i].Name))
-                    {
-                        throw NotRight(path);
-                    }
-
+                    gone++; // the number of entries at the end says whether it is
                     continue;
                 }
 
                 string name = old[i].Name;
                 if (renamed is not null && renamed.Value.Path == path)
                 {
-                    if (names.Contains(name))
-                    {
-                        throw NotRight(path);
-                    }
-
                     name = renamed.Value.NewName;
+                    placeNow = folder.Path == "/" ? "/" + name : folder.Path + "/" + name;
                 }
 
-                if (!names.Contains(name))
+                int left = names.GetValueOrDefault(name);
+                if (left == 0)
                 {
                     throw NotRight(path);
                 }
+
+                names[name] = left - 1;
 
                 if (old[i].Metadata.IsDirectory)
                 {
@@ -653,7 +650,7 @@ public static class FileRepairer
                     continue;
                 }
 
-                if (TryRead(after, folder.Path == "/" ? "/" + name : folder.Path + "/" + name) is not byte[] written || !written.AsSpan().SequenceEqual(right))
+                if (TryRead(after, placeNow) is not byte[] written || !written.AsSpan().SequenceEqual(right))
                 {
                     throw NotRight(path);
                 }

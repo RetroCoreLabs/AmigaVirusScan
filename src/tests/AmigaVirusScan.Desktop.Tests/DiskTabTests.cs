@@ -54,6 +54,27 @@ public sealed class DiskTabTests
     }
 
     [AvaloniaTest]
+    public void A_damaged_folder_says_that_files_are_missing()
+    {
+        using WindowHost host = new WindowHost();
+        string path = host.WriteFloppyWithFiles("disk.adf", infected: true);
+        byte[] image = File.ReadAllBytes(path);
+        image.AsSpan(image.AsSpan().IndexOf("\u0004Copy"u8) / 512 * 512, 512).Clear();
+        File.WriteAllBytes(path, image);
+        host.Scan(path);
+        host.Window.RunCommand("ui.disk.open", "disk.adf");
+        WindowHost.Until(() => host.Window.CurrentDisk is { IsReading: false }, "the disk");
+        DiskPage page = host.Window.CurrentDisk!;
+        Assert.That(page.DamageText.IsVisible, Is.False, "the main folder is complete");
+
+        host.Window.Commands["ui.browse.folder"].Invoke(["/C"]);
+        WindowHost.Until(() => page.Folder == "/C", "the folder");
+        Assert.That(page.DamageText.IsVisible, Is.True);
+        Assert.That(page.DamageText.Text, Does.Contain("Files are missing here"));
+        Assert.That(Names(page), Is.EqualTo(new[] { "Dir", "List" }));
+    }
+
+    [AvaloniaTest]
     public void Folders_are_opened_by_double_click_and_left_with_Backspace()
     {
         using WindowHost host = new WindowHost();

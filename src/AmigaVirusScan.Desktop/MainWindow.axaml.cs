@@ -867,7 +867,7 @@ public partial class MainWindow : Window
             AppName = AppTitle,
             Kind = DialogKind.Question,
             Heading = "Download the Amiga virus library?",
-            Text = "With it, AmigaVirusScan checks every file on floppies and hard disks, and in LhA archives, for viruses. Without it, only the boot block of floppies is checked.\n\n"
+            Text = "With it, AmigaVirusScan checks every file on floppies and hard disks, and in LhA and LZX archives, for viruses. Without it, only the boot block of floppies is checked.\n\n"
                 + "The library is xvs.library " + XvsPackage.TestedVersion + ", by Georg Wittmann, Alex van Niel and Jan Erik Olausen: the same one Amiga virus killers use. "
                 + "It is free for non-commercial use and is not part of this program. It is downloaded from aminet.net ("
                 + (XvsPackage.Size / 1000).ToString(CultureInfo.InvariantCulture) + " KB) and kept unchanged in this program's data folder.\n\n"
@@ -972,7 +972,7 @@ public partial class MainWindow : Window
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Amiga disk images and archives") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf", "*.lha", "*.lzh"] },
+                new FilePickerFileType("Amiga disk images and archives") { Patterns = ["*.adf", "*.adz", "*.afd", "*.adf.gz", "*.hdf", "*.lha", "*.lzh", "*.lzx"] },
                 FilePickerFileTypes.All,
             ],
             SuggestedStartLocation = await StartFolderAsync(UiSettings.Instance.LastImageFolder),

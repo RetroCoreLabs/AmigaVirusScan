@@ -84,9 +84,14 @@ public sealed class DiskScanResult
     public bool IsHardDisk => Boot is null && !IsArchive;
 
     /// <summary>
-    /// <see langword="true"/> for an LhA archive. Its files are checked, and it is never changed.
+    /// <see langword="true"/> for an LhA or LZX archive. Its files are checked, and it is never changed.
     /// </summary>
-    public bool IsArchive { get; init; }
+    public bool IsArchive => ArchiveType.Length > 0;
+
+    /// <summary>
+    /// The kind of archive, <c>LhA</c> or <c>LZX</c>; empty for a disk.
+    /// </summary>
+    public string ArchiveType { get; init; } = string.Empty;
 
     /// <summary>
     /// How many files have a virus.
@@ -148,7 +153,7 @@ public sealed class DiskScanResult
 
 /// <summary>
 /// Scans whole disk images and archives: the boot block of a floppy, and the files of floppies, hard disks and
-/// LhA archives.
+/// LhA and LZX archives.
 /// </summary>
 /// <remarks>
 /// One object must be used by one thread at a time.
@@ -298,7 +303,7 @@ public sealed class DiskScanner
         {
             using IFileSystemDriver archive = AmigaDisk.OpenArchive(FileOpener.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read), out string damage);
             FileScanResult? files = CheckFiles(archive, null, progress, out string note, damage);
-            return new DiskScanResult(path, null, null, files, note) { IsArchive = true };
+            return new DiskScanResult(path, null, null, files, note) { ArchiveType = archive.FileSystemType == "LZX" ? "LZX" : "LhA" };
         }
         catch (InvalidDataException error)
         {

@@ -248,12 +248,7 @@ public sealed class AdfImage
     {
         if (AmigaDisk.IsArchive(start))
         {
-            throw new AdfFormatException("This is an LhA archive and not a disk image. The files in it can be checked, but it has no boot block.");
-        }
-
-        if (start.StartsWith("LZX\0"u8))
-        {
-            throw new AdfFormatException("This is an LZX archive, which cannot be opened. Nothing in it was checked.");
+            throw new AdfFormatException("This is an archive and not a disk image. The files in it can be checked, but it has no boot block.");
         }
     }
 

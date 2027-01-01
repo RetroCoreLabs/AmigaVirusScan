@@ -1,4 +1,4 @@
-Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them. Checks the files in LhA archives too.
+Finds viruses in disk images of Amiga floppies and hard disks, in the boot block and in the files, and removes them. Checks the files in LhA and LZX archives too.
 
 ![The window after a scan of six example disk images.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/window-light.png)
 
@@ -23,13 +23,16 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## New in this version
 
-**LhA archives are checked**, for example a folder of WHDLoad games:
+**LhA and LZX archives are checked**, for example a folder of WHDLoad games:
 
-- Add `.lha` files or a folder of them, and press Scan. Every file inside is checked.
+- Add `.lha` or `.lzx` files or a folder of them, and press Scan. Every file inside is checked.
 - Archives and floppy images inside an archive, or among the files of a disk, are opened and checked too, with their boot blocks.
 - An archive opens in a tab like a disk: read its files and copy them to the PC. It is never changed.
 
 ![An archive is scanned; the tree shows an infected file on a disk image inside it.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/archive.png)
+
+**Damaged floppies are read better:** one bad place in a folder no longer hides the other files in it, and the program says
+when files are missing. Two files of one name in one folder are both checked.
 
 Since version 0.3.0 **infected files can be repaired**, on floppy and hard disk images:
 

@@ -53,7 +53,10 @@
             </TreeView>
             <GridSplitter Grid.Column="1" Width="8" ResizeDirection="Columns" Background="Transparent"/>
 
-            <DataGrid Name="FileGrid" Grid.Column="2"
+            <DockPanel Grid.Column="2">
+            <!-- Only on a damaged disk. -->
+            <TextBlock Name="DamageText" DockPanel.Dock="Top" IsVisible="False" Margin="4,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+            <DataGrid Name="FileGrid"
                       AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended"
                       CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
                       GridLinesVisibility="None" HeadersVisibility="Column">
@@ -110,6 +113,7 @@
                     </ContextMenu>
                 </DataGrid.ContextMenu>
             </DataGrid>
+            </DockPanel>
             <!-- Shown over the list when the folder is empty or cannot be read. -->
             <TextBlock Name="ListHint" Grid.Column="2" Classes="secondary" IsVisible="False" IsHitTestVisible="False"
                        HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="480"/>

@@ -24,8 +24,7 @@ public static class ImageFiles
     /// <summary>
     /// The file name endings taken as disk images in a folder. <c>.afd</c> is a common misspelling
     /// of <c>.adf</c>; <c>.adz</c> and <c>.adf.gz</c> are gzip-compressed images; <c>.hdf</c> is a hard disk.
-    /// <c>.lha</c> and <c>.lzh</c> are archives. <c>.lzx</c> is an archive that cannot be opened: it is taken
-    /// along so that the list says so, instead of leaving it out without a word.
+    /// <c>.lha</c>, <c>.lzh</c> and <c>.lzx</c> are archives.
     /// </summary>
     private static readonly string[] s_endings = [".adf", ".adz", ".afd", ".adf.gz", ".hdf", ".lha", ".lzh", ".lzx"];
 

@@ -184,7 +184,7 @@ public static class DiskReport
         if (files.Packed > 0)
         {
             output.WriteLine(Indent + "Note        : " + Count(files.Packed, "file is packed", "files are packed")
-                + " (LZX, PowerPacker, DMS, ...) and cannot be opened. A virus inside a packed file is not found.");
+                + " (PowerPacker, DMS, ...) and cannot be opened. A virus inside a packed file is not found.");
         }
     }
 

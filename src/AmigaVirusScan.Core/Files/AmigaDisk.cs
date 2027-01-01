@@ -13,7 +13,7 @@ using RetroIO.Storage.Formats.Drivers;
 namespace AmigaVirusScan.Core;
 
 /// <summary>
-/// Opens Amiga disk images and LhA archives with RetroIO, always for reading only.
+/// Opens Amiga disk images and LhA and LZX archives with RetroIO, always for reading only.
 /// </summary>
 public static class AmigaDisk
 {
@@ -55,20 +55,22 @@ public static class AmigaDisk
     }
 
     /// <summary>
-    /// Tells whether a file is an LhA archive (.lha, .lzh), by its content.
+    /// Tells whether a file is an LhA (.lha, .lzh) or LZX archive (.lzx), by its content.
     /// </summary>
     /// <param name="start">
     /// The file, or at least its first 7 bytes.
     /// </param>
     /// <returns>
-    /// <see langword="true"/> when the name of a packing method stands where the first header has it, such as
-    /// <c>-lh5-</c>.
+    /// <see langword="true"/> when the name of a packing method stands where the first header of an LhA archive has it,
+    /// such as <c>-lh5-</c>, or when the file starts with <c>LZX</c>.
     /// </returns>
     public static bool IsArchive(ReadOnlySpan<byte> start)
-        => start.Length >= 7 && start[2] == (byte)'-' && start[3] == (byte)'l' && start[4] is (byte)'h' or (byte)'z' && start[6] == (byte)'-';
+        => IsLzx(start) || start.Length >= 7 && start[2] == (byte)'-' && start[3] == (byte)'l' && start[4] is (byte)'h' or (byte)'z' && start[6] == (byte)'-';
+
+    private static bool IsLzx(ReadOnlySpan<byte> start) => start.StartsWith("LZX"u8);
 
     /// <summary>
-    /// Tells whether a file is an LhA archive (.lha, .lzh), by its content.
+    /// Tells whether a file is an LhA (.lha, .lzh) or LZX archive (.lzx), by its content.
     /// </summary>
     /// <param name="path">
     /// The file.
@@ -88,7 +90,7 @@ public static class AmigaDisk
     }
 
     /// <summary>
-    /// Opens an LhA archive.
+    /// Opens an LhA or LZX archive.
     /// </summary>
     /// <param name="archive">
     /// The archive. It is closed together with the result, and at once when it cannot be opened.
@@ -105,23 +107,27 @@ public static class AmigaDisk
     public static IFileSystemDriver OpenArchive(Stream archive, out string damage)
     {
         ArgumentNullException.ThrowIfNull(archive);
-        LhaDriver driver = new();
+        Span<byte> start = stackalloc byte[3];
+        AmigaArchiveDriver? driver = null;
         try
         {
+            archive.Position = 0;
+            int length = archive.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+            driver = IsLzx(start.Slice(0, length)) ? new LzxDriver() : new LhaDriver();
             driver.Mount(archive, readOnly: true);
             damage = DamageOf(driver);
             return driver;
         }
         catch (Exception)
         {
-            driver.Dispose();
+            driver?.Dispose();
             archive.Dispose();
             throw;
         }
     }
 
     // The label only says that there is damage. Which file it comes after stands in the facts about the archive.
-    private static string DamageOf(LhaDriver driver)
+    private static string DamageOf(AmigaArchiveDriver driver)
     {
         if (driver.VolumeLabel.Length == 0)
         {
@@ -141,6 +147,21 @@ public static class AmigaDisk
         }
 
         return "the archive is damaged";
+    }
+
+    // What is missing from the list of a folder on a damaged disk, in one line; empty when the list is complete.
+    internal static string DamageIn(IFileSystemDriver disk, string folder)
+    {
+        string[] damage = disk is IDirectoryDamageReport report ? report.GetDirectoryDamage(folder) : [];
+        if (damage.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        // A disk whose folders were written over can have dozens.
+        const int Shown = 2;
+        return "not every file of this folder is known, the disk is damaged: " + string.Join("; ", damage, 0, Math.Min(damage.Length, Shown))
+            + (damage.Length > Shown ? "; and " + (damage.Length - Shown).ToString(System.Globalization.CultureInfo.InvariantCulture) + (damage.Length == Shown + 1 ? " more place" : " more places") : string.Empty);
     }
 
     // A disk image that lies on a disk or in an archive as a file. Installed games keep their disks like this,

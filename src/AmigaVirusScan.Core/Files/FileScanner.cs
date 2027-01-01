@@ -121,7 +121,7 @@ public static class FileScanner
     /// there are none. A file that cannot be read from <paramref name="disk"/> is read from here.
     /// </param>
     /// <param name="inside">
-    /// Judges the boot blocks of disk images among the files. With it, LhA archives and floppy images that lie on
+    /// Judges the boot blocks of disk images among the files. With it, archives and floppy images that lie on
     /// the disk as files are opened, and the files in them are checked too. Without it they are checked as files only.
     /// </param>
     /// <param name="damage">
@@ -170,6 +170,13 @@ public static class FileScanner
             NotChecked.Add(path + ": " + why);
             All.Add(new ScannedFile(path, 0, ScannedFileState.NotChecked, why) { IsFolder = true, IsInside = path != "/" });
         }
+
+        // The other files of the folder are checked, so this stands beside them: in the folder, under no name.
+        public void AddFolderDamage(string folder, string damage, bool isInside)
+        {
+            NotChecked.Add(folder + ": " + damage);
+            All.Add(new ScannedFile(folder.EndsWith('/') ? folder : folder + "/", 0, ScannedFileState.NotChecked, damage) { IsFolder = true, IsInside = isInside });
+        }
     }
 
     // Goes through one disk or archive. For one that is itself a file, holder is its path and level how many are around it.
@@ -197,7 +204,12 @@ public static class FileScanner
             try
             {
                 entries = disk.ListDirectory(folder.Path);
-                hidden = DoubleNames.Find(disk, folder.Path, entries);
+                hidden = DoubleNames.Find(disk, entries);
+                string damage = AmigaDisk.DamageIn(disk, folder.Path);
+                if (damage.Length > 0)
+                {
+                    found.AddFolderDamage(isInside && folder.Path == "/" ? holder : holder + folder.Path, damage, isInside);
+                }
             }
             catch (Exception error) when (IsDiskError(error))
             {
@@ -210,7 +222,7 @@ public static class FileScanner
             for (int i = 0; i < entries.Length; i++)
             {
                 FileMetadata entry = entries[i].Metadata;
-                string onDisk = folder.Path == "/" ? "/" + entries[i].Name : folder.Path + "/" + entries[i].Name;
+                string onDisk = entry.Path;
                 string path = holder + onDisk;
 
                 if (hidden is not null && hidden.Contains(i))

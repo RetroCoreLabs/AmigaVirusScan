@@ -468,7 +468,7 @@ internal sealed partial class DiskPage : UserControl
     {
         try
         {
-            node.Items = await Task.Run(() => _disk.List(node.Path));
+            (node.Items, node.Damage) = await Task.Run(() => (_disk.List(node.Path), _disk.DamageIn(node.Path)));
         }
         catch (Exception error) when (error is IOException or InvalidDataException || error is ObjectDisposedException && _closed)
         {
@@ -536,6 +536,8 @@ internal sealed partial class DiskPage : UserControl
 
         _filling = false;
         PathText.Text = DiskReport.Visible(_folder.Path);
+        DamageText.Text = _folder.Damage.Length == 0 ? string.Empty : "Files are missing here: " + _folder.Damage + ".";
+        DamageText.IsVisible = _folder.Damage.Length > 0;
         UpButton.IsEnabled = _folder.Parent != null;
         ListHint.Text = _folder.Error != null ? "This folder cannot be read. " + _folder.Error : "This folder is empty.";
         ListHint.IsVisible = rows.Count == 0;

@@ -519,8 +519,9 @@ library out of it in memory at each start.
 
 RetroIO reads the floppy, hard disk or archive, opened for reading only.
 
-- A file is read as an **LhA archive** when the name of a packing method stands at byte 2, such as `-lh5-`. RetroIO
-  unpacks each file in memory and compares it with the CRC-16 in the archive.
+- A file is read as an **LhA archive** when the name of a packing method stands at byte 2, such as `-lh5-`, and as an
+  **LZX archive** when it starts with `LZX`. RetroIO unpacks each file in memory and compares it with the checksum in
+  the archive: a CRC-16 in LhA, a CRC-32 in LZX.
 - Otherwise it is read as a **floppy** when it is at most 84 cylinders of high density (1,892,352 bytes), is
   not called `.hdf`, and does not start with `RDSK`, the mark of a hard disk's partition table. The
   usual size, 901,120 bytes, is not required: floppies copied with 81 or 82 cylinders exist, and
@@ -543,7 +544,7 @@ copy in memory and keeps a block only when all its long words then add up to 0, 
 good block. A file that cannot be read from the disk is then read from that copy, checked, and
 reported as scrambled. This is done for floppies, not for hard disk images.
 
-**Archives and disk images among the files.** A file that starts like an LhA archive is opened, and so is one with the
+**Archives and disk images among the files.** A file that starts like an LhA or LZX archive is opened, and so is one with the
 size of a floppy: 80 to 84 whole cylinders of double density, or 1,802,240 bytes. The size decides, because
 installed games call their floppies `Disk.1` and the like. The boot block of such an image is judged as in the
 sections before; a virus there is reported as an infected file with the name of the image. Then the files inside are
@@ -552,8 +553,11 @@ checked, up to five deep. None of this is repaired: a repair would have to pack 
 An archive that is damaged is checked up to the damaged place, and the report says after which file that is.
 
 Two files in one folder can have the same name on a damaged or badly written disk. An Amiga opens the first of
-them for both, and so does the reader here. The second is listed as not checked, because its own content is never
-seen.
+them for both, so the second is never seen there. Here both are read and checked; the second is shown with the number of
+the block it starts at, `Notes{882}`.
+
+A folder can have a damaged place in it. The files that are still reached are checked, and the report says that not every
+file of this folder is known, with the number of the damaged block.
 
 ### 12.3 Running the library
 
@@ -602,17 +606,20 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
 
 - The library lists 883 names: 379 boot block, 382 file, 107 link and 15 data viruses.
 - The harmless EICAR test file is reported, from a floppy image as well.
-- A collection of 1,219 floppy images: 857 have an AmigaDOS file system, with 34,196 files that could
-  be read. 134 more could not: their blocks are damaged, or do not fit the size of the file. It
+- A collection of 1,219 floppy images: 857 have an AmigaDOS file system, with 32,775 files that could
+  be read. 126 files and places in folders could not: their blocks are damaged, or do not fit the size of the file. It
   took ten seconds. Ten files on five disks were named: Saddam (five times, posing as
   `l/Disk-Validator`), Butonic (four times, as a file with an invisible name) and BGS9 (once).
 - In another collection, nine floppies with the Saddam virus held 115 scrambled files. All of them came
   out right after unscrambling, and no further virus was in them.
-- A collection of WHDLoad installs: 5,480 LhA archives, 6 GB. All of them could be opened, and 373,188 files were
-  checked, those in 644 archives and floppy images inside included. It took 102 seconds with eight programs at the same
-  time. One archive had two infected files. 163 files could not be checked because they are packed with the method `lh1`,
-  and 68 because their floppy image is damaged. For the 5,138 archives with nothing to open inside, the number of files
-  was compared with the headers in the archive: it was the same for all, apart from one empty folder with a comment.
+- A collection of WHDLoad installs: 5,480 LhA and 4 LZX archives, 6 GB. All of them could be opened, and 423,950 files
+  were checked, those in 644 archives and floppy images inside included. One archive had two infected files. 68 entries in
+  32 archives could not be read, because their floppy image is damaged. For the 5,138 LhA archives with nothing to open
+  inside, the number of files was compared with the headers in the archive: it was the same for all, apart from one empty
+  folder with a comment.
+- The reader of the floppies was compared with another one, amitools 0.11.0, on 1,432 images. 58,824 files have the same
+  contents in both, and none has different contents. Another 48 are read here and refused by amitools; in most of them a
+  data block belongs to another file. Those are checked for viruses, but the report does not call them damaged.
 - A research collection of Amiga viruses, "Amiga Virus Collection Research" on archive.org
   (`amiga_virus_collection_research.7z`), holds 2,447 files, those inside its `.lha` archives
   included. The library named 1,214 as infected: 633 link, 324 file and 257 data viruses, under 258
@@ -673,7 +680,7 @@ the repair was broken by it. On three infected floppies the start-up script and 
 
 - It cannot repair every infected file (section 12.6).
 - It does not change archives: an infected file in one is only named.
-- It does not unpack packed files other than LhA archives (LZX, DMS, PowerPacker), so a virus inside one is not found.
+- It does not unpack packed files other than LhA and LZX archives (DMS, PowerPacker), so a virus inside one is not found.
   The report says how many packed files there were.
 - It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).
 - It does not emulate the boot code. A boot block that hides its behaviour by scrambling itself is

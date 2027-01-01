@@ -113,6 +113,12 @@ public sealed class DiskCopy
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(folder);
         DiskCopy copy = new(disk);
+        string above = sources.Count == 0 ? string.Empty : sources[0].Path.Substring(0, sources[0].Path.LastIndexOf('/'));
+        if (sources.Count > 0 && sources.Count == disk.List(above.Length == 0 ? "/" : above).Count)
+        {
+            copy.AddDamage(above.Length == 0 ? "/" : above); // everything in this folder was asked for
+        }
+
         copy.AddAll(sources, Path.GetFullPath(folder), virusOf, 0, stop);
         return copy;
     }
@@ -304,7 +310,18 @@ public sealed class DiskCopy
                 continue;
             }
 
+            AddDamage(source.Path);
             AddAll(inside, target, virusOf, depth + 1, stop);
+        }
+    }
+
+    // A copy that leaves files out must say so.
+    private void AddDamage(string folder)
+    {
+        string damage = _disk.DamageIn(folder);
+        if (damage.Length > 0)
+        {
+            _problems.Add(folder + ": " + damage);
         }
     }
 

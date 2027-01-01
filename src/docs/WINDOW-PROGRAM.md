@@ -1,6 +1,6 @@
 # The window program
 
-`AmigaVirusScan.exe` (`AmigaVirusScan` on Linux and the Mac) opens a window of its own. Drop Amiga floppy and hard disk images or LhA archives on it, press
+`AmigaVirusScan.exe` (`AmigaVirusScan` on Linux and the Mac) opens a window of its own. Drop Amiga floppy and hard disk images or archives (`.lha`, `.lzx`) on it, press
 Scan to see which ones are infected and in which files, look into their boot blocks, and repair them. For scripts, use the
 [command-line program](COMMAND-LINE.md).
 
@@ -45,13 +45,13 @@ with its virus:
 - Files *scrambled by the Saddam virus* cannot be read on an Amiga without the virus. The program
   unscrambles them in memory to check them; a repair puts them right on the floppy too. Such a file, and the
   disk it is on, is amber even when no virus is found in it.
-- A virus inside a packed file (`.lzx`, `.dms`, PowerPacker, ...) is not found. LhA archives are opened: see below.
+- A virus inside a packed file (`.dms`, PowerPacker, ...) is not found. LhA and LZX archives are opened: see below.
 - A hard disk image (`.hdf`) has no floppy boot block, so only its files are checked. It is listed
   under *Files not checked* when that was not possible.
 
-## Checking LhA archives
+## Checking archives
 
-Archives (`.lha`, `.lzh`), such as WHDLoad games, are added and scanned like disks. They have no boot block, so only their
+Archives (`.lha`, `.lzh`, `.lzx`), such as WHDLoad games, are added and scanned like disks. They have no boot block, so only their
 files are checked, with the virus library.
 
 Installed games often keep their floppies as files in the archive, `Disk.1` and so on. These are opened too: their
@@ -61,8 +61,7 @@ archive inside an archive, or on a disk, is treated the same way.
 ![An archive is selected; the tree shows an infected file on a disk image inside it.](images/readme/archive.png)
 
 An archive is only read, never changed. When one has an infected file, delete the archive, or unpack it and leave that
-file out. `Open disk` lists its files, and they can be read and copied to the PC. LZX archives (`.lzx`) cannot be
-opened; they are listed as *UNREADABLE*.
+file out. `Open disk` lists its files, and they can be read and copied to the PC.
 
 ## Reading about a virus
 
@@ -110,6 +109,8 @@ the disk; it does not have to be scanned first.
   its comment. An infected file is red, and so is a folder with one in it.
 - The selected file is shown below, as text or as hex. The program picks the one that fits the file; once
   you pick one, it stays. `Ctrl+C` copies the selected lines.
+- On a damaged disk a folder can be incomplete. A line above the list then says so, with the damaged block.
+- Two files of one name are both listed, and both can be opened, copied, renamed and deleted.
 - Several disks can be open, each in its own tab. A file or folder picked in the Directory tree opens at that place.
 
 The disk image is changed only by [Rename and Delete](#renaming-and-deleting-files) and by
@@ -265,7 +266,7 @@ The server listens on this computer only and has no login, so any program runnin
 
 ## What it does not do
 
-It does not unpack packed files other than LhA archives, does not change archives, and cannot repair every infected one. Hard disk partitions with another file system
+It does not unpack packed files other than LhA and LZX archives, does not change archives, and cannot repair every infected one. Hard disk partitions with another file system
 than AmigaDOS's own (PFS, SFS) are not checked. Compressed images (`.adz`,
 `.adf.gz`) are scanned but not repaired; unpack them first. Files on a disk can be
 renamed and deleted, but not added or edited.

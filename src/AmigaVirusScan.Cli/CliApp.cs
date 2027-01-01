@@ -1182,7 +1182,7 @@ public sealed class CliApp
         _out.Write(
             """
             amigavirusscan-cli - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images
-            and in LhA archives, and removes them from the images
+            and in LhA and LZX archives, and removes them from the images
 
             USAGE
               amigavirusscan-cli scan <file or folder>... [options]
@@ -1207,10 +1207,10 @@ public sealed class CliApp
               Files are checked with the Amiga virus library, which is downloaded once with
               "library download". Without it only boot blocks are checked.
 
-              Every file in an LhA archive (.lha, .lzh) is checked. Archives and floppy images among
-              the files of a disk or an archive are opened too. LZX archives cannot be opened, and
-              other packed files (PowerPacker, DMS, ...) are not unpacked. An archive is only read:
-              repair leaves it alone.
+              Every file in an LhA (.lha, .lzh) or LZX (.lzx) archive is checked. Archives and floppy
+              images among the files of a disk or an archive are opened too. Other packed files
+              (PowerPacker, DMS, ...) are not unpacked. An archive is only read: repair leaves it
+              alone.
 
               Verdicts:
                 CLEAN         Commodore's standard boot block, byte for byte

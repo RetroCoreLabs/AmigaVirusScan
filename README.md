@@ -80,8 +80,8 @@ images on a PC, a whole collection at once, without starting any of them.
 
 ## What you can use it for
 
-- **Check a whole collection** - point it at a folder of `.adf`, `.hdf` and `.lha` files and get one verdict for each disk.
-- **Check LhA archives** - every file in a `.lha` file is checked without unpacking it to the PC first, also what is in the disk images and archives inside it.
+- **Check a whole collection** - point it at a folder of `.adf`, `.hdf`, `.lha` and `.lzx` files and get one verdict for each disk.
+- **Check LhA and LZX archives** - every file in a `.lha` or `.lzx` file is checked without unpacking it to the PC first, also what is in the disk images and archives inside it.
 - **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
 - **Look at the files and get them out** - open a disk in the window, read a file as text or hex, and copy files, folders or the whole disk to the PC.
 - **Rename and delete files** - on floppy and hard disk images, from the list of an opened disk.
@@ -155,16 +155,15 @@ Version 0.3.1: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
   Reader. On its own, without the list of names, it flags 61% of the 383 viruses among them and
   2.9% of the 3,003 other known boot blocks.
-- A collection of 1,219 floppy images with 34,196 readable files is checked in 10 to 20 seconds. Ten
+- A collection of 1,219 floppy images with 32,775 readable files is checked in 10 to 20 seconds. Ten
   infected files were found on five of the disks.
-- A collection of 5,480 WHDLoad archives (`.lha`, 6 GB) with 373,188 files was checked in under two minutes, eight
-  folders at a time. One archive had infected files. 163 files could not be checked: they are packed with an old
-  method, `lh1`.
+- A collection of 5,484 WHDLoad archives (`.lha` and `.lzx`, 6 GB) with 423,950 files was checked. One archive had
+  infected files. 68 files could not be read, because they lie on damaged floppy images.
 - In a research collection of Amiga viruses, 1,214 infected files were recognised under 258 names.
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
 - No infected hard disk image has been available to try it on. Hard disks are tested with images made
   by the tests.
-- 318 automatic tests on Windows: 199 for the scanner, 28 for the command line, 91 for the window. They run on Linux
+- 326 automatic tests on Windows: 206 for the scanner, 28 for the command line, 92 for the window. They run on Linux
   and the Mac too, apart from the few that are about one system.
 
 ## How this code was written
@@ -246,8 +245,8 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 ## Current limitations
 
 - **Not every infected file can be repaired.** Some are cut short or damaged. They are named and stay as they are.
-- **Archives are only read.** An infected file in a `.lha` is named, and the archive stays as it is.
-- **Other packed files** (`.lzx`, `.dms`, PowerPacker) are not unpacked, so a virus inside one is not found.
+- **Archives are only read.** An infected file in a `.lha` or `.lzx` is named, and the archive stays as it is.
+- **Other packed files** (`.dms`, PowerPacker) are not unpacked, so a virus inside one is not found.
 - **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.
 - **Extended ADF files** (copies of copy-protected disks) have their boot block checked, and their files only when

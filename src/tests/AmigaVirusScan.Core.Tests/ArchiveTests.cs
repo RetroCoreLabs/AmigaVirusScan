@@ -15,7 +15,7 @@ using NUnit.Framework;
 namespace AmigaVirusScan.Core.Tests;
 
 /// <summary>
-/// LhA archives: scanned like a disk, opened when they lie on a disk or in another archive, and never changed.
+/// LhA and LZX archives: scanned like a disk, opened when they lie on a disk or in another archive, and never changed.
 /// </summary>
 [TestFixture]
 public sealed class ArchiveTests
@@ -149,7 +149,7 @@ public sealed class ArchiveTests
         byte[] archive = TestArchive.Make(("Bad", "BAD"u8.ToArray()), ("Big", new byte[5000]));
         string path = Save("a.lha", archive);
 
-        Assert.That(() => AdfImage.Load(path), Throws.TypeOf<AdfFormatException>().With.Message.Contains("LhA archive"));
+        Assert.That(() => AdfImage.Load(path), Throws.TypeOf<AdfFormatException>().With.Message.Contains("This is an archive"));
         Assert.That(() => FileRepairer.Plan(path, new DiskScannerTests.WordLibrary()), Throws.TypeOf<AdfFormatException>());
         Assert.That(() => DiskFileChanger.Delete(path, ["/Bad"], []), Throws.TypeOf<AdfFormatException>());
         Assert.That(File.ReadAllBytes(path), Is.EqualTo(archive));
@@ -157,15 +157,51 @@ public sealed class ArchiveTests
     }
 
     [Test]
-    public void An_lzx_archive_is_listed_with_the_reason_it_cannot_be_opened()
+    public void An_lzx_archive_is_found_in_a_folder_and_its_files_are_checked()
     {
-        string path = Save("a.lzx", [.. "LZX\0"u8, .. new byte[3_000_000]]); // larger than a floppy
+        byte[] floppy = DiskScannerTests.Floppy(disk => disk.WriteFile("/Deep", "BAD"u8.ToArray()));
+        byte[] archive = TestArchive.MakeLzx(("Game/Game.slave", "fine"u8.ToArray()), ("Game/data/Loader", "a BAD thing"u8.ToArray()), ("Game/Disk.1", floppy));
+        string path = Save("Game.lzx", archive);
         List<string> files = [];
-
         ImageFiles.AddFromFolder(_folder, false, files, []);
 
-        Assert.That(files, Is.EqualTo(new[] { path }));
-        Assert.That(() => Scan(path), Throws.TypeOf<AdfFormatException>().With.Message.Contains("LZX archive"));
+        DiskScanResult result = Scan(path);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(files, Is.EqualTo(new[] { path }));
+            Assert.That(result.ArchiveType, Is.EqualTo("LZX"));
+            Assert.That(result.Files!.FilesChecked, Is.EqualTo(4));
+            Assert.That(result.Files.Infected, Has.Count.EqualTo(2));
+            Assert.That(result.Files.Infected[1].Path, Is.EqualTo("/Game/data/Loader"));
+            Assert.That(result.Files.Infected[0].Path, Is.EqualTo("/Game/Disk.1/Deep"));
+            Assert.That(() => AdfImage.Load(path), Throws.TypeOf<AdfFormatException>(), "it is never taken for a disk to change");
+            Assert.That(File.ReadAllBytes(path), Is.EqualTo(archive));
+        });
+    }
+
+    [Test]
+    public void An_lzx_archive_in_another_archive_is_opened()
+    {
+        DiskScanResult result = Scan(Save("a.lha", TestArchive.Make(("inner.lzx", TestArchive.MakeLzx(("Bad", "BAD"u8.ToArray()))))));
+
+        Assert.That(result.ArchiveType, Is.EqualTo("LhA"));
+        Assert.That(result.Files!.Infected[0].Path, Is.EqualTo("/inner.lzx/Bad"));
+        Assert.That(result.Files.Packed, Is.Zero);
+    }
+
+    [Test]
+    public void A_damaged_lzx_archive_says_so()
+    {
+        byte[] both = TestArchive.MakeLzx(("Bad", "BAD"u8.ToArray()), ("Second", "fine"u8.ToArray()));
+        both[TestArchive.MakeLzx(("Bad", "BAD"u8.ToArray())).Length + 5] ^= 1; // in the header of the second file
+
+        DiskScanResult result = Scan(Save("a.lzx", both));
+
+        Assert.That(result.Files!.Infected, Has.Count.EqualTo(1));
+        Assert.That(result.Files.NotChecked, Has.Count.EqualTo(1));
+        Assert.That(() => Scan(Save("b.lzx", [.. "LZX\0"u8, .. new byte[3_000_000]])), Throws.TypeOf<AdfFormatException>().With.Message.Contains("cannot be opened"));
+        Assert.That(Scan(Save("c.lha", TestArchive.Make(("text", "LZX is a packer"u8.ToArray())))).Files!.Packed, Is.EqualTo(1), "it only starts like one");
     }
 
     [Test]

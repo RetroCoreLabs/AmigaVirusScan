@@ -97,6 +97,11 @@ internal sealed class DiskFolderNode : INotifyPropertyChanged
     public string? Error { get; set; }
 
     /// <summary>
+    /// Gets or sets what is missing from the list on a damaged disk; empty when it is complete.
+    /// </summary>
+    public string Damage { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets a value indicating whether this is the folder whose files are in the list.
     /// </summary>
     public bool IsOpen
