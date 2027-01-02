@@ -61,9 +61,6 @@ public partial class MainWindow : Window
     /// <summary>
     /// The button that repairs what it can and deletes nothing.
     /// </summary>
-    // A question does not scroll; more lines would push its buttons off a small screen.
-    private const int MostQuestionLines = 15;
-
     internal const string KeepWord = "Repair, delete nothing";
 
     internal const string AppTitle = "AmigaVirusScan";
@@ -1310,7 +1307,6 @@ public partial class MainWindow : Window
     private async Task AskAndRepairAsync(RepairPlans plans, string heading, string remark = "")
     {
         const int MostNotes = 5;
-        List<string> lines = AtMost(plans.Lines, MostQuestionLines, " more");
         List<string> notes = AtMost(plans.Notes, MostNotes, " more remarks");
 
         bool files = false;
@@ -1351,7 +1347,7 @@ public partial class MainWindow : Window
             Kind = DialogKind.Question,
             Heading = heading,
             Text = string.Join("\n", text) + remark,
-            Items = lines,
+            Items = plans.Lines,
             Buttons = buttons,
             Danger = bootLost,
         });

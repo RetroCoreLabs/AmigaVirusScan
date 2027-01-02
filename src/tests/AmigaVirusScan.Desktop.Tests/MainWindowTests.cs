@@ -278,6 +278,43 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaTest]
+    public void The_questions_name_every_file_however_many_there_are()
+    {
+        const int Many = 40;
+        using WindowHost host = new WindowHost();
+        host.Window.LibraryForTests = new WindowHost.WordLibrary();
+        string[] names = new string[Many];
+        string[] repairs = new string[Many];
+        for (int i = 0; i < Many; i++)
+        {
+            names[i] = "File" + (i + 10);
+            repairs[i] = "Repair: /" + names[i] + " (Example Virus)";
+        }
+
+        string path = host.WriteFloppyWithContent("bad.adf", "BAD", names);
+        host.Scan(path);
+
+        host.Window.RunCommand("ui.repair.start");
+        Assert.That(host.Question().Items(), Is.EquivalentTo(repairs));
+        Assert.That(host.Question().Bounds.Height, Is.LessThan(600), "the buttons stay on a small screen");
+        host.Question().Press("Cancel");
+        Dispatcher.UIThread.RunJobs();
+
+        host.Window.RunCommand("ui.disk.open", "bad.adf");
+        WindowHost.Until(() => host.Window.CurrentDisk is DiskPage { IsReading: false } open && open.Rows.Count > 0, "the files of the disk");
+        DiskPage page = host.Window.CurrentDisk!;
+        page.FileGrid.SelectAll();
+        Dispatcher.UIThread.RunJobs();
+        Assert.That(page.SelectedItems(), Has.Count.EqualTo(Many));
+        host.Window.RunCommand("ui.browse.delete");
+        List<string> lines = host.Question().Items();
+        Assert.That(lines, Has.Count.EqualTo(Many));
+        Assert.That(lines[Many - 1], Does.Contain(names[Many - 1]));
+        host.Question().Press("Cancel");
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaTest]
     public void A_file_that_is_a_virus_is_deleted_only_with_the_button_that_says_so()
     {
         using WindowHost host = new WindowHost();

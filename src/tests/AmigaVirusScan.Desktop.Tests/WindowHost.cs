@@ -141,7 +141,12 @@ internal sealed class WindowHost : IDisposable
     /// <summary>
     /// Writes a floppy with a small file for each name. A folder in a name is made when it is not there yet.
     /// </summary>
-    public string WriteFloppyWithNames(string name, params string[] files)
+    public string WriteFloppyWithNames(string name, params string[] files) => WriteFloppyWithContent(name, "fine", files);
+
+    /// <summary>
+    /// As <see cref="WriteFloppyWithNames"/>, with the same text in every file.
+    /// </summary>
+    public string WriteFloppyWithContent(string name, string text, params string[] files)
     {
         using MemoryStream stream = new MemoryStream();
         stream.Write(new AmigaFloppyDriverProvider().CreateBlank("amiga-880k", new Dictionary<string, string>()));
@@ -160,7 +165,7 @@ internal sealed class WindowHost : IDisposable
                     }
                 }
 
-                disk.WriteFile("/" + files[i], "fine"u8.ToArray());
+                disk.WriteFile("/" + files[i], System.Text.Encoding.ASCII.GetBytes(text));
             }
         }
 
@@ -307,7 +312,7 @@ internal static class DialogLines
         List<Visual> all = [.. question.GetVisualDescendants()];
         for (int i = 0; i < all.Count; i++)
         {
-            if (all[i] is Border { Name: "DialogList", Child: StackPanel panel })
+            if (all[i] is ScrollViewer { Name: "DialogListScroll", Content: StackPanel panel })
             {
                 for (int j = 0; j < panel.Children.Count; j++)
                 {

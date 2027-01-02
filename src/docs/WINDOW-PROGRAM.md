@@ -197,8 +197,8 @@ they stay as they are. A tab with the files of the disk is opened again after th
 | *Cancel* | nothing |
 
 `Repair all infected...` takes the viruses out of the files on every disk in the list, and gives every disk with a
-virus or suspicious boot code the standard boot block, after one question for all of them. The question has room
-for 15 lines and says how many more there are; the report of each disk names all its infected files.
+virus or suspicious boot code the standard boot block, after one question for all of them. The question names every
+file, and a long list scrolls (up to version 0.6.0 it names the first 15).
 
 The old boot block is saved beside the image as `<name>.bootblock.bak`. To put it back, or to use
 the boot block of a clean copy, choose *Repair > Write boot block from file*. *Repair > Save boot

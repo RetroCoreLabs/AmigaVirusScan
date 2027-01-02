@@ -434,7 +434,7 @@ public partial class MainWindow
             Kind = DialogKind.Question,
             Heading = "Delete " + (files.Count == 1 ? DiskReport.Visible(files[0].Name) : Count(files.Count, "file", "files")) + " from " + row.FileName + "?",
             Text = text,
-            Items = AtMost(lines, MostQuestionLines, " more"),
+            Items = lines,
             Buttons = [DeleteFilesWord],
             Danger = true,
         });
@@ -545,7 +545,7 @@ public partial class MainWindow
             Kind = DialogKind.Question,
             Heading = "Unscramble " + (lines.Count == 1 ? lines[0] : Count(lines.Count, "file", "files")) + "?",
             Text = text,
-            Items = lines.Count == 1 ? [] : AtMost(lines, MostQuestionLines, " more"),
+            Items = lines.Count == 1 ? [] : lines,
             Buttons = [UnscrambleWord],
         });
         if (yes)
