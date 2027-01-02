@@ -82,7 +82,7 @@ images on a PC, a whole collection at once, without starting any of them.
 
 - **Check a whole collection** - point it at a folder of `.adf`, `.hdf`, `.lha` and `.lzx` files and get one verdict for each disk.
 - **Check LhA and LZX archives** - every file in a `.lha` or `.lzx` file is checked without unpacking it to the PC first, also what is in the disk images and archives inside it.
-- **Check packed floppies and files** - `.dms` floppies, and files packed by PowerPacker. After version 0.5.0 also files packed by Rob Northen's program, which many games use.
+- **Check packed floppies and files** - `.dms` floppies, and files packed by PowerPacker or by Rob Northen's program, which many games use.
 - **Check the files on a disk** - every file on a floppy or hard disk is checked with the virus library that Amiga virus killers use. Each infected file is named.
 - **Look at the files and get them out** - open a disk in the window, read a file as text or hex, and copy files, folders or the whole disk to the PC.
 - **Rename and delete files** - on floppy and hard disk images, from the list of an opened disk.
@@ -150,7 +150,7 @@ In the window you can also [rename and delete files](src/docs/WINDOW-PROGRAM.md#
 
 ## Status
 
-Version 0.5.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
+Version 0.6.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
@@ -160,7 +160,7 @@ Version 0.5.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releas
   infected files were found on five of the disks.
 - A collection of 5,484 WHDLoad archives (`.lha` and `.lzx`, 6 GB) with 423,950 files was checked. One archive had
   infected files. 68 files could not be read, because they lie on damaged floppy images. 40,499 packed files
-  were unpacked and checked too (16,911 by version 0.5.0); 4,819 files packed in other ways were not.
+  were unpacked and checked too; 4,819 files packed in other ways were not.
 - Six infected floppies were repaired and then started in an emulated Amiga 500. Each showed the same as before the repair.
 - In a research collection of Amiga viruses, 1,214 infected files were recognised under 258 names.
   Some files called trojans there were not, so *no virus found* does not mean *safe*.
@@ -249,7 +249,7 @@ a folder with the downloaded `xvslibrary.lha` for the tests that run the real li
 
 - **Not every infected file can be repaired.** Some are cut short or damaged. They are named and stay as they are.
 - **Archives are only read.** An infected file in a `.lha` or `.lzx` is named, and the archive stays as it is.
-- **Files packed in another way** (Imploder, XPK, or with a password; in version 0.5.0 Rob Northen too) are not unpacked, so a virus
+- **Files packed in another way** (Imploder, XPK, or with a password) are not unpacked, so a virus
   inside one is not found.
 - **Old File System and Fast File System only.** Partitions with PFS or SFS are listed as not checked.
 - **Compressed images** (`.adz`, `.adf.gz`) are scanned but not repaired. Unpack them first.

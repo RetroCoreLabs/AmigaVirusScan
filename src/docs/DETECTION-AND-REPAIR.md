@@ -549,7 +549,7 @@ reported as scrambled. This is done for floppies, not for hard disk images.
 was in it. What was in it can be an archive or a disk image too. The format has no checksum: a file that does not come out right to
 the last bit is counted as packed and not opened. An infected one is named and not repaired.
 
-**Files packed by Rob Northen's program** (after version 0.5.0). Such a file starts with `RNC` and the number of its method, 1 or 2. It is
+**Files packed by Rob Northen's program.** Such a file starts with `RNC` and the number of its method, 1 or 2. It is
 treated in the same way. The format has a checksum of the packed data and one of what comes out, and both are checked. The first
 versions of the program wrote both methods without them. That old form is read too; there damage is only seen when the packed data makes
 no sense. A file that does not come out right is counted as packed and not opened.
@@ -634,7 +634,7 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   folder with a comment. 40,499 of the files are packed by PowerPacker or, most of them, by Rob Northen's program. What was in them was checked, and no
   virus was found in it. Another 4,819 stay closed: 2,786 are packed by Imploder, 951 by XPK, 626 have a password of PowerPacker, and
   the other 456 do not come out right. 393 of those belong to the games Push Over, Hero Quest 2 and Walker: what comes out has another
-  checksum than the file says, and another unpacker refuses them too. Version 0.5.0 opened only the 16,911 packed by PowerPacker.
+  checksum than the file says, and another unpacker refuses them too.
 - The reader of the floppies was compared with another one, amitools 0.11.0, on 1,432 images. 58,824 files have the same
   contents in both, and none has different contents. Another 48 are read here and refused by amitools; in most of them a
   data block belongs to another file. Those are checked for viruses and reported as damaged.

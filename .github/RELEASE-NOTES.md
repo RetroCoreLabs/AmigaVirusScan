@@ -23,13 +23,17 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## New in this version
 
-**Packed floppies and files are opened:**
+**Files packed by Rob Northen's program are opened.** Many games use it. Such a file is unpacked in memory and checked, as files packed
+by PowerPacker already were. In a collection of 5,484 WHDLoad archives 40,499 packed files are now checked, up from 16,911.
+4,819 stay closed: most are packed by Imploder or XPK, or have a password.
+
+Since version 0.5.0 **packed floppies and files are opened:**
 
 - `.dms` floppies are added and scanned like other disks, boot block and files. They open in a tab too, and are never changed.
-- A file packed by PowerPacker is unpacked in memory and checked. In a collection of 5,484 WHDLoad archives that were 16,911 files.
-- Files packed in other common ways (Rob Northen, Imploder, XPK, or with a password) are still not opened. The report now says how many there are.
+- A file packed by PowerPacker is unpacked in memory and checked.
+- The report says how many files are packed in a way that is not opened.
 
-**Damaged files are named.** A file on a damaged floppy can have blocks of another file in it. It is checked, and now shown as
+**Damaged files are named.** A file on a damaged floppy can have blocks of another file in it. It is checked, and shown as
 *damaged*: a virus that lay in the lost part is not found.
 
 Since version 0.4.0 **LhA and LZX archives are checked**, for example a folder of WHDLoad games:
@@ -73,7 +77,7 @@ If you use `amigavirusscan-cli repair` in a script: it now repairs files too whe
 
 - Some infected files cannot be repaired. They are named and stay as they are.
 - Infected files in an archive are named, not removed.
-- Files packed by Rob Northen's packer, Imploder or XPK, or with a password, are not opened. A virus inside one is not found.
+- Files packed by Imploder or XPK, or with a password, are not opened. A virus inside one is not found.
 - PFS and SFS partitions are not checked.
 - Some viruses and trojans are missed: *no virus found* does not mean *safe*.
 
