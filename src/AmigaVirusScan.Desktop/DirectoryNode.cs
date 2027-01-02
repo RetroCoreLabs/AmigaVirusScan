@@ -267,7 +267,7 @@ internal sealed class DirectoryNode : INotifyPropertyChanged
             return File.IsFolder ? text : text + "Size  : " + File.Size.ToString("N0", CultureInfo.InvariantCulture) + " bytes\n"
                 + (File.IsScrambled ? "\nThe Saddam virus has scrambled this file on the disk. It was unscrambled in memory and then checked. An Amiga without the virus cannot read it.\n" : string.Empty)
                 + (File.Damage.Length > 0 ? "\n" + DamageText(File) + "\n" : string.Empty)
-                + (File.IsUnpacked ? "\nThe file is packed by PowerPacker. It was unpacked in memory, and what came out was checked.\n" : string.Empty)
+                + (File.IsUnpacked ? "\nThe file is packed by PowerPacker or by Rob Northen's program. It was unpacked in memory, and what came out was checked.\n" : string.Empty)
                 + (File.State == ScannedFileState.Packed ? "\nThe file is packed and cannot be opened. A virus inside it is not found.\n" : string.Empty)
                 + InsideText(File);
         }

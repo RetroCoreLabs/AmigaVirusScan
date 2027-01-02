@@ -34,7 +34,8 @@ public readonly record struct InfectedFile(string Path, long Size, FileCheck Che
 
     /// <summary>
     /// <see langword="true"/> when it cannot be repaired where it is: it lies in an archive or in a disk image
-    /// that is itself a file on the disk, it is such a disk image, or it is packed by PowerPacker.
+    /// that is itself a file on the disk, it is such a disk image, or it is packed by PowerPacker or by
+    /// Rob Northen's program.
     /// </summary>
     public bool IsInside { get; init; }
 }
@@ -78,7 +79,7 @@ public sealed record FileScanResult(int FilesChecked, IReadOnlyList<InfectedFile
     public int Opened { get; init; }
 
     /// <summary>
-    /// How many of the checked files are packed by PowerPacker and were unpacked in memory to be checked.
+    /// How many of the checked files are packed by PowerPacker or by Rob Northen's program and were unpacked in memory to be checked.
     /// </summary>
     public int Unpacked { get; init; }
 
@@ -376,17 +377,20 @@ public static class FileScanner
         }
     }
 
-    // Takes what is in a file packed by PowerPacker. One that only starts like that stays what it is.
+    // Takes what is in a file packed by PowerPacker or by Rob Northen's program. One that only starts like that stays what it is.
     private static bool TryUnpack(ref byte[] content, int largest)
     {
-        if (!PowerPackerFile.IsPacked(content))
+        bool isPowerPacked = PowerPackerFile.IsPacked(content);
+
+        // Bytes may follow what Rob Northen's program packed. The disks of some games begin with such a file; they stay disks.
+        if (!isPowerPacked && (AmigaDisk.HasFloppySize(content.Length) || !RobNorthenFile.IsPacked(content)))
         {
             return false;
         }
 
         try
         {
-            byte[] plain = PowerPackerFile.Unpack(content);
+            byte[] plain = isPowerPacked ? PowerPackerFile.Unpack(content) : RobNorthenFile.Unpack(content);
             if (plain.Length > largest)
             {
                 return false;

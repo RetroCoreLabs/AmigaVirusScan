@@ -549,6 +549,11 @@ reported as scrambled. This is done for floppies, not for hard disk images.
 was in it. What was in it can be an archive or a disk image too. The format has no checksum: a file that does not come out right to
 the last bit is counted as packed and not opened. An infected one is named and not repaired.
 
+**Files packed by Rob Northen's program** (after version 0.5.0). Such a file starts with `RNC` and the number of its method, 1 or 2. It is
+treated in the same way. The format has a checksum of the packed data and one of what comes out, and both are checked. The first
+versions of the program wrote both methods without them. That old form is read too; there damage is only seen when the packed data makes
+no sense. A file that does not come out right is counted as packed and not opened.
+
 **Damaged files.** In the Old File System every data block has the number of the file it belongs to, and its place in that file. When
 a block of a file belongs to another one or stands in the wrong place, the file is checked as it is and reported as damaged. The
 Fast File System has no such numbers, so there it cannot be seen.
@@ -626,8 +631,10 @@ boot blocks of virus killers, for example those of the System-Z Virus Protector.
   were checked, those in 644 archives and floppy images inside included. One archive had two infected files. 68 entries in
   32 archives could not be read, because their floppy image is damaged. For the 5,138 LhA archives with nothing to open
   inside, the number of files was compared with the headers in the archive: it was the same for all, apart from one empty
-  folder with a comment. 16,911 of the files are packed by PowerPacker. What was in them was checked, and no virus was found in
-  it. Another 28,406 are packed in ways that are not opened, most of them by Rob Northen's packer.
+  folder with a comment. 40,499 of the files are packed by PowerPacker or, most of them, by Rob Northen's program. What was in them was checked, and no
+  virus was found in it. Another 4,819 stay closed: 2,786 are packed by Imploder, 951 by XPK, 626 have a password of PowerPacker, and
+  the other 456 do not come out right. 393 of those belong to the games Push Over, Hero Quest 2 and Walker: what comes out has another
+  checksum than the file says, and another unpacker refuses them too. Version 0.5.0 opened only the 16,911 packed by PowerPacker.
 - The reader of the floppies was compared with another one, amitools 0.11.0, on 1,432 images. 58,824 files have the same
   contents in both, and none has different contents. Another 48 are read here and refused by amitools; in most of them a
   data block belongs to another file. Those are checked for viruses and reported as damaged.
@@ -687,11 +694,25 @@ afterwards. Ten could not be repaired: seven files are cut short and three have 
 Seven had a file virus under the link virus, so they can only be deleted. No program that could be loaded before
 the repair was broken by it. On three infected floppies the start-up script and the hidden program came back whole.
 
+Six infected floppies were started in an emulated Amiga 500 with Kickstart 1.3, before and after the repair:
+
+| Floppy | Virus | What it does after the repair |
+|---|---|---|
+| Battle Chess | Byte Bandit, in the boot block | starts Workbench with the icon of the game, as before |
+| Jumping Jack'son | Lamer Exterminator 2, in the boot block | shows its opening pictures, as before |
+| Bubble Bobble | BGS9 and Saddam | starts the game up to its title picture, as before |
+| Persian Gulf Inferno | Butonic 3.00 and Saddam | shows its boot picture, and its start-up script starts the menu of the game, as before |
+| Weird Dreams | Butonic 3.00 and Saddam | shows its opening picture, from the boot block and from the start-up script, as before |
+| Lemmings, the second floppy | Lamer Exterminator 2, in the boot block | gives the message of AmigaDOS that the disk cannot be read, as before: it has no AmigaDOS file system |
+
+The boot block of two of them waits for a mouse button before the start-up script runs. For those the script was tried on a copy
+with the standard boot block.
+
 ## 13. What the tool does not do
 
 - It cannot repair every infected file (section 12.6).
 - It does not change archives: an infected file in one is only named.
-- It does not unpack files packed in another way than LhA, LZX, DMS and PowerPacker (Rob Northen, Imploder, XPK, or with a
+- It does not unpack files packed in another way than LhA, LZX, DMS, PowerPacker and Rob Northen's program (Imploder, XPK, or with a
   password), nor programs that unpack themselves, so a virus inside one is not found.
   The report says how many such packed files there were. It cannot tell which programs unpack themselves.
 - It does not read hard disk partitions with other file systems than AmigaDOS's own (PFS, SFS).

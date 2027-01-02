@@ -151,6 +151,49 @@ internal static class TestArchive
     }
 
     /// <summary>
+    /// Makes a file as Rob Northen's program does with its method 2, without finding anything that is there twice.
+    /// </summary>
+    /// <param name="content">
+    /// The contents.
+    /// </param>
+    /// <returns>
+    /// The packed file. It is a little longer than the contents.
+    /// </returns>
+    public static byte[] MakeRobNorthenPacked(byte[] content)
+    {
+        // Two bits that are not used. A 0 before each byte. Then 1111, a zero byte and a 0 for the end.
+        string bits = "00" + new string('0', content.Length) + "1111" + "0";
+        using MemoryStream packed = new MemoryStream();
+        for (int i = 0; i < bits.Length; i++)
+        {
+            // Eight bits go in a byte of their own. What belongs to a bit comes behind the byte it is in.
+            if (i % 8 == 0)
+            {
+                packed.WriteByte(Convert.ToByte(bits.Substring(i, Math.Min(8, bits.Length - i)).PadRight(8, '0'), 2));
+            }
+
+            if (i >= 2 && i < 2 + content.Length)
+            {
+                packed.WriteByte(content[i - 2]);
+            }
+            else if (i == bits.Length - 2)
+            {
+                packed.WriteByte(0);
+            }
+        }
+
+        byte[] file = new byte[18 + packed.Length];
+        "RNC\x02"u8.CopyTo(file);
+        packed.ToArray().CopyTo(file.AsSpan(18));
+        BinaryPrimitives.WriteInt32BigEndian(file.AsSpan(4), content.Length);
+        BinaryPrimitives.WriteInt32BigEndian(file.AsSpan(8), file.Length - 18);
+        BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(12), Crc16(content));
+        BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(14), Crc16(file.AsSpan(18).ToArray()));
+        file[17] = 1;
+        return file;
+    }
+
+    /// <summary>
     /// Makes an LZX archive.
     /// </summary>
     /// <param name="files">

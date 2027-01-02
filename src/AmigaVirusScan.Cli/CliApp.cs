@@ -1218,8 +1218,9 @@ public sealed class CliApp
 
               Every file in an LhA (.lha, .lzh) or LZX (.lzx) archive is checked. Archives and floppy
               images among the files of a disk or an archive are opened too, also packed floppies
-              (.dms), and files packed by PowerPacker are unpacked in memory. Files packed in
-              another way are not. An archive and a .dms are only read: repair leaves them alone.
+              (.dms). Files packed by PowerPacker or by Rob Northen's program (RNC) are unpacked in
+              memory. Files packed in another way are not. An archive and a .dms are only read:
+              repair leaves them alone.
 
               Verdicts:
                 CLEAN         Commodore's standard boot block, byte for byte

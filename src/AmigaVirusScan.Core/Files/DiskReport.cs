@@ -176,7 +176,7 @@ public static class DiskReport
 
         if (files.Unpacked > 0)
         {
-            output.WriteLine(Indent + "Unpacked    : " + Count(files.Unpacked, "file is", "files are") + " packed by PowerPacker; unpacked in memory and checked");
+            output.WriteLine(Indent + "Unpacked    : " + Count(files.Unpacked, "file is", "files are") + " packed by PowerPacker or Rob Northen's program; unpacked in memory and checked");
         }
 
         if (files.Packed > 0)

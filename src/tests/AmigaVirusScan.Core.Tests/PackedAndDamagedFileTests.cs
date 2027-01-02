@@ -16,7 +16,7 @@ using NUnit.Framework;
 namespace AmigaVirusScan.Core.Tests;
 
 /// <summary>
-/// Packed floppies (.dms), files packed by PowerPacker, and files that are damaged on the disk but can still be read.
+/// Packed floppies (.dms), files packed by PowerPacker or by Rob Northen's program, and files that are damaged on the disk but can still be read.
 /// </summary>
 [TestFixture]
 public sealed class PackedAndDamagedFileTests
@@ -127,6 +127,48 @@ public sealed class PackedAndDamagedFileTests
             Assert.That(result.NeedsFileRepair, Is.False, "a packed file is only read");
             Assert.That(Text(result), Does.Contain("Unpacked    : 3 files are packed by PowerPacker"));
         });
+    }
+
+    [Test]
+    public void A_file_packed_by_Rob_Northens_program_is_unpacked_and_checked()
+    {
+        // A byte of bits comes after the first six bytes, so it parts the word.
+        byte[] bad = TestArchive.MakeRobNorthenPacked("some BAD thing"u8.ToArray());
+        Assert.That(new DiskScannerTests.WordLibrary().CheckFile(bad).IsVirus, Is.False, "the word must not show in the packed file");
+        byte[] broken = (byte[])bad.Clone();
+        broken[^3]++;
+        string path = Save("disk.adf", DiskScannerTests.Floppy(disk =>
+        {
+            disk.WriteFile("/Bad", bad);
+            disk.WriteFile("/Broken", broken);
+            disk.WriteFile("/Fine", TestArchive.MakeRobNorthenPacked("fine"u8.ToArray()));
+        }));
+
+        DiskScanResult result = Scan(path);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Found(result, "/Bad").State, Is.EqualTo(ScannedFileState.Infected));
+            Assert.That(Found(result, "/Bad").IsUnpacked, Is.True);
+            Assert.That(Found(result, "/Fine").State, Is.EqualTo(ScannedFileState.NoVirus));
+            Assert.That(Found(result, "/Broken").State, Is.EqualTo(ScannedFileState.Packed), "it cannot be unpacked");
+            Assert.That(result.Files!.Unpacked, Is.EqualTo(2));
+            Assert.That(result.NeedsFileRepair, Is.False, "a packed file is only read");
+            Assert.That(Text(result), Does.Contain("Unpacked    : 2 files are packed by PowerPacker or Rob Northen's program"));
+        });
+    }
+
+    // The disks of some games begin with such a file. What is behind it must not be left out.
+    [Test]
+    public void A_floppy_that_begins_with_a_packed_file_stays_a_floppy()
+    {
+        byte[] floppy = new byte[AdfImage.DoubleDensitySize];
+        TestArchive.MakeRobNorthenPacked("first file"u8.ToArray()).CopyTo(floppy, 0);
+
+        DiskScanResult result = Scan(Save("a.lha", TestArchive.Make(("Disk.1", floppy))));
+
+        Assert.That(Found(result, "/Disk.1").IsUnpacked, Is.False);
+        Assert.That(result.Files!.Unpacked, Is.Zero);
     }
 
     // They cannot be opened, so the report has to say that they are there.

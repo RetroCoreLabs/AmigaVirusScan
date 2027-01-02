@@ -73,7 +73,7 @@ public sealed record ScannedFile(string Path, long Size, ScannedFileState State,
     public string Damage { get; init; } = string.Empty;
 
     /// <summary>
-    /// <see langword="true"/> for a file packed by PowerPacker. It was unpacked in memory, and what came out was checked.
+    /// <see langword="true"/> for a file packed by PowerPacker or by Rob Northen's program. It was unpacked in memory, and what came out was checked.
     /// </summary>
     public bool IsUnpacked { get; init; }
 

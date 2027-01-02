@@ -38,7 +38,7 @@ Every file in an LhA (`.lha`, `.lzh`) or LZX archive (`.lzx`) is checked. An arc
 or in another archive, is opened too, and the path says where the infected file is: `/Game/Disk.1/C/Dir` is the file
 `C/Dir` on the floppy image `Disk.1` in the folder `Game`. An archive is only read: `repair` leaves it alone.
 
-Packed floppies (`.dms`) are read like other floppies and never changed, and a file packed by PowerPacker is
+Packed floppies (`.dms`) are read like other floppies and never changed, and a file packed by PowerPacker, or after version 0.5.0 by Rob Northen's program, is
 unpacked in memory and checked. A floppy can be split over two `.dms` files; then only the boot block in the first one is checked.
 
 Some files on a damaged floppy can be read, but have blocks of another file in them. They are checked, and listed as
@@ -226,6 +226,6 @@ if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 
 ## What it does not do
 
-It does not look inside files packed in another way than LhA, LZX, DMS and PowerPacker, and changes none of them. It does not repair compressed images, and not every infected file can be
+It does not look inside files packed in another way than LhA, LZX, DMS, PowerPacker and (after version 0.5.0) Rob Northen's program, and changes none of them. It does not repair compressed images, and not every infected file can be
 repaired. What a repair can and cannot bring back is in
 [How detection and repair work](DETECTION-AND-REPAIR.md#what-a-repair-gives-back-and-what-it-cannot).
