@@ -25,6 +25,10 @@ namespace AmigaVirusScan.Core;
 /// block is not redone, so after unscrambling it proves that the original is back, byte for byte.
 /// Measured on the 115 scrambled files of nine infected floppies.
 /// </para>
+/// <para>
+/// A hard disk is never scrambled: the virus changes the entry for reading and writing of <c>trackdisk.device</c>, the
+/// driver of the floppy drives, and of no other driver. Read in the code of Saddam 1, offsets $B6 to $BE.
+/// </para>
 /// </remarks>
 public static class SaddamScrambling
 {

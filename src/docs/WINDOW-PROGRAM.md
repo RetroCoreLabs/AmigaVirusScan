@@ -164,7 +164,7 @@ the disk itself. Several selected files are done together. Other files on the di
 - The program asks first. The whole image as it was is kept beside the new one as `<name>.before-repair.bak`.
 - This takes no virus off the disk. When a scan found the Saddam virus on it, the question says so: it can scramble files
   again on an Amiga. `Repair...` on the *Disks* tab takes it off, and unscrambles everything at once.
-- Only floppies can be unscrambled, not hard disks.
+- Only floppies can be unscrambled. The virus does not scramble hard disks.
 - When the disk was scanned, `Unscramble...` can be chosen only for a scrambled file.
 
 A disk that has no AmigaDOS file system, as many games do, cannot be opened. The red strip says why.

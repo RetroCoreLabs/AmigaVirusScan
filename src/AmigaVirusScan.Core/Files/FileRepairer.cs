@@ -349,12 +349,6 @@ public static class FileRepairer
     {
         string root = RootOf(disk, item.Path);
 
-        // The scrambled files on a hard disk are not put right, and only the virus itself could still read them.
-        if (tracks is null && item.Virus.StartsWith("Saddam", StringComparison.Ordinal))
-        {
-            return item with { Step = FileRepairStep.Leave, Note = "Files it has scrambled can be read only with it, and on a hard disk they are not put right here." };
-        }
-
         if (item.Virus.StartsWith("BGS9", StringComparison.Ordinal))
         {
             string[] places = [root + "/devs/" + HiddenByBgs9, root + "/" + HiddenByBgs9];

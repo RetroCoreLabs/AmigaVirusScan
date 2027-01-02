@@ -364,13 +364,13 @@ public sealed class FileRepairerTests
         FileRepairResult result = Repair(path);
 
         Assert.That(result.TakenOut, Has.Count.EqualTo(1));
-        Assert.That(result.Deleted, Has.Count.EqualTo(1));
-        Assert.That(result.Left, Has.Count.EqualTo(1), "what it scrambled is not put right on a hard disk, so it stays");
+        Assert.That(result.Deleted, Has.Count.EqualTo(2), "Saddam scrambles floppies only, so on a hard disk nothing needs it");
+        Assert.That(result.Left, Is.Empty);
         Assert.That(File.ReadAllBytes(result.BackupPath!), Is.EqualTo(old));
         using IFileSystemDriver disk = AmigaDisk.OpenHardDisk(path)!;
         Assert.That(disk.ReadFile(root + "/A"), Is.EqualTo("one "u8.ToArray()));
         Assert.That(disk.GetMetadata(root + "/B"), Is.Null);
-        Assert.That(disk.GetMetadata(root + "/D"), Is.Not.Null);
+        Assert.That(disk.GetMetadata(root + "/D"), Is.Null);
         Assert.That(disk.ReadFile(root + "/Other"), Is.EqualTo("untouched"u8.ToArray()));
     }
 

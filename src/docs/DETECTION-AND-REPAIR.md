@@ -543,7 +543,9 @@ damaged. In a scrambled block:
 The checksum inside the block is that of the original. `SaddamScrambling` undoes the steps in a
 copy in memory and keeps a block only when all its long words then add up to 0, as they do in every
 good block. A file that cannot be read from the disk is then read from that copy, checked, and
-reported as scrambled. This is done for floppies, not for hard disk images.
+reported as scrambled. This is done for
+floppies only, because the virus scrambles nothing else: it puts itself in front of `trackdisk.device`, the driver of the
+floppy drives, and looks for the main folder at byte 450,560 (`$6E000`), where only a floppy has it.
 
 **Files packed by PowerPacker.** A file that starts with `PP20` is unpacked in memory and both are checked, the packed file and what
 was in it. What was in it can be an archive or a disk image too. The format has no checksum: a file that does not come out right to
@@ -677,8 +679,8 @@ the number of the block with its file's header. The program unscrambles the bloc
 the number that makes the picked file whole is the right one. Only those blocks are written.
 
 If the start-up script starts a deleted file in another way, the program says that the disk may stop there.
-On a hard disk scrambled blocks are not put right, so there a Saddam file stays: without it the scrambled files
-could not be read at all.
+A Saddam file on a hard disk is deleted like any other virus file: there are no scrambled blocks on a hard disk that would
+need it.
 
 Renaming and deleting files from the list in the window (`DiskFileChanger`) goes through steps 2 to 4 as well: the renamed
 file must have its new name and its old content, a deleted one must be gone, and every other file must be the same. Blocks
