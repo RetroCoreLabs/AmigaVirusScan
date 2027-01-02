@@ -8,14 +8,14 @@ Download them from the [latest release](https://github.com/RetroCoreLabs/AmigaVi
 
 | File | What it is |
 |---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program for Windows |
-| `amigavirusscan-cli-win-x64.exe` | the command-line program for Windows |
-| `AmigaVirusScan-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
-| `amigavirusscan-cli-linux-x64.tar.gz` | the command-line program for Linux |
-| `AmigaVirusScan-osx-arm64.zip` | the window program for a Mac with Apple silicon |
-| `amigavirusscan-cli-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
-| `AmigaVirusScan-osx-x64.zip` | the window program for a Mac with an Intel processor |
-| `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
+| `AmigaVirusScan.Desktop-win-x64.exe` | the window program for Windows |
+| `amigavirusscan-win-x64.exe` | the command-line program for Windows |
+| `AmigaVirusScan.Desktop-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
+| `amigavirusscan-linux-x64.tar.gz` | the command-line program for Linux |
+| `AmigaVirusScan.Desktop-osx-arm64.zip` | the window program for a Mac with Apple silicon |
+| `amigavirusscan-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
+| `AmigaVirusScan.Desktop-osx-x64.zip` | the window program for a Mac with an Intel processor |
+| `amigavirusscan-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
 
 Each program is one file, with nothing to install and nothing else to copy. `SHA256SUMS.txt` in the release has
 the checksum of each download.
@@ -24,18 +24,21 @@ the checksum of each download.
 
 The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
 
-The guides call the programs `AmigaVirusScan.exe` and `amigavirusscan-cli.exe`. Rename the files to that,
+The guides call the programs `AmigaVirusScan.Desktop.exe` and `amigavirusscan.exe`. Rename the files to that,
 or type the longer names.
+
+Up to version 0.6.0 they were called `AmigaVirusScan.exe` and `amigavirusscan-cli.exe`. Change scripts and shortcuts
+that use those names. Settings and the virus library stay where they are.
 
 ### Linux
 
 ```bash
-tar -xzf AmigaVirusScan-linux-x64.tar.gz
-AmigaVirusScan-linux-x64/AmigaVirusScan          # start it from here,
-AmigaVirusScan-linux-x64/install.sh              # or put it in the application menu
+tar -xzf AmigaVirusScan.Desktop-linux-x64.tar.gz
+AmigaVirusScan.Desktop-linux-x64/AmigaVirusScan.Desktop  # start it from here,
+AmigaVirusScan.Desktop-linux-x64/install.sh              # or put it in the application menu
 
-tar -xzf amigavirusscan-cli-linux-x64.tar.gz
-amigavirusscan-cli-linux-x64/amigavirusscan-cli help
+tar -xzf amigavirusscan-linux-x64.tar.gz
+amigavirusscan-linux-x64/amigavirusscan help
 ```
 
 `install.sh` copies the program and its icon into your home folder; it needs no administrator rights.
@@ -49,9 +52,9 @@ refuses to open it until you take off the mark it puts on every download:
 ```bash
 xattr -dr com.apple.quarantine /Applications/AmigaVirusScan.app
 
-tar -xzf amigavirusscan-cli-osx-arm64.tar.gz     # osx-x64 on an Intel Mac
-xattr -dr com.apple.quarantine amigavirusscan-cli-osx-arm64
-amigavirusscan-cli-osx-arm64/amigavirusscan-cli help
+tar -xzf amigavirusscan-osx-arm64.tar.gz     # osx-x64 on an Intel Mac
+xattr -dr com.apple.quarantine amigavirusscan-osx-arm64
+amigavirusscan-osx-arm64/amigavirusscan help
 ```
 
 In the rest of this guide, leave out `.exe` and write `./` for `.\` on Linux and the Mac.
@@ -89,7 +92,7 @@ Aminet.
 **In a terminal:**
 
 ```powershell
-.\amigavirusscan-cli.exe library download
+.\amigavirusscan.exe library download
 ```
 
 Both programs use the same copy. Without it, only boot blocks are checked, and the programs say so.
@@ -99,7 +102,7 @@ Both programs use the same copy. Without it, only boot blocks are checked, and t
 **In a terminal:**
 
 ```powershell
-.\amigavirusscan-cli.exe scan "$HOME\Documents\Amiga" -r -p
+.\amigavirusscan.exe scan "$HOME\Documents\Amiga" -r -p
 ```
 
 `-r` looks in sub-folders too. `-p` prints only the disks with a problem, and a count of the rest.
@@ -107,7 +110,7 @@ Scanning never changes a file.
 
 ![A terminal: five example disks are scanned, and the one with the SCA virus is repaired.](images/readme/terminal.png)
 
-**In the window:** start `AmigaVirusScan.exe`, drop the folder on it, and press `Scan`.
+**In the window:** start `AmigaVirusScan.Desktop.exe`, drop the folder on it, and press `Scan`.
 
 ![The window after scanning a folder with seven example disk images. Three need attention, two of them because of infected files.](images/readme/window-light.png)
 
@@ -125,8 +128,8 @@ Scanning never changes a file.
 **In a terminal**, first ask what would happen, then do it:
 
 ```powershell
-.\amigavirusscan-cli.exe repair "Utilities 3.adf" --dry-run
-.\amigavirusscan-cli.exe repair "Utilities 3.adf"
+.\amigavirusscan.exe repair "Utilities 3.adf" --dry-run
+.\amigavirusscan.exe repair "Utilities 3.adf"
 ```
 
 **In the window:** select the disk, press `Repair...` and choose *Install standard boot block*.
@@ -148,8 +151,8 @@ A virus attached to a program is taken out. A file that is nothing but a virus c
 **In a terminal:**
 
 ```powershell
-.\amigavirusscan-cli.exe repair "Games 7.adf" --dry-run
-.\amigavirusscan-cli.exe repair "Games 7.adf" --delete-viruses
+.\amigavirusscan.exe repair "Games 7.adf" --dry-run
+.\amigavirusscan.exe repair "Games 7.adf" --delete-viruses
 ```
 
 The whole image as it was is kept beside the new one, as `Games 7.adf.before-repair.bak`. To undo the repair,
@@ -164,14 +167,14 @@ Many games kept their own loader in the boot block. The virus wrote itself over 
 was already gone before the repair. Take the boot block from a clean copy of the same disk:
 
 ```powershell
-.\amigavirusscan-cli.exe extract "clean copy.adf" loader.bootblock
-.\amigavirusscan-cli.exe repair "my copy.adf" --from loader.bootblock --force
+.\amigavirusscan.exe extract "clean copy.adf" loader.bootblock
+.\amigavirusscan.exe repair "my copy.adf" --from loader.bootblock --force
 ```
 
 To undo a repair, put the backup back the same way. This brings the virus back too:
 
 ```powershell
-.\amigavirusscan-cli.exe repair "my copy.adf" --from "my copy.adf.bootblock.bak" --force
+.\amigavirusscan.exe repair "my copy.adf" --from "my copy.adf.bootblock.bak" --force
 ```
 
 ## Next

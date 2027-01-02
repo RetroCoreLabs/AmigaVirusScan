@@ -6,7 +6,7 @@
     python src/eng/make-virus-pages.py --loose         also print the names found under another kind, to check
 
 Needs the finished command-line program (src/build.ps1 -SkipTests) and the virus library in its
-data folder (amigavirusscan-cli library download): the names come from those two. Reads one page
+data folder (amigavirusscan library download): the names come from those two. Reads one page
 of the encyclopedia, its index.
 
 The boot block database names a page itself for many of its viruses, in their notes. That page is used
@@ -26,7 +26,7 @@ import sys
 import urllib.request
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLI = os.path.join(SRC, "publish", "amigavirusscan-cli.exe")
+CLI = os.path.join(SRC, "publish", "amigavirusscan.exe")
 DATABASE = os.path.join(SRC, "AmigaVirusScan.Core", "Database", "brainfile.xml")
 OUT = os.path.join(SRC, "AmigaVirusScan.Core", "Database", "virus-pages.txt")
 INDEX = "https://vht-dk.dk/amiga/desc/virus.htm"

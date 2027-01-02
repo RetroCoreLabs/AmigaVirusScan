@@ -39,8 +39,8 @@ $src = Split-Path -Parent $PSScriptRoot
 if (-not $Output) { $Output = Join-Path $src 'release' }
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 if (-not $From) { $From = Join-Path $src 'publish' }
-$window = "AmigaVirusScan-$Runtime"
-$cli = "amigavirusscan-cli-$Runtime"
+$window = "AmigaVirusScan.Desktop-$Runtime"
+$cli = "amigavirusscan-$Runtime"
 $built = if ($IsLinux) { 'linux-*' } elseif ($IsMacOS) { 'osx-*' } else { 'win-*' }
 if ($Runtime -notlike $built) { throw "the files for $Runtime are made on that system" }
 
@@ -54,31 +54,31 @@ $stage = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
 New-Item -ItemType Directory $stage | Out-Null
 try {
     if ($Runtime -eq 'win-x64') {
-        Copy-Item "$From/AmigaVirusScan.exe" "$Output/$window.exe"
-        Copy-Item "$From/amigavirusscan-cli.exe" "$Output/$cli.exe"
+        Copy-Item "$From/AmigaVirusScan.Desktop.exe" "$Output/$window.exe"
+        Copy-Item "$From/amigavirusscan.exe" "$Output/$cli.exe"
         return
     }
 
     # The command-line program: a folder with the one file in it.
     New-Item -ItemType Directory "$stage/$cli" | Out-Null
-    Copy-Item "$From/amigavirusscan-cli" "$stage/$cli/"
-    Invoke-Checked chmod @('755', "$stage/$cli/amigavirusscan-cli")
+    Copy-Item "$From/amigavirusscan" "$stage/$cli/"
+    Invoke-Checked chmod @('755', "$stage/$cli/amigavirusscan")
     Invoke-Checked tar @('-C', $stage, '-czf', "$Output/$cli.tar.gz", $cli)
 
     if ($Runtime -eq 'linux-x64') {
         New-Item -ItemType Directory "$stage/$window/icons" | Out-Null
-        Copy-Item "$From/AmigaVirusScan", "$src/packaging/linux/install.sh", "$src/packaging/linux/amigavirusscan.desktop" "$stage/$window/"
+        Copy-Item "$From/AmigaVirusScan.Desktop", "$src/packaging/linux/install.sh", "$src/packaging/linux/io.github.retrocorelabs.amigavirusscan.desktop" "$stage/$window/"
         Copy-Item "$src/packaging/linux/icons/*.png" "$stage/$window/icons/"
         Copy-Item "$src/AmigaVirusScan.Desktop/Assets/AmigaVirusScan.svg" "$stage/$window/icons/amigavirusscan.svg"
-        Invoke-Checked chmod @('755', "$stage/$window/AmigaVirusScan", "$stage/$window/install.sh")
+        Invoke-Checked chmod @('755', "$stage/$window/AmigaVirusScan.Desktop", "$stage/$window/install.sh")
         Invoke-Checked tar @('-C', $stage, '-czf', "$Output/$window.tar.gz", $window)
         return
     }
 
     $app = "$stage/AmigaVirusScan.app"
     New-Item -ItemType Directory "$app/Contents/MacOS", "$app/Contents/Resources" | Out-Null
-    Copy-Item "$From/AmigaVirusScan" "$app/Contents/MacOS/"
-    Invoke-Checked chmod @('755', "$app/Contents/MacOS/AmigaVirusScan")
+    Copy-Item "$From/AmigaVirusScan.Desktop" "$app/Contents/MacOS/"
+    Invoke-Checked chmod @('755', "$app/Contents/MacOS/AmigaVirusScan.Desktop")
     Copy-Item "$src/packaging/macos/AmigaVirusScan.icns" "$app/Contents/Resources/"
     # A Mac takes only numbers here: 1.2.3-rc.1 becomes 1.2.3.
     $plist = (Get-Content "$src/packaging/macos/Info.plist" -Raw).Replace('__VERSION__', ($Version -split '-')[0])

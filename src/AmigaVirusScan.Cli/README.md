@@ -1,4 +1,4 @@
-# amigavirusscan-cli
+# amigavirusscan
 
 A command-line program that finds viruses in Amiga floppy and hard disk images, and removes them
 from boot blocks and files.
@@ -15,7 +15,7 @@ You need it when there are too many images to look at by hand, or when a script 
 ```powershell
 # from the src folder; needs the .NET 11 SDK and the packages named below
 dotnet publish AmigaVirusScan.Cli -c Release -r win-x64 -o publish -nodeReuse:false
-.\publish\amigavirusscan-cli.exe scan "$HOME\Documents\Amiga" -r -p
+.\publish\amigavirusscan.exe scan "$HOME\Documents\Amiga" -r -p
 ```
 
 How to get the packages: [CONTRIBUTING](../../.github/CONTRIBUTING.md#packages-from-three-other-repositories).

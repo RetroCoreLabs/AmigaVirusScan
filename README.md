@@ -19,8 +19,8 @@
 
 | Program | What it is | Where it runs | Guide |
 |---|---|---|---|
-| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair, rename and delete files | Windows, Linux, Mac; 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
-| [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan-cli.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, Linux, Mac; 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
+| [**AmigaVirusScan.Desktop**](#the-window-program) (`AmigaVirusScan.Desktop.exe`) | Opens a window of its own: drop disk images or a folder on it, press Scan, see every disk's verdict and infected files, look at the boot block, repair, rename and delete files | Windows, Linux, Mac; 64-bit | [Window program](src/docs/WINDOW-PROGRAM.md) · [README](src/AmigaVirusScan.Desktop/README.md) |
+| [**AmigaVirusScan.Cli**](#the-command-line-program) (`amigavirusscan.exe`) | Runs inside a terminal or a script: checks one image or whole folders, repairs, and says the result in its exit code | Windows, Linux, Mac; 64-bit | [Command line](src/docs/COMMAND-LINE.md) · [README](src/AmigaVirusScan.Cli/README.md) |
 
 Both use the same scanning code, so they always agree about a disk. Each is a single file with
 everything inside, the list of known boot blocks included.
@@ -150,7 +150,7 @@ In the window you can also [rename and delete files](src/docs/WINDOW-PROGRAM.md#
 
 ## Status
 
-Version 0.6.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
+Version 0.7.0: [download](https://github.com/RetroCoreLabs/AmigaVirusScan/releases/latest).
 
 - It knows 3,078 boot blocks by name, 352 of them viruses.
 - The check for unknown viruses was measured on the 3,564 sample boot blocks of Amiga Bootblock
@@ -190,13 +190,13 @@ Download from the [latest release](https://github.com/RetroCoreLabs/AmigaVirusSc
 program is one file with nothing to install. The steps below are for Windows; Get started has those for
 [Linux](src/docs/GET-STARTED.md#linux) and the [Mac](src/docs/GET-STARTED.md#mac).
 
-- **The window:** start `AmigaVirusScan-win-x64.exe`, answer *Download* when it asks about the virus
+- **The window:** start `AmigaVirusScan.Desktop-win-x64.exe`, answer *Download* when it asks about the virus
   library, drop a folder of disk images on it and press `Scan`.
 - **A terminal**, in the folder with the download:
 
 ```powershell
-.\amigavirusscan-cli-win-x64.exe library download
-.\amigavirusscan-cli-win-x64.exe scan "$HOME\Documents\Amiga" -r
+.\amigavirusscan-win-x64.exe library download
+.\amigavirusscan-win-x64.exe scan "$HOME\Documents\Amiga" -r
 ```
 
 The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
@@ -283,14 +283,14 @@ fails, there is no release.
 
 | File | What it is |
 |---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program for Windows |
-| `amigavirusscan-cli-win-x64.exe` | the command-line program for Windows |
-| `AmigaVirusScan-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
-| `amigavirusscan-cli-linux-x64.tar.gz` | the command-line program for Linux |
-| `AmigaVirusScan-osx-arm64.zip` | the window program for a Mac with Apple silicon |
-| `amigavirusscan-cli-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
-| `AmigaVirusScan-osx-x64.zip` | the window program for a Mac with an Intel processor |
-| `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
+| `AmigaVirusScan.Desktop-win-x64.exe` | the window program for Windows |
+| `amigavirusscan-win-x64.exe` | the command-line program for Windows |
+| `AmigaVirusScan.Desktop-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
+| `amigavirusscan-linux-x64.tar.gz` | the command-line program for Linux |
+| `AmigaVirusScan.Desktop-osx-arm64.zip` | the window program for a Mac with Apple silicon |
+| `amigavirusscan-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
+| `AmigaVirusScan.Desktop-osx-x64.zip` | the window program for a Mac with an Intel processor |
+| `amigavirusscan-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
 | `SHA256SUMS.txt` | the checksum of each file |
 
 Each is built, tested and started once on its own system, by `.github/workflows/programs.yml`.

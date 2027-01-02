@@ -1,6 +1,6 @@
 # The window program
 
-`AmigaVirusScan.exe` (`AmigaVirusScan` on Linux and the Mac) opens a window of its own. Drop Amiga floppy and hard disk images or archives (`.lha`, `.lzx`) on it, press
+`AmigaVirusScan.Desktop.exe` (`AmigaVirusScan.Desktop` on Linux, *AmigaVirusScan* on the Mac) opens a window of its own. Drop Amiga floppy and hard disk images or archives (`.lha`, `.lzx`) on it, press
 Scan to see which ones are infected and in which files, look into their boot blocks, and repair them. For scripts, use the
 [command-line program](COMMAND-LINE.md).
 
@@ -10,7 +10,7 @@ The window with seven example images:
 
 ## Your first disk
 
-1. Start `AmigaVirusScan.exe`. How to start it on [Linux](GET-STARTED.md#linux) and the [Mac](GET-STARTED.md#mac).
+1. Start `AmigaVirusScan.Desktop.exe`. How to start it on [Linux](GET-STARTED.md#linux) and the [Mac](GET-STARTED.md#mac).
 2. Drop a disk image or a folder anywhere on the window, or press `Add files...`.
    The disks are listed as *NOT SCANNED*; nothing is checked yet.
 3. Press `Scan`.
@@ -198,7 +198,7 @@ they stay as they are. A tab with the files of the disk is opened again after th
 
 `Repair all infected...` takes the viruses out of the files on every disk in the list, and gives every disk with a
 virus or suspicious boot code the standard boot block, after one question for all of them. The question names every
-file, and a long list scrolls (up to version 0.6.0 it names the first 15).
+file, and a long list scrolls.
 
 The old boot block is saved beside the image as `<name>.bootblock.bak`. To put it back, or to use
 the boot block of a clean copy, choose *Repair > Write boot block from file*. *Repair > Save boot

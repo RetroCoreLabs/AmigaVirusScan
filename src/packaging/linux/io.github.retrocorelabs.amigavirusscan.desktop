@@ -5,5 +5,5 @@ Comment=Finds viruses in Amiga floppy and hard disk images
 Exec="__PROGRAM__" %F
 Icon=amigavirusscan
 Terminal=false
-StartupWMClass=AmigaVirusScan
+StartupWMClass=AmigaVirusScan.Desktop
 Categories=System;Security;

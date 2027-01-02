@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- amigavirusscan-cli: the command-line program. Scans Amiga floppy and hard disk images for
+  <!-- amigavirusscan: the command-line program. Scans Amiga floppy and hard disk images for
        viruses in the boot block and in files, and repairs boot blocks. Everything it knows comes from AmigaVirusScan.Core, the same code the
        window program uses, so the two cannot disagree about a disk. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>amigavirusscan-cli</AssemblyName>
+    <AssemblyName>amigavirusscan</AssemblyName>
     <RootNamespace>AmigaVirusScan.Cli</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
     <!-- The same icon as the window program. -->

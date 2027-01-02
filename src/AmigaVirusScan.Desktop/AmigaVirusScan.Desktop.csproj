@@ -8,7 +8,10 @@
        the shared house package RetroFrame.Avalonia. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>AmigaVirusScan</AssemblyName>
+    <!-- The file is AmigaVirusScan.Desktop, as the command-line program is amigavirusscan and Windows does not tell
+         upper from lower case in file names. What people see is the product name. -->
+    <AssemblyName>AmigaVirusScan.Desktop</AssemblyName>
+    <AssemblyTitle>AmigaVirusScan</AssemblyTitle>
     <RootNamespace>AmigaVirusScan.Desktop</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>

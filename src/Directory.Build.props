@@ -9,7 +9,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <VersionPrefix>0.6.0</VersionPrefix>
+    <VersionPrefix>0.7.0</VersionPrefix>
     <Product>AmigaVirusScan</Product>
     <Authors>Ronny Hansen</Authors>
     <Company>RetroCoreLabs</Company>
@@ -42,7 +42,7 @@
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>
 
-  <!-- Build date and time, stamped into every assembly and shown by "amigavirusscan-cli version" and
+  <!-- Build date and time, stamped into every assembly and shown by "amigavirusscan version" and
        in the window program's About section. -->
   <PropertyGroup>
     <CurrentDate>$([System.DateTime]::Now.ToString("dd.MMM.yyyy"))</CurrentDate>

@@ -19,7 +19,7 @@ namespace AmigaVirusScan.Desktop;
 /// </summary>
 internal static class AboutProgram
 {
-    private static readonly Uri s_icon = new("avares://AmigaVirusScan/Assets/AmigaVirusScan-512.png");
+    private static readonly Uri s_icon = new("avares://AmigaVirusScan.Desktop/Assets/AmigaVirusScan-512.png");
 
     /// <summary>
     /// Makes the page.

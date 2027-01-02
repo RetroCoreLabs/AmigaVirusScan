@@ -159,7 +159,7 @@ public sealed class CliApp
                     PrintHelp();
                     return ExitClean;
                 default:
-                    _error.WriteLine("Unknown command \"" + args[0] + "\". Run \"amigavirusscan-cli help\" for the list.");
+                    _error.WriteLine("Unknown command \"" + args[0] + "\". Run \"amigavirusscan help\" for the list.");
                     return ExitError;
             }
         }
@@ -217,7 +217,7 @@ public sealed class CliApp
 
         if (targets.Count == 0)
         {
-            throw new UsageException("Name at least one image file or folder. Example: amigavirusscan-cli scan C:\\Amiga\\Disks -r");
+            throw new UsageException("Name at least one image file or folder. Example: amigavirusscan scan C:\\Amiga\\Disks -r");
         }
 
         List<string> files = CollectFiles(targets, recursive, out bool missing);
@@ -364,7 +364,7 @@ public sealed class CliApp
     {
         if (args.Length != 1)
         {
-            throw new UsageException("Name one image file. Example: amigavirusscan-cli info game.adf");
+            throw new UsageException("Name one image file. Example: amigavirusscan info game.adf");
         }
 
         RejectUnknownOption(args[0]);
@@ -476,7 +476,7 @@ public sealed class CliApp
 
         if (targets.Count == 0)
         {
-            throw new UsageException("Name at least one image file or folder. Example: amigavirusscan-cli repair infected.adf");
+            throw new UsageException("Name at least one image file or folder. Example: amigavirusscan repair infected.adf");
         }
 
         RepairOptions options = new()
@@ -689,7 +689,7 @@ public sealed class CliApp
     {
         if (args.Length != 2)
         {
-            throw new UsageException("Name the image and the file to write. Example: amigavirusscan-cli extract game.adf game.bootblock");
+            throw new UsageException("Name the image and the file to write. Example: amigavirusscan extract game.adf game.bootblock");
         }
 
         try
@@ -756,7 +756,7 @@ public sealed class CliApp
         _out.WriteLine("  Classed as virus  : " + database.VirusCount.ToString("N0", CultureInfo.InvariantCulture));
         _out.WriteLine("  Source            : the database of Amiga Bootblock Reader 6.0 by Jason and Jordan Smith");
         _out.WriteLine("                      https://github.com/jasonthesmith79/AmigaBootBlockReader");
-        _out.WriteLine("  List the names with \"amigavirusscan-cli database --viruses\" or \"--all\".");
+        _out.WriteLine("  List the names with \"amigavirusscan database --viruses\" or \"--all\".");
         return ExitClean;
     }
 
@@ -792,7 +792,7 @@ public sealed class CliApp
             else if (!XvsPackage.IsIn(_libraryFolder))
             {
                 _out.WriteLine("The Amiga virus library is not downloaded. Without it only boot blocks are checked, not files.");
-                _out.WriteLine("Get it with \"amigavirusscan-cli library download\" (" + (XvsPackage.Size / 1000).ToString(CultureInfo.InvariantCulture) + " KB from aminet.net).");
+                _out.WriteLine("Get it with \"amigavirusscan library download\" (" + (XvsPackage.Size / 1000).ToString(CultureInfo.InvariantCulture) + " KB from aminet.net).");
                 return ExitClean;
             }
 
@@ -846,7 +846,7 @@ public sealed class CliApp
 
         if (_libraryFolder is null || !XvsPackage.IsIn(_libraryFolder))
         {
-            _error.WriteLine("Only boot blocks are checked. Checking files needs the Amiga virus library: amigavirusscan-cli library download");
+            _error.WriteLine("Only boot blocks are checked. Checking files needs the Amiga virus library: amigavirusscan library download");
             return null;
         }
 
@@ -1122,7 +1122,7 @@ public sealed class CliApp
     {
         if (argument.StartsWith("--", StringComparison.Ordinal))
         {
-            throw new UsageException("Unknown option " + argument + ". Run \"amigavirusscan-cli help\" for the list.");
+            throw new UsageException("Unknown option " + argument + ". Run \"amigavirusscan help\" for the list.");
         }
     }
 
@@ -1178,7 +1178,7 @@ public sealed class CliApp
         }
 
         BootBlockDatabase database = BootBlockDatabase.LoadEmbedded();
-        _out.WriteLine("amigavirusscan-cli " + version + built);
+        _out.WriteLine("amigavirusscan " + version + built);
         _out.WriteLine("Knows " + database.EntryCount.ToString("N0", CultureInfo.InvariantCulture) + " boot blocks, "
             + database.VirusCount.ToString("N0", CultureInfo.InvariantCulture) + " of them viruses.");
     }
@@ -1190,18 +1190,18 @@ public sealed class CliApp
     {
         _out.Write(
             """
-            amigavirusscan-cli - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images
+            amigavirusscan - finds viruses in Amiga floppy (ADF) and hard disk (HDF) images
             and in LhA and LZX archives, and removes them from the images
 
             USAGE
-              amigavirusscan-cli scan <file or folder>... [options]
-              amigavirusscan-cli info <file>
-              amigavirusscan-cli repair <file or folder>... [options]
-              amigavirusscan-cli extract <file> <output file>
-              amigavirusscan-cli library [download | --viruses]
-              amigavirusscan-cli database [--viruses | --all]
-              amigavirusscan-cli version
-              amigavirusscan-cli help
+              amigavirusscan scan <file or folder>... [options]
+              amigavirusscan info <file>
+              amigavirusscan repair <file or folder>... [options]
+              amigavirusscan extract <file> <output file>
+              amigavirusscan library [download | --viruses]
+              amigavirusscan database [--viruses | --all]
+              amigavirusscan version
+              amigavirusscan help
 
             SCAN - judge the boot block and the files of each image, one result per image
               -r, --recursive       also look in sub-folders          (or set AMIGAVIRUSSCAN_RECURSIVE=1)

@@ -24,8 +24,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $From = (Resolve-Path $From).Path
-$window = "$From/AmigaVirusScan-$Runtime"
-$cli = "$From/amigavirusscan-cli-$Runtime"
+$window = "$From/AmigaVirusScan.Desktop-$Runtime"
+$cli = "$From/amigavirusscan-$Runtime"
 $address = 'http://127.0.0.1:5723/mcp'
 
 function Test-Port {
@@ -51,20 +51,20 @@ try {
     else {
         tar -C $stage -xzf "$cli.tar.gz"
         if ($LASTEXITCODE -ne 0) { throw 'the command-line download cannot be unpacked' }
-        $cliProgram = "$stage/amigavirusscan-cli-$Runtime/amigavirusscan-cli"
+        $cliProgram = "$stage/amigavirusscan-$Runtime/amigavirusscan"
         if ($Runtime -eq 'linux-x64') {
             tar -C $stage -xzf "$window.tar.gz"
-            $windowProgram = "$stage/AmigaVirusScan-$Runtime/AmigaVirusScan"
+            $windowProgram = "$stage/AmigaVirusScan.Desktop-$Runtime/AmigaVirusScan.Desktop"
         }
         else {
             ditto -x -k "$window.zip" $stage
-            $windowProgram = "$stage/AmigaVirusScan.app/Contents/MacOS/AmigaVirusScan"
+            $windowProgram = "$stage/AmigaVirusScan.app/Contents/MacOS/AmigaVirusScan.Desktop"
         }
         if ($LASTEXITCODE -ne 0) { throw 'the window download cannot be unpacked' }
     }
 
     $said = & $cliProgram version
-    if ($LASTEXITCODE -ne 0 -or "$said" -notlike "*amigavirusscan-cli $Version*") { throw "the command-line program says: $said" }
+    if ($LASTEXITCODE -ne 0 -or "$said" -notlike "*amigavirusscan $Version*") { throw "the command-line program says: $said" }
     "the command-line program starts: $("$said".Split("`n")[0])"
 
     $process = Start-Process $windowProgram -PassThru

@@ -9,8 +9,8 @@
 
   Result, in src\publish:
 
-    AmigaVirusScan.exe       the window program
-    amigavirusscan-cli.exe   the command-line program
+    AmigaVirusScan.Desktop.exe   the window program
+    amigavirusscan.exe           the command-line program
 
   On Linux and the Mac the names are the same without .exe. Each file holds the .NET runtime, every library and the boot block database. Nothing has to be
   installed and nothing may lie beside it. The switches that do this are in the two project files
@@ -59,8 +59,8 @@ if (-not $Output) { $Output = Join-Path $root 'publish' }
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 
 $programs = @(
-    @{ Project = 'AmigaVirusScan.Desktop'; Exe = "AmigaVirusScan$end" },
-    @{ Project = 'AmigaVirusScan.Cli';     Exe = "amigavirusscan-cli$end" }
+    @{ Project = 'AmigaVirusScan.Desktop'; Exe = "AmigaVirusScan.Desktop$end" },
+    @{ Project = 'AmigaVirusScan.Cli';     Exe = "amigavirusscan$end" }
 )
 
 # A program that is running cannot be replaced. Say so now, not after minutes of building. Nothing is
@@ -114,16 +114,19 @@ try {
             $stamped = $files[0].VersionInfo.ProductVersion
             if (($stamped -split '\+')[0] -ne $Version) { throw "$($p.Exe) says version $stamped, not $Version" }
         }
-        Copy-Item $files[0].FullName (Join-Path $Output $p.Exe) -Force
+        # Windows keeps the spelling of a file that is there already (AmigaVirusScan.exe was the window program once).
+        $target = Join-Path $Output $p.Exe
+        if (Test-Path $target) { Remove-Item -LiteralPath $target }
+        Copy-Item $files[0].FullName $target
         Remove-Item $stage -Recurse -Force
     }
 
     # The command-line program can prove that it starts; the window program would open a window.
     if ($Runtime -eq $here) {
-        $said = & (Join-Path $Output "amigavirusscan-cli$end") version
+        $said = & (Join-Path $Output "amigavirusscan$end") version
         $said
         if ($LASTEXITCODE -ne 0) { throw 'the command-line program does not start' }
-        if ($Version -and "$said" -notlike "*amigavirusscan-cli $Version*") { throw "the command-line program does not say version $Version" }
+        if ($Version -and "$said" -notlike "*amigavirusscan $Version*") { throw "the command-line program does not say version $Version" }
     }
 
     ''

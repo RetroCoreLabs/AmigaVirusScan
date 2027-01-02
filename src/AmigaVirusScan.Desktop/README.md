@@ -21,7 +21,7 @@ The window with six example images:
 ```powershell
 # from the src folder; needs the .NET 11 SDK and the packages named below
 dotnet publish AmigaVirusScan.Desktop -c Release -r win-x64 -o publish -nodeReuse:false
-.\publish\AmigaVirusScan.exe
+.\publish\AmigaVirusScan.Desktop.exe
 ```
 
 How to get the packages: [CONTRIBUTING](../../.github/CONTRIBUTING.md#packages-from-three-other-repositories).

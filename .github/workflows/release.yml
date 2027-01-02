@@ -57,10 +57,10 @@ jobs:
         working-directory: release
         run: |
           for file in \
-            AmigaVirusScan-win-x64.exe amigavirusscan-cli-win-x64.exe \
-            AmigaVirusScan-linux-x64.tar.gz amigavirusscan-cli-linux-x64.tar.gz \
-            AmigaVirusScan-osx-arm64.zip amigavirusscan-cli-osx-arm64.tar.gz \
-            AmigaVirusScan-osx-x64.zip amigavirusscan-cli-osx-x64.tar.gz
+            AmigaVirusScan.Desktop-win-x64.exe amigavirusscan-win-x64.exe \
+            AmigaVirusScan.Desktop-linux-x64.tar.gz amigavirusscan-linux-x64.tar.gz \
+            AmigaVirusScan.Desktop-osx-arm64.zip amigavirusscan-osx-arm64.tar.gz \
+            AmigaVirusScan.Desktop-osx-x64.zip amigavirusscan-osx-x64.tar.gz
           do
             test -s "$file" || { echo "missing: $file"; exit 1; }
           done

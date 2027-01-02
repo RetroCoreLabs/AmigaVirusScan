@@ -10,7 +10,7 @@
     <key>CFBundleIdentifier</key>
     <string>io.github.retrocorelabs.amigavirusscan</string>
     <key>CFBundleExecutable</key>
-    <string>AmigaVirusScan</string>
+    <string>AmigaVirusScan.Desktop</string>
     <key>CFBundleIconFile</key>
     <string>AmigaVirusScan.icns</string>
     <key>CFBundlePackageType</key>

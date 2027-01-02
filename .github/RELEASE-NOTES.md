@@ -8,14 +8,14 @@ For Windows, Linux and the Mac, 64-bit. Each program is **one file**.
 
 | File | What it is |
 |---|---|
-| `AmigaVirusScan-win-x64.exe` | the window program for Windows |
-| `amigavirusscan-cli-win-x64.exe` | the command-line program for Windows |
-| `AmigaVirusScan-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
-| `amigavirusscan-cli-linux-x64.tar.gz` | the command-line program for Linux |
-| `AmigaVirusScan-osx-arm64.zip` | the window program for a Mac with Apple silicon |
-| `amigavirusscan-cli-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
-| `AmigaVirusScan-osx-x64.zip` | the window program for a Mac with an Intel processor |
-| `amigavirusscan-cli-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
+| `AmigaVirusScan.Desktop-win-x64.exe` | the window program for Windows |
+| `amigavirusscan-win-x64.exe` | the command-line program for Windows |
+| `AmigaVirusScan.Desktop-linux-x64.tar.gz` | the window program for Linux, with an installer for the application menu |
+| `amigavirusscan-linux-x64.tar.gz` | the command-line program for Linux |
+| `AmigaVirusScan.Desktop-osx-arm64.zip` | the window program for a Mac with Apple silicon |
+| `amigavirusscan-osx-arm64.tar.gz` | the command-line program for a Mac with Apple silicon |
+| `AmigaVirusScan.Desktop-osx-x64.zip` | the window program for a Mac with an Intel processor |
+| `amigavirusscan-osx-x64.tar.gz` | the command-line program for a Mac with an Intel processor |
 | `SHA256SUMS.txt` | the checksum of each file |
 
 The programs are not signed, so Windows may warn at the first start: choose *More info*, then *Run anyway*.
@@ -23,7 +23,22 @@ A Mac refuses to open them until you type one command: [how to start it on a Mac
 
 ## New in this version
 
-**Files packed by Rob Northen's program are opened.** Many games use it. Such a file is unpacked in memory and checked, as files packed
+**The programs have new file names.** What the window shows is still *AmigaVirusScan*; settings and the virus library stay where they are.
+
+| | Up to version 0.6.0 | Now |
+|---|---|---|
+| Command-line program | `amigavirusscan-cli` | `amigavirusscan` |
+| Window program | `AmigaVirusScan` | `AmigaVirusScan.Desktop` |
+
+- **Scripts** that start `amigavirusscan-cli` must use the new name.
+- **Shortcuts and pinned icons** on Windows must be made again for the new file.
+- **Do not put the new `amigavirusscan.exe` in the folder of an old `AmigaVirusScan.exe`:** to Windows they are the same name.
+- On Linux, run `install.sh` again: it replaces the old program and its menu entry.
+
+**The question before a repair names every infected file.** It named the first 15 before. A long list scrolls. The questions before deleting
+and unscrambling files do the same.
+
+Since version 0.6.0 **files packed by Rob Northen's program are opened.** Many games use it. Such a file is unpacked in memory and checked, as files packed
 by PowerPacker already were. In a collection of 5,484 WHDLoad archives 40,499 packed files are now checked, up from 16,911.
 4,819 stay closed: most are packed by Imploder or XPK, or have a password.
 
@@ -57,7 +72,7 @@ Since version 0.3.0 **infected files can be repaired**, on floppy and hard disk 
 - A log tells what was changed on which disk, and when. `Ctrl+L` opens it; the command line writes in the same one.
 - The question before a repair names the files. The whole image as it was is always kept beside the new one.
 
-If you use `amigavirusscan-cli repair` in a script: it now repairs files too when the virus library is there. `--boot-only` gives the old behaviour.
+If you use the command `repair` in a script: since version 0.3.0 it repairs files too when the virus library is there. `--boot-only` gives the old behaviour.
 
 ![The question before infected files are repaired: one is deleted, two are repaired.](https://raw.githubusercontent.com/RetroCoreLabs/AmigaVirusScan/TAG/src/docs/images/readme/repair-files-question.png)
 

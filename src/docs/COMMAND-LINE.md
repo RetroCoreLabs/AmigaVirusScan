@@ -1,20 +1,20 @@
 # The command-line program
 
-`amigavirusscan-cli.exe` (`amigavirusscan-cli` on Linux and the Mac) runs inside a terminal window or a script. It checks one disk image or whole
+`amigavirusscan.exe` (`amigavirusscan` on Linux and the Mac) runs inside a terminal window or a script. It checks one disk image or whole
 folders, removes viruses from boot blocks and files, and tells a script the result through its exit code. For looking
 through disks by hand, the [window program](WINDOW-PROGRAM.md) is easier.
 
 ```text
-amigavirusscan-cli scan <file or folder>... [-r] [-v] [-p] [--boot-only] [--json]
-amigavirusscan-cli info <file>
-amigavirusscan-cli repair <file or folder>... [--install auto|1x|2x | --clear | --from <file>]
-                                              [--flags 0..7] [--delete-viruses] [--boot-only]
-                                              [--no-backup] [--force] [--dry-run] [-r]
-amigavirusscan-cli extract <file> <output file>
-amigavirusscan-cli library [download | --viruses]
-amigavirusscan-cli database [--viruses | --all]
-amigavirusscan-cli version
-amigavirusscan-cli help
+amigavirusscan scan <file or folder>... [-r] [-v] [-p] [--boot-only] [--json]
+amigavirusscan info <file>
+amigavirusscan repair <file or folder>... [--install auto|1x|2x | --clear | --from <file>]
+                                          [--flags 0..7] [--delete-viruses] [--boot-only]
+                                          [--no-backup] [--force] [--dry-run] [-r]
+amigavirusscan extract <file> <output file>
+amigavirusscan library [download | --viruses]
+amigavirusscan database [--viruses | --all]
+amigavirusscan version
+amigavirusscan help
 ```
 
 ## scan
@@ -50,7 +50,7 @@ shown with a number, `/Notes{882}`, the block on the disk where it starts.
 A folder with five example images:
 
 ```text
-> amigavirusscan-cli scan Amiga
+> amigavirusscan scan Amiga
 SUSPICIOUS   Amiga\Club disk 14.adf
              Unknown boot code that behaves like a virus
   Why         : Not in the database, but the code both arranges to survive a reset and can change disks. Virus killers and some utility boot blocks do the same, so look at the findings before repairing.
@@ -155,7 +155,7 @@ the boot block, and where the old ones are kept. The last line of the output say
 cannot be written, the repair is still done, the program says so and the exit code is `2`.
 
 ```text
-> amigavirusscan-cli repair "Utilities 3.adf"
+> amigavirusscan repair "Utilities 3.adf"
 REPAIRED     Utilities 3.adf
              Was: SCA Virus
              Installed the standard Kickstart 1.x boot block (file system flags 0).
@@ -169,7 +169,7 @@ What was changed is written in the log: Logs\changes.log
 A disk with two viruses in files:
 
 ```text
-> amigavirusscan-cli repair "Weird Dreams.adf" --delete-viruses
+> amigavirusscan repair "Weird Dreams.adf" --delete-viruses
 REPAIRED     Weird Dreams.adf
              Was: 2 infected files (Butonic 3.00 and others). Boot block: Unknown boot code
              /\A0\A0\A0: the whole file is Butonic 3.00, deleted. Its line in s/startup-sequence is taken out.
@@ -210,7 +210,7 @@ Says what the built-in list of known boot blocks holds. `--viruses` lists the na
 A script that stops when a collection has an infected disk:
 
 ```powershell
-.\amigavirusscan-cli.exe scan .\Disks -r -p
+.\amigavirusscan.exe scan .\Disks -r -p
 if ($LASTEXITCODE -eq 1) { throw "infected disk images found" }
 ```
 

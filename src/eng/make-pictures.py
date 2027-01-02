@@ -114,7 +114,7 @@ def terminal(target, work):
     folder = os.path.join(work, "terminal")
     make_disks(os.path.join(folder, "Amiga"))
     env = dict(os.environ, AMIGAVIRUSSCAN_VIRUS_LIBRARY=work, AMIGAVIRUSSCAN_LOG_FOLDER="Logs")
-    program = os.path.join(SRC, "AmigaVirusScan.Cli", "bin", "Release", "net11.0", "amigavirusscan-cli.dll")
+    program = os.path.join(SRC, "AmigaVirusScan.Cli", "bin", "Release", "net11.0", "amigavirusscan.dll")
     subprocess.run(["dotnet", "build", "AmigaVirusScan.Cli", "-c", "Release", "-nodeReuse:false"],
                    cwd=SRC, check=True, stdout=subprocess.DEVNULL)
     lines = []
@@ -125,7 +125,7 @@ def terminal(target, work):
         # 0: nothing found, 1: something found. Anything else is an error.
         if out.returncode not in (0, 1):
             sys.exit(out.stdout)
-        for line in ["> amigavirusscan-cli " + shown] + out.stdout.rstrip().splitlines() + [""]:
+        for line in ["> amigavirusscan " + shown] + out.stdout.rstrip().splitlines() + [""]:
             lines += [line[i:i + 120] for i in range(0, len(line), 120)] or [""]
     font = ImageFont.truetype("consola.ttf", 15)
     wide, high = font.getlength("M"), 19
